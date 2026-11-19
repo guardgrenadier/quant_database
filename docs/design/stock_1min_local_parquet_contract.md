@@ -88,6 +88,8 @@ pre_close, change, pct_chg
 
 文件读取、哈希或 Schema 失败属于文件级问题。可可信归属到股票日的坏代码、坏时间、坏数值或状态冲突只阻断受影响 Unit；无法可信归因时阻断整日。
 
+2026-11-18 确认的量额错误隔离修订：代码和目标日期已核对、且 Unit 已由 Scope 明确登记为 UNKNOWN 时，`local.volume_amount` 保留原 ERROR、具体 Unit 和异常行数，不再升级为整日阻断。源行仍归类为 REJECTED，UNKNOWN 不生成 Candidate 或新 Publication，保留旧成功数据及 Coverage；其他 IN_SCOPE Unit 继续完整验收。该修订只改变检查归属与阻断政策，不改变源行转换或 `NETDISK_END_MINUTE_V1`。未登记代码、日期错误、其他源错误及文件级检查继续沿用原政策。
+
 ## 3. 沪深时间转换
 
 定义：
@@ -281,6 +283,7 @@ Adapter 只返回 `(Candidate, preparation_checks)`，不直接写 Meta。Runner
 
 - WARNING/ERROR 写入 `meta.validation_check`，保存 level、rule、stage、units 和小型 detail JSON。
 - `meta.run_unit.check_ids` 关联检查；ERROR 阻断受影响 Unit，WARNING 不阻断。
+- 局部检查可关联本次已登记 UNKNOWN 的 `check_ids`；UNKNOWN 的 ERROR 不进入其他 IN_SCOPE 的阻断集合，全局检查仍只关联 IN_SCOPE。
 - `meta.run.summary` 只保存检查计数等汇总。
 - `--keep-artifacts` 时可另存 preparation/validation 诊断，但数据库 Meta 是正式审计记录。生产回填禁止该开关：其发布阶段会导出整张 Canonical，而非当前日文件；完整诊断只在规模受控的独立库使用。
 - 检查全部通过时不逐规则保存 PASS；检查自身执行异常必须使 Run FAILED/PARTIAL，不得按无问题放行。
@@ -331,4 +334,8 @@ Adapter 只返回 `(Candidate, preparation_checks)`，不直接写 Meta。Runner
 
 21. 2026-11-13 修复 UNKNOWN Unit 的二次全局污染：本地 Adapter 对 Scope 已登记的 UNKNOWN Unit 不再额外生成无法归属的 `local.scope_conflict`；源行分类、停牌冲突语义和 `NETDISK_END_MINUTE_V1` 不变，UNKNOWN Unit 仍无 Candidate/Publication。回归模拟全日停牌、正成交日线及正量分钟冲突，正常 Unit 发布 241 行而冲突 Unit 保持 UNKNOWN；未识别代码和其他源错误仍阻断。全套 231 项测试中 230 通过、1 项既有样本缺失跳过，未写生产库或重跑真实冲突日。
 
+22. 2026-11-18 将可信归属到已登记 UNKNOWN 的 `local.volume_amount` 保留为局部 ERROR，统一准备、验收、检查关联及回填 Meta 验收政策。临时小型库覆盖正常 Unit 发布、混合 IN_SCOPE/UNKNOWN 错误、旧成功版本保护、其他 Unit 边界及正量等价检查、UNKNOWN Candidate 越界和原有全局保护。全套 258 项测试中 257 通过、1 项既有样本缺失跳过；未写生产库或重跑真实冲突日。
+
 当前完成的是 2026-01-05～04-17 的受控生产回填及既有锚点，不代表全历史覆盖；仍有 7 个失败 Unit，第 9 节剩余风险不因生产回填成功而消失。
+
+22. 2026-11-18 补充 UNKNOWN 量额错误的归因：已登记 UNKNOWN Unit 的 `local.volume_amount` 保留局部 ERROR、行数和检查引用，不再因不属于 IN_SCOPE 而归一为全局 `units=NULL`。这只解除对其他 IN_SCOPE Unit 的连带阻断，UNKNOWN 本身仍无 Candidate/Publication，停牌冲突和异常量额行不视为已修复。其他 UNKNOWN 源错误继续沿用原全局保护。

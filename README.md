@@ -119,6 +119,8 @@ uv run --frozen python -m quant_data ingest suspend_daily \
 
 按交易日原子替换，完整验收的零行日也发布版本并清除旧日集合。缺字段、坏值、重复业务键、请求失败或截断只阻断受影响日期，保护旧成功数据；触及 5,000 行或 has_more 风险时不自动分页。`suspend_timing` 保留完整字符串与 NULL，不拆分时段、不推导全天停牌或可交易状态，也不依赖当前 stock_basic。完整契约和证据见[停复牌落地验证](docs/research/suspend-daily-ingestion-validation-2026-10-16.md)。
 
+后续日级质量改进见[stock_daily 与银河交叉校验草案及 TODO](docs/design/suspend_daily_quality_improvement_todo.md)，目前待评审、未实现，不改变上述正式契约。
+
 ## stock_st Ingestion
 
 保存供应商逐交易日报告的全市场 ST 名单，主键 `(ts_code, trade_date)`，按交易日完整替换。先在同一库发布整个目标区间的 SSE 日历：

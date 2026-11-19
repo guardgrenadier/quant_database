@@ -395,6 +395,27 @@ class MechanismTest(unittest.TestCase):
             "SELECT unit_key,check_ids FROM meta.run_unit WHERE run_id=? ORDER BY unit_key",
             [result.run_id]).fetchall(), [("a", "[0]"), ("b", "[0]")])
 
+    def test_registered_unknown_attribution_keeps_publication_boundary(self):
+        self.dataset.scope = Scope(("a", "b"), (ScopeReason("out", "closed"),),
+                                   (ScopeReason("unknown", "conflict"),))
+        # 检查可以关联 UNKNOWN，发布阻断集合始终只含 IN_SCOPE；其他归属仍按全局处理。
+        for affected, expected in (
+            (("unknown",), set()), (("a", "unknown"), {"a"}),
+            (("out",), {"a", "b"}), (("absent",), {"a", "b"}),
+            (("unknown", "absent"), {"a", "b"}), (None, {"a", "b"}),
+        ):
+            with self.subTest(affected=affected):
+                self.assertEqual(validation.blocked_units(
+                    ("a", "b"), (Check("ERROR", "fixture.error", "prepare", affected),),
+                    unknown_units=("unknown",)), expected)
+        # 即使 UNKNOWN 有局部 ERROR，其 Candidate 行仍不得越出 IN_SCOPE。
+        frame = pl.DataFrame({"unit_key": ["unknown"], "value": [3]}, schema=self.dataset.schema)
+        result = self.run_frame(frame, (Check("ERROR", "fixture.error", "prepare", ("unknown",)),))
+        self.assertEqual(result.status, "FAILED")
+        checks = self.con.execute(
+            "SELECT rule,units FROM meta.validation_check WHERE run_id=? ORDER BY check_id", [result.run_id]).fetchall()
+        self.assertEqual(checks, [("fixture.error", '["unknown"]'), ("candidate.scope", None)])
+
     def test_check_references_preserve_scope_set_semantics_and_run_isolation(self):
         """全局/局部混合、重复目标、无关目标均保持引用语义，并隔离其他 Run。"""
         scope = Scope(("a", "b", "c"), (ScopeReason("out", "closed"),),
@@ -414,7 +435,7 @@ class MechanismTest(unittest.TestCase):
         actual = self.con.execute(
             "SELECT unit_key,check_ids FROM meta.run_unit WHERE run_id=? ORDER BY unit_key", [first]).fetchall()
         self.assertEqual(actual, [("a", "[0,1,4]"), ("b", "[0,1,4]"), ("c", "[0,2,4]"),
-                                  ("out", "[]"), ("unknown", "[]")])
+                                  ("out", "[]"), ("unknown", "[2]")])
         self.assertEqual(self.con.execute(
             "SELECT unit_key,check_ids FROM meta.run_unit WHERE run_id=? ORDER BY unit_key", [second]).fetchall(),
             [("a", "[]"), ("b", "[]"), ("c", "[]"), ("out", "[]"), ("unknown", "[]")])
@@ -425,7 +446,7 @@ class MechanismTest(unittest.TestCase):
              (2, '["c", "out", "unknown", "absent"]'), (3, '["absent"]'), (4, None)])
 
     def test_check_references_allow_no_checks_and_no_in_scope_units(self):
-        """无检查不写记录；没有 IN_SCOPE 时仍保存诊断，不给排除/未知 Unit 附检查。"""
+        """无检查不写记录；没有 IN_SCOPE 时 UNKNOWN 仍可关联局部检查，排除 Unit 不关联。"""
         rid, _ = audit.begin(self.con, self.dataset.name, {}, self.root)
         scope = Scope((), (ScopeReason("out", "closed"),), (ScopeReason("unknown", "missing"),))
         audit.scope(self.con, rid, self.dataset.name, scope, ())
@@ -440,7 +461,7 @@ class MechanismTest(unittest.TestCase):
             "SELECT count(*) FROM meta.validation_check WHERE run_id=?", [rid]).fetchone()[0], 2)
         self.assertEqual(self.con.execute(
             "SELECT unit_key,check_ids FROM meta.run_unit WHERE run_id=? ORDER BY unit_key", [rid]).fetchall(),
-            [("out", "[]"), ("unknown", "[]")])
+            [("out", "[]"), ("unknown", "[1]")])
 
     def test_validation_preserves_diagnostic_policy(self):
         """重排检查顺序不改变既有报错保留、告警保留与范围越界的阻断语义。"""

@@ -201,6 +201,88 @@ class LocalStock1MinTest(unittest.TestCase):
             SELECT count(*) FROM meta.publication WHERE run_id=? AND unit_key='000002.SZ:2020-03-12'
         """, [result.run_id]).fetchone()[0], 0)
 
+    def test_unknown_volume_amount_keeps_error_and_previous_publication(self):
+        # 先发布合法全天停牌网格，核对后续 UNKNOWN 不会覆盖旧成功数据及版本。
+        self.assertEqual(self.ingest().status, "SUCCESS")
+        unit = f"000002.SZ:{DAY}"
+        old_rows = self.con.execute(
+            "SELECT * FROM canonical.stock_1min WHERE ts_code='000002.SZ' ORDER BY bar_time").fetchall()
+        old_coverage = self.con.execute(
+            "SELECT * FROM meta.coverage WHERE dataset='stock_1min' AND unit_key=?", [unit]).fetchone()
+        self.con.execute("INSERT INTO canonical.stock_daily VALUES ('000002.SZ',?,10,11,9,10.5,9.5,1,10,10,100)", [DAY])
+        rows = self.normal_rows() + [source_row("000002.SZ", "09:31", volume=43, amount=0)]
+        result = self.ingest(rows)
+        self.assertEqual(result.status, "PARTIAL", result.error)
+        self.assertEqual({u.unit_key: u.status for u in result.units},
+                         {f"000001.SZ:{DAY}": "PUBLISHED", unit: "UNKNOWN"})
+        self.assertEqual([p.unit_key for p in result.publications], [f"000001.SZ:{DAY}"])
+        self.assertEqual(self.con.execute(
+            "SELECT count(*) FROM canonical.stock_1min WHERE ts_code='000001.SZ'").fetchone()[0], 241)
+        # 原始 ERROR、异常行数及 UNKNOWN 的检查引用必须保留，不能降级或静默省略。
+        check_id, level, affected, detail = self.con.execute("""
+            SELECT check_id,level,units,detail FROM meta.validation_check
+            WHERE run_id=? AND rule='local.volume_amount'
+        """, [result.run_id]).fetchone()
+        self.assertEqual((level, json.loads(affected), json.loads(detail)), ("ERROR", [unit], {"rows": 1}))
+        audit = self.con.execute("""
+            SELECT scope_decision,status,reason,check_ids FROM meta.run_unit WHERE run_id=? AND unit_key=?
+        """, [result.run_id, unit]).fetchone()
+        self.assertEqual(audit[:2], ("UNKNOWN", "UNKNOWN"))
+        self.assertIn("suspend_conflict", audit[2])
+        self.assertIn(check_id, json.loads(audit[3]))
+        self.assertNotIn(check_id, json.loads(self.con.execute(
+            "SELECT check_ids FROM meta.run_unit WHERE run_id=? AND unit_key=?",
+            [result.run_id, f"000001.SZ:{DAY}"]).fetchone()[0]))
+        self.assertEqual(old_rows, self.con.execute(
+            "SELECT * FROM canonical.stock_1min WHERE ts_code='000002.SZ' ORDER BY bar_time").fetchall())
+        self.assertEqual(old_coverage, self.con.execute(
+            "SELECT * FROM meta.coverage WHERE dataset='stock_1min' AND unit_key=?", [unit]).fetchone())
+
+    def test_mixed_unknown_and_in_scope_volume_amount_errors_stay_local(self):
+        # 同一规则同时影响 UNKNOWN 与 IN_SCOPE 时，不能遗漏后者，也不能阻断第三个合格 Unit。
+        self.con.execute("INSERT INTO canonical.stock_daily VALUES ('000002.SZ',?,10,11,9,10.5,9.5,1,10,10,100)", [DAY])
+        self.con.execute("""
+            INSERT INTO canonical.stock_basic(ts_code,symbol,name,exchange,list_status,list_date)
+            VALUES ('000003.SZ','000003','third','SZSE','L','1991-04-03')
+        """)
+        self.con.execute("INSERT INTO canonical.suspend_daily VALUES ('000003.SZ',?,'S',NULL)", [DAY])
+        rows = self.normal_rows() + [source_row("000002.SZ", "09:31", volume=43, amount=0)]
+        rows[1] = source_row("000001.SZ", "09:31", volume=0, amount=1050)
+        result = self.ingest(rows)
+        self.assertEqual(result.status, "PARTIAL", result.error)
+        self.assertEqual({u.unit_key: u.status for u in result.units}, {
+            f"000001.SZ:{DAY}": "FAILED", f"000002.SZ:{DAY}": "UNKNOWN", f"000003.SZ:{DAY}": "PUBLISHED",
+        })
+        affected = self.con.execute("""
+            SELECT units FROM meta.validation_check WHERE run_id=? AND rule='local.volume_amount'
+        """, [result.run_id]).fetchone()[0]
+        self.assertEqual(json.loads(affected), [f"000001.SZ:{DAY}", f"000002.SZ:{DAY}"])
+        self.assertEqual(self.con.execute("SELECT DISTINCT ts_code FROM canonical.stock_1min").fetchall(), [("000003.SZ",)])
+
+    def test_unknown_volume_amount_does_not_skip_other_unit_boundary_checks(self):
+        self.con.execute("INSERT INTO canonical.stock_daily VALUES ('000002.SZ',?,10,11,9,10.5,9.5,1,10,10,100)", [DAY])
+        rows = self.normal_rows()[1:] + [source_row("000002.SZ", "09:31", volume=43, amount=0)]
+        result = self.ingest(rows)
+        # 正常股票缺竞价行必须由准备阶段发现，不能因 UNKNOWN 的 ERROR 而跳过检查。
+        self.assertEqual(result.status, "FAILED", result.error)
+        self.assertEqual(self.rules(result, "ERROR"), {"local.volume_amount", "local.auction_not_reported"})
+
+    def test_unknown_other_source_errors_remain_global(self):
+        self.con.execute("INSERT INTO canonical.stock_daily VALUES ('000002.SZ',?,10,11,9,10.5,9.5,1,10,10,100)", [DAY])
+        # 本轮只批准量额组合错误隔离，其他 UNKNOWN 源错误保留原保护政策。
+        for rule, row in (
+            ("local.amount", source_row("000002.SZ", "09:31", amount=-1)),
+            ("local.time_format", source_row("000002.SZ", "09:31:01")),
+            ("local.date", source_row("000002.SZ", "2020-03-13 09:31:00")),
+        ):
+            with self.subTest(rule=rule):
+                result = self.ingest(self.normal_rows() + [row])
+                self.assertEqual(result.status, "FAILED", result.error)
+                self.assertEqual(result.publications, ())
+                self.assertIsNone(self.con.execute("""
+                    SELECT units FROM meta.validation_check WHERE run_id=? AND rule=?
+                """, [result.run_id, rule]).fetchone()[0])
+
     def test_bse_current_code_close_label_and_post_close_exclusion(self):
         day = self.use_bse_universe()
         rows = [
@@ -330,10 +412,17 @@ class LocalStock1MinTest(unittest.TestCase):
             frame = original(con, full_suspended)
             return frame.filter(~((pl.col("ts_code") == "000001.SZ") & (pl.col("bar_time") == time(14, 59))))
 
-        with patch.object(local_module, "build_candidate", side_effect=drop_traded):
-            result = self.ingest()
-        self.assertEqual(result.status, "PARTIAL")
-        self.assertIn("local.traded_equivalence", self.rules(result, "ERROR"))
+        for unknown_error in (False, True):
+            with self.subTest(unknown_error=unknown_error):
+                rows = self.normal_rows()
+                if unknown_error:
+                    # 即使存在 UNKNOWN 量额错误，其他 Unit 的正量等价检查也不能被跳过。
+                    self.con.execute("INSERT INTO canonical.stock_daily VALUES ('000002.SZ',?,10,11,9,10.5,9.5,1,10,10,100)", [DAY])
+                    rows.append(source_row("000002.SZ", "09:31", volume=43, amount=0))
+                with patch.object(local_module, "build_candidate", side_effect=drop_traded):
+                    result = self.ingest(rows)
+                self.assertEqual(result.status, "FAILED" if unknown_error else "PARTIAL")
+                self.assertIn("local.traded_equivalence", self.rules(result, "ERROR"))
 
     def test_hash_change_and_wrong_internal_date_are_blocked(self):
         path = self.write_source(self.normal_rows())

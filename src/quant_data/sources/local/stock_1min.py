@@ -333,7 +333,7 @@ class LocalParquetStock1MinAdapter:
         grouped = {}
         for rule, unit, count in rows:
             # Scope 已在 run_unit 明确登记 UNKNOWN；其越界源行不再生成无法归属的二次全局 ERROR。
-            # 其他规则和无法识别的 Unit 仍按原政策阻断，不把未知来源静默排除。
+            # 其他错误继续生成诊断，由各自规则确定影响范围，不把未知来源静默排除。
             if rule == "local.scope_conflict" and unit in unknown:
                 continue
             grouped.setdefault(rule, []).append((unit, count))
@@ -343,7 +343,12 @@ class LocalParquetStock1MinAdapter:
     @staticmethod
     def _unit_check(level, rule, rows, scope, detail=None):
         units = tuple(sorted({r[0] for r in rows if r[0] is not None}))
-        unresolved = sorted({r[0] for r in rows if r[0] is not None and r[0] not in set(scope.units)})
+        attributable = set(scope.units)
+        # 量额检查前已核对代码和目标日期；已登记 UNKNOWN 的量额坏行可保留局部 ERROR。
+        # 只扩大本规则的归属集合，其他源错误仍沿用原有全局保护。
+        if rule == "local.volume_amount":
+            attributable.update(r.unit_key for r in scope.unknown)
+        unresolved = sorted({r[0] for r in rows if r[0] is not None and r[0] not in attributable})
         if any(r[0] is None for r in rows) or unresolved:
             units = None
         data = {"rows": sum(r[-1] for r in rows)} if detail is None else detail
@@ -354,7 +359,9 @@ class LocalParquetStock1MinAdapter:
     def _daily_and_boundary_checks(self, con, scope, requested, daily, existing_checks):
         """只在源记录可解析时判断全日成交及开盘/收盘边界。"""
         daily_map = {(c, d): (p, v) for c, d, p, v in daily}
-        ready = set(requested) - blocked_units(scope.units, existing_checks)
+        unknown = tuple(r.unit_key for r in scope.unknown)
+        # 准备阶段与核心验收使用同一归属政策，UNKNOWN 的局部错误不能跳过其他 Unit 的检查。
+        ready = set(requested) - blocked_units(scope.units, existing_checks, unknown_units=unknown)
         positive = {r[0] for r in con.execute(
             "SELECT DISTINCT unit_key FROM _local_classified WHERE disposition IN "
             "('OPENING_AUCTION','REGULAR_TRADED','BSE_CLOSING_TRADED')"
@@ -369,7 +376,7 @@ class LocalParquetStock1MinAdapter:
                 checks.append(Check("ERROR", "local.daily_conflict", "prepare", (unit,)))
             elif not daily_positive and not has_positive:
                 checks.append(Check("ERROR", "local.empty_ambiguous", "prepare", (unit,)))
-        ready -= blocked_units(scope.units, checks)
+        ready -= blocked_units(scope.units, checks, unknown_units=unknown)
         if not ready:
             return checks
         rows = con.execute("""
@@ -426,7 +433,9 @@ class LocalParquetStock1MinAdapter:
 
     def _equivalence_check(self, con, scope, candidate, existing_checks):
         """正量源记录与 Candidate TRADED 九字段双向多重集合对账。"""
-        ready = sorted(set(scope.units) - blocked_units(scope.units, existing_checks))
+        unknown = tuple(r.unit_key for r in scope.unknown)
+        # UNKNOWN 保持不发布，其他合格 Unit 仍必须完成正量等价检查。
+        ready = sorted(set(scope.units) - blocked_units(scope.units, existing_checks, unknown_units=unknown))
         if not ready:
             return []
         with registered(con, "_local_candidate_input", candidate) as candidate_relation:

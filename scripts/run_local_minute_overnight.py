@@ -30,7 +30,7 @@ HOST_MOUNTS = (Path("/mnt/c"), Path("/mnt/d"))
 REQUIRED_BACKUP_DIR = Path("/mnt/d/quant_data_backups")
 KNOWN_ERRORS = frozenset({
     "local.daily_conflict", "local.auction_not_reported", "local.empty_ambiguous",
-    "local.volume_amount", "suspend.timing_format", "suspend.timing_range",
+    "local.volume_amount", "local.ohlc", "suspend.timing_format", "suspend.timing_range",
 })
 KNOWN_WARNINGS = frozenset({
     "local.zero_auction", "local.zero_close_auction",
@@ -311,7 +311,8 @@ def inspect_run(con, run_id, planned):
         problems.append(f"PENDING units remain: {len(pending)}")
     if global_errors:
         problems.append(f"Global ERROR rules: {sorted(set(global_errors))}")
-    if error_units != failed:
+    # 已登记 UNKNOWN 可保留局部 ERROR；这些 Unit 继续不发布，不应被要求改成 FAILED。
+    if error_units - unknown != failed:
         problems.append("ERROR Unit set differs from FAILED Unit set")
     if len(published) != publication_count:
         problems.append("PUBLISHED Unit count differs from Publication count")
@@ -355,15 +356,36 @@ def inspect_run(con, run_id, planned):
         "published": len(published), "failed": len(failed), "skipped": len(unknown),
         "publication_rows": publication_rows, "error_rules": error_rules,
         "warning_rules": warning_rules, "issues": issues, "problems": problems,
+        "global_error_rules": sorted(set(global_errors)),
         "new_error_rules": sorted(set(error_rules) - KNOWN_ERRORS),
         "new_warning_rules": sorted(set(warning_rules) - KNOWN_WARNINGS),
         "conservation_rules": sorted(set(error_rules) & CONSERVATION_RULES),
     }
 
 
+def continue_after_known_global_failure(result):
+    """仅放行已知质量规则造成的零发布整日失败，其他全局异常仍必须停止。"""
+    allowed_problems = {"ERROR Unit set differs from FAILED Unit set"}
+    return (
+        result["status"] == "FAILED"
+        and result["failed"] == result["scope"] > 0
+        and result["published"] == 0
+        and result["publication_rows"] == 0
+        and bool(result["global_error_rules"])
+        and not set(result["global_error_rules"]) - KNOWN_ERRORS
+        and not result["new_error_rules"]
+        and not result["new_warning_rules"]
+        and not result["conservation_rules"]
+        and all(problem in allowed_problems or problem.startswith("Global ERROR rules:")
+                for problem in result["problems"])
+    )
+
+
 def rule_policy(day, result, state):
     """新 Unit ERROR 允许首日登记；跨日重复、守恒失败和新 WARNING 熔断。"""
     if result["problems"]:
+        if continue_after_known_global_failure(result):
+            return []
         return result["problems"]
     if result["new_warning_rules"]:
         return [f"New WARNING rules: {result['new_warning_rules']}"]
@@ -573,6 +595,8 @@ def parse_args(argv=None):
     parser.add_argument("--min-free-gib", type=float, default=20)
     parser.add_argument("--day-timeout-seconds", type=int, default=1800)
     parser.add_argument("--resume", action="store_true", help="人工复核停止原因后恢复；不重跑已有日期")
+    parser.add_argument("--final-backup-only", action="store_true",
+                        help="明确授权窗口内只在结束年轮换备份；中间年度仍生成 Meta 汇总")
     parser.add_argument("--dry-run", action="store_true", help="只生成只读预检和计划，不运行 CLI 或轮换备份")
     args = parser.parse_args(argv)
     args.db = args.db.resolve()
@@ -663,15 +687,29 @@ def main(argv=None):
                 if result["status"] != output["status"]:
                     raise RuntimeError("CLI and Meta Run status differ")
                 result.update({"date": planned["date"], "elapsed_seconds": round(elapsed, 2), "max_rss_kib": max_rss})
+                continued_global_failure = continue_after_known_global_failure(result)
+                if continued_global_failure:
+                    result["policy_action"] = "CONTINUE_AFTER_KNOWN_GLOBAL_FAILURE"
                 stop_reasons = rule_policy(planned["date"], result, state)
-                zero_stop = update_execution_policy(state, result["published"])
+                if continued_global_failure:
+                    # 明确失败的整日跳过不属于正常执行零发布，不累计正常日空跑熔断。
+                    state["consecutive_zero_published"] = 0
+                    zero_stop = None
+                else:
+                    zero_stop = update_execution_policy(state, result["published"])
                 if zero_stop:
                     stop_reasons.append(zero_stop)
                 for rule in result["new_error_rules"]:
                     state["new_error_rules"].setdefault(rule, planned["date"])
-                append_jsonl(args.work_dir / "issues.jsonl", [{
+                issue_records = [{
                     "date": planned["date"], "run_id": result["run_id"], **issue,
-                } for issue in result["issues"]])
+                } for issue in result["issues"]]
+                if continued_global_failure:
+                    issue_records.extend({
+                        "date": planned["date"], "run_id": result["run_id"], "unit_key": None,
+                        "rule": rule, "policy_action": result["policy_action"],
+                    } for rule in result["global_error_rules"])
+                append_jsonl(args.work_dir / "issues.jsonl", issue_records)
                 stored = {k: v for k, v in result.items() if k != "issues"}
                 append_jsonl(args.work_dir / "daily.jsonl", [stored])
                 month_records.append(stored)
@@ -684,10 +722,16 @@ def main(argv=None):
                 print(json.dumps({"event": "MONTH_DONE", "month": month,
                                   **summarize_records(month_records)}), flush=True)
             summary = year_summary(args.work_dir, current_year)
-            state["backup"] = rotate_backup(args, state, current_year)
+            # 最终备份窗口内仍逐年验收；只有窗口结束年创建并核验新的 D 盘恢复点。
+            backup_action = "ROTATED"
+            if args.final_backup_only and current_year != args.end_year:
+                backup_action = "DEFERRED_TO_FINAL_YEAR"
+            else:
+                state["backup"] = rotate_backup(args, state, current_year)
             state["completed_years"].append(current_year)
             summary.update({
-                "backup": state["backup"], "independent_historical_audit": "NOT_TRIGGERED",
+                "backup": state["backup"], "backup_action": backup_action,
+                "independent_historical_audit": "NOT_TRIGGERED",
                 "database_bytes": args.db.stat().st_size,
                 "database_growth_bytes": args.db.stat().st_size - state["year_start_bytes"][str(current_year)],
                 "host_free_gib": {str(mount): round(shutil.disk_usage(mount).free / 1024 ** 3, 2)

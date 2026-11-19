@@ -2,18 +2,19 @@
 
 from datetime import datetime, timezone
 from contextlib import redirect_stdout
+import hashlib
 import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import duckdb
 
 from quant_data import db
 from quant_data.core import audit, runner
-from quant_data.core.models import RunOptions
+from quant_data.core.models import RequestAttempt, RunOptions
 from quant_data.datasets.bse_mapping import BseMappingDataset
 from quant_data.datasets.stock_1min import Stock1MinDataset
 from quant_data.datasets.stock_basic import StockBasicDataset
@@ -161,6 +162,20 @@ class Stock1MinTest(unittest.TestCase):
         self.assertEqual(self.con.execute("""
             SELECT count(*) FROM meta.run_unit WHERE scope_decision='OUT_OF_SCOPE'
         """).fetchone()[0], 2)
+
+    def test_auction_uses_last_when_snapshot_open_is_zero(self):
+        def transform(request, response):
+            if request.kind != "snapshot":
+                return response
+            rows = tuple({**row, "open": 0.0} for row in response.rows)
+            return GalaxyResponse(response.request, response.state, rows, response.error, response.provider_code)
+
+        result = self.ingest(MinuteClient(transform))
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual(self.con.execute("""
+            SELECT open,high,low,close FROM canonical.stock_1min
+            WHERE ts_code='000001.SZ' AND trade_date='2020-03-12' AND bar_time='09:25'
+        """).fetchone(), (10.0, 10.0, 10.0, 10.0))
 
     def test_ts_code_subset_limits_requests_publication_and_audit(self):
         result = self.ingest(params={"start_date": "20200312", "end_date": "20200314", "parallel": 2,
@@ -589,6 +604,112 @@ class Stock1MinTest(unittest.TestCase):
         self.assertIn("source.range", {r[0] for r in self.con.execute(
             "SELECT rule FROM meta.validation_check WHERE level='ERROR'").fetchall()})
 
+    def test_zero_amount_disposition_preserves_traded_bar_and_audit(self):
+        """普通正量零额 K 线保留为 TRADED＋未知成交额，Raw 和版本档案完整。"""
+        def add_zero_amount(request, response):
+            if request.kind != "kline":
+                return response
+            row = kline(request.codes[0], "2020-03-12", 950, volume=1, amount=0)
+            return GalaxyResponse(request, "COMPLETE", response.rows + (row,), None, 0)
+
+        class EvidenceClient(MinuteClient):
+            def fetch(self, requests, artifacts):
+                responses, _ = super().fetch(requests, artifacts)
+                attempts = []
+                for response in responses:
+                    request = response.request
+                    attempt = RequestAttempt(request.request_id, 1, "test.galaxy", {}, (),
+                                             datetime.now(timezone.utc), 0, 200, response.provider_code, (),
+                                             len(response.rows), None, response.error)
+                    attempts.append(artifacts.record_attempt(attempt, {"rows": response.rows}))
+                return responses, tuple(attempts)
+
+        mapping = dict(self.con.execute("SELECT n_code,o_code FROM canonical.bse_mapping").fetchall())
+        params = {"start_date": "20200312", "end_date": "20200312", "parallel": 2,
+                  "ts_codes": ["000001.SZ"]}
+        result = runner.run(self.con, self.dataset,
+                            GalaxyStock1MinAdapter(EvidenceClient(add_zero_amount), mapping), params,
+                            RunOptions(self.root / "landing", True))
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual(result.publications[0].row_count, 241)
+        expected = ("TRADED", 1, None)
+        self.assertEqual(self.con.execute("SELECT status,volume,amount FROM canonical.stock_1min "
+                                          "WHERE ts_code='000001.SZ' AND bar_time='09:50'").fetchone(), expected)
+        root = Path(result.artifact_dir)
+        self.assertEqual(self.con.execute("SELECT value_trade FROM read_parquet(?) WHERE kline_time=202003120950",
+                                          [str(root / 'landing.parquet')]).fetchone()[0], 0)
+        self.assertEqual(self.con.execute("SELECT status,volume,amount FROM read_parquet(?) WHERE bar_time='09:50'",
+                                          [str(root / 'candidate.parquet')]).fetchone(), expected)
+        stored = json.loads(self.con.execute("SELECT dispositions FROM meta.publication WHERE run_id=?",
+                                             [result.run_id]).fetchone()[0])
+        self.assertEqual(len(stored), 1)
+        disposition = stored[0]
+        self.assertEqual(disposition["action"], "NULLIFY_INVALID_AMOUNT")
+        self.assertEqual(disposition["source_rule"], "source.volume_scale")
+        record = disposition["records"][0]
+        self.assertEqual(record["key"], {"ts_code": "000001.SZ", "trade_date": "2020-03-12",
+                                         "bar_time": "09:50:00"})
+        self.assertEqual(record["before"], {"amount": 0})
+        self.assertEqual(record["after"], {"amount": None})
+        self.assertEqual(record["source_values"], {"volume_trade": 100, "value_trade": 0})
+        path = self.con.execute("SELECT evidence_path FROM meta.request_attempt WHERE run_id=? AND request_id=?",
+                                [result.run_id, record["request_id"]]).fetchone()[0]
+        self.assertEqual(record["evidence_sha256"], hashlib.sha256(Path(path).read_bytes()).hexdigest())
+        # 有未知成交额的 Unit 日总额和 VWAP 必须传播未知，而不是返回部分和。
+        aggregate = self.con.execute("""
+            SELECT CASE WHEN count(*) FILTER (WHERE status='TRADED' AND amount IS NULL)>0
+                        THEN NULL ELSE sum(amount) END
+            FROM canonical.stock_1min WHERE ts_code='000001.SZ' AND trade_date='2020-03-12'
+        """).fetchone()[0]
+        self.assertIsNone(aggregate)
+        # 带处置的发布在 Canonical 插入失败时，事实、Coverage 和 Publication 必须一起保持旧版。
+        before = [self.con.execute(sql).fetchall() for sql in (
+            "SELECT * FROM canonical.stock_1min ORDER BY ts_code,trade_date,bar_time",
+            "SELECT * FROM meta.coverage WHERE dataset='stock_1min'",
+            "SELECT * FROM meta.publication WHERE dataset='stock_1min'")]
+        proxy = Mock(wraps=self.con)
+        def execute(sql, *args):
+            if " ".join(sql.split()).startswith('INSERT INTO "canonical"."stock_1min"'):
+                raise RuntimeError("offline injected minute publication failure")
+            return self.con.execute(sql, *args)
+        proxy.execute.side_effect = execute
+        failed = runner.run(proxy, self.dataset,
+                            GalaxyStock1MinAdapter(EvidenceClient(add_zero_amount), mapping), params,
+                            RunOptions(self.root / "landing", True))
+        self.assertEqual(failed.status, "FAILED", failed)
+        after = [self.con.execute(sql).fetchall() for sql in (
+            "SELECT * FROM canonical.stock_1min ORDER BY ts_code,trade_date,bar_time",
+            "SELECT * FROM meta.coverage WHERE dataset='stock_1min'",
+            "SELECT * FROM meta.publication WHERE dataset='stock_1min'")]
+        self.assertEqual(after, before)
+
+    def test_zero_amount_policy_keeps_other_scale_errors_blocked(self):
+        """930、负额、缩放及坏 OHLC 不属于普通零成交额处置政策。"""
+        params = {"start_date": "20200312", "end_date": "20200312", "parallel": 2,
+                  "ts_codes": ["000001.SZ"]}
+        rows = [kline("000001.SZ", "2020-03-12", 930, volume=1, amount=0),
+                kline("000001.SZ", "2020-03-12", 950, volume=1, amount=-1)]
+        bad_scale = kline("000001.SZ", "2020-03-12", 950, volume=1, amount=0)
+        bad_scale["volume_trade"] = 11
+        bad_ohlc = kline("000001.SZ", "2020-03-12", 950, volume=1, amount=0)
+        bad_ohlc["low_price"] = 0
+        null_amount = kline("000001.SZ", "2020-03-12", 950, volume=1, amount=0)
+        null_amount["value_trade"] = None
+        null_volume = kline("000001.SZ", "2020-03-12", 950, volume=1, amount=0)
+        null_volume["volume_trade"] = None
+        rows.extend((bad_scale, bad_ohlc, null_amount, null_volume))
+        for row in rows:
+            def invalid(request, response):
+                if request.kind != "kline":
+                    return response
+                return GalaxyResponse(request, "COMPLETE", response.rows + (row,), None, 0)
+            with self.subTest(kline_time=row["kline_time"], volume=row["volume_trade"], amount=row["value_trade"]):
+                result = self.ingest(MinuteClient(invalid), params)
+                self.assertEqual(result.status, "FAILED", result)
+                self.assertIn("source.volume_scale", {r[0] for r in self.con.execute(
+                    "SELECT rule FROM meta.validation_check WHERE run_id=? AND level='ERROR'", [result.run_id]).fetchall()})
+                self.assertEqual(self.con.execute("SELECT count(*) FROM canonical.stock_1min").fetchone()[0], 0)
+
     def test_rerun_replaces_units_without_accumulating(self):
         first = self.ingest()
         before = self.con.execute("SELECT * FROM canonical.stock_1min ORDER BY ts_code,trade_date,bar_time").fetchall()
@@ -644,6 +765,20 @@ class Stock1MinTest(unittest.TestCase):
             SELECT ts_code,count(*) FROM canonical.stock_1min GROUP BY ts_code ORDER BY ts_code
         """).fetchall(), [("920000.BJ", 486)])
         self.assertEqual({r.codes[0] for r in self.client.requests if r.kind == "kline"}, {"832000.BJ", "920000.BJ"})
+
+    def test_legacy_code_eras_route_old_requests_and_map_to_current(self):
+        adapter = GalaxyStock1MinAdapter(MinuteClient())
+        cases = (
+            ("302132.SZ", "300114.SZ", "2025-02-14", "2025-02-17"),
+            ("001914.SZ", "000043.SZ", "2019-12-13", "2019-12-16"),
+            ("001872.SZ", "000022.SZ", "2018-12-20", "2018-12-26"),
+            ("601360.SH", "601313.SH", "2018-02-14", "2018-02-28"),
+        )
+        for current, old, before, migration in cases:
+            with self.subTest(current=current):
+                self.assertEqual(adapter._request_code(current, before), old)
+                self.assertEqual(adapter._request_code(current, migration), current)
+                self.assertEqual(adapter._code_current[old], current)
 
     def test_cli_assembles_galaxy_and_parallel(self):
         """CLI 装配前收尾旧 Run，并在结果中明确报告；新执行保持正常发布。"""

@@ -116,7 +116,8 @@ def build_candidate(con, full_suspended):
                  WHEN traded_row THEN low ELSE reference_price END AS low,
             CASE WHEN status='SUSPENDED' OR reference_price IS NULL AND NOT traded_row THEN NULL
                  WHEN traded_row THEN close ELSE reference_price END AS close,
-            -- Candidate 不重复保存派生参考价；它仍用于构造 NO_TRADE 的 OHLC。
-            COALESCE(volume,0)::BIGINT AS volume,COALESCE(amount,0)::DOUBLE AS amount
+            -- Candidate 不重复保存派生参考价；TRADED 的未知成交额保持 NULL，其他状态量额构造为零。
+            COALESCE(volume,0)::BIGINT AS volume,
+            (CASE WHEN traded_row THEN amount ELSE 0 END)::DOUBLE AS amount
         FROM priced ORDER BY ts_code,trade_date,bar_time
     """, [sorted(full_suspended)]).pl()

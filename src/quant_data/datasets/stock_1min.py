@@ -196,7 +196,7 @@ class Stock1MinDataset:
         invalid = con.execute(f"""
             SELECT DISTINCT ({key}) FROM {table} c WHERE
               (bar_time='09:25:00' AND status<>'TRADED') OR
-              (status='TRADED' AND (open IS NULL OR volume<=0 OR amount<=0)) OR
+              (status='TRADED' AND (open IS NULL OR volume<=0 OR (amount IS NOT NULL AND amount<=0))) OR
               (status='NO_TRADE' AND (volume<>0 OR amount<>0 OR
                  NOT ((open IS NULL AND high IS NULL AND low IS NULL AND close IS NULL)
                    OR (open=high AND high=low AND low=close)))) OR

@@ -9,7 +9,7 @@ import pyarrow as pa
 
 from quant_data.core.models import Check, Delivery, UnitDelivery
 from quant_data.datasets.stk_limit import StkLimitDataset
-from quant_data.sources.tushare.disposition import disposition_check
+from quant_data.sources.disposition import disposition_check
 
 PAGE_SIZE = 3000
 # 当前账号 10000 积分，常规接口 500 次/分钟；0.13 秒约 462 次/分钟，保留频次余量。

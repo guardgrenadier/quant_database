@@ -77,7 +77,7 @@ Meta 没有历史行镜像或通用 CDC，不能用 Meta 声称旧 Canonical 已
 2. 最终只保留一个最新已验证恢复点。旧恢复点保留到新恢复点验证完成后再删除。
 3. 默认安全轮换：停止写库并确认无 RUNNING、无 WAL → 检查 D 盘容量 → 写 D 盘临时文件并 `fsync` → 原子命名 → 核对 SHA-256 并以只读方式核验关键 Meta/Canonical → 删除旧恢复点。
 4. D 盘必须同时容纳安全轮换期间的旧、新备份，并保留至少 20 GiB 余量。C/D 实际宿主剩余空间低于 20 GiB 时停止新 Run；备份轮换只读主库且不写 C 盘，因此只应用 D 盘容量门槛，但不能借备份绕过新 Run 的 C 盘停止条件。**WSL 内部或未分配膨胀空间不计入宿主可用空间**。
-5. 不做每日或月度备份，不保留年度备份链。年度或明确授权窗口开始前复用/建立基线，验收后轮换。
+5. 不做每日或月度备份，不保留年度备份链。默认每年验收后轮换；明确授权窗口可使用 `--final-backup-only`，中间年度只生成 Meta 汇总并复用既有基线，窗口结束年验收后再轮换。
 6. 若 D 盘无法容纳安全轮换，停止并报告。先删除旧备份再写新备份会形成零恢复点窗口，必须另行明确授权。
 7. 备份验证用于证明副本可恢复，不属于常规旧事实 `EXCEPT ALL` 审计。
 
@@ -117,17 +117,19 @@ uv run --frozen python scripts/run_local_minute_overnight.py \
    local.auction_not_reported
    local.empty_ambiguous
    local.volume_amount
+   local.ohlc
    suspend.timing_format
    suspend.timing_range
    ```
 
 2. 已知 WARNING：`local.zero_auction`、`local.zero_close_auction`、`local.post_close_excluded`、`local.out_of_scope_zero`。
-3. 新 Unit 级 ERROR 只有在正式 Meta 证明影响范围明确、ERROR 与 FAILED Unit 集合一致、失败 Unit 无新 Publication、无全局/依赖/发布异常且无新 WARNING 时才可继续。**同一新 ERROR 规则在第二个交易日再次出现时停止。**
-4. Unit 级 UNKNOWN 可记录并跳过，前提是其范围明确、没有发布且不影响其他 Unit。本地 Adapter 不再把这类 Unit 的源行二次升级为全局 `local.scope_conflict`；既有 `run_unit` UNKNOWN 原因即为正式问题记录。
-5. 单日缺 `stock_daily/suspend_daily` Coverage（包括 FAILED、PENDING 或 UNKNOWN）只记录为 SKIPPED 并继续，**不参与连续日期熔断**；这些日期没有分钟发布，必须进入后续集中修复台账。单日缺源文件也可跳过，但连续两个交易日缺源文件时停止。
-6. 连续两个实际执行日零 PUBLISHED 时停止，防止系统性问题下空跑。
-7. 任何既有分钟日期均不自动重跑，包括 SUCCESS、PARTIAL、FAILED、本地或银河 Run。2013-01-04 的既有银河 PARTIAL 记录后跳过，不阻塞其他 2013 日期。
-8. 北交所集中缺源是已确认的源文件交付缺口，不得通过改代码、补零或推断开盘竞价放行。
+3. 新 Unit 级 ERROR 只有在正式 Meta 证明影响范围明确、局部 ERROR 影响集合减去已登记 UNKNOWN 后与 FAILED Unit 集合一致、失败/未知 Unit 无新 Publication、无全局/依赖/发布异常且无新 WARNING 时才可继续。**同一新 ERROR 规则在第二个交易日再次出现时停止。**
+4. Unit 级 UNKNOWN 可记录并跳过，前提是其范围明确、没有发布且不影响其他 Unit。本地 Adapter 不再把这类 Unit 的源行二次升级为全局 `local.scope_conflict`；既有 `run_unit` UNKNOWN 原因即为正式问题记录。2026-11-18 起，代码和目标日期可信的 UNKNOWN `local.volume_amount` 另保留局部 ERROR 及 `check_ids` 关联，不连带阻断其他 Unit；其他源错误沿用原政策。
+5. 已知数据质量规则造成的全局 ERROR，只有在整日 FAILED、全部 IN_SCOPE Unit FAILED、Publication 为 0，且没有新规则、守恒异常或其他系统问题时，才保留 FAILED 事实并记录 `CONTINUE_AFTER_KNOWN_GLOBAL_FAILURE` 后继续。全局规则写入问题台账；这种明确失败日不累计正常执行零发布熔断。该政策不得扩展到未知全局错误或其他停止条件。
+6. 单日缺 `stock_daily/suspend_daily` Coverage（包括 FAILED、PENDING 或 UNKNOWN）只记录为 SKIPPED 并继续，**不参与连续日期熔断**；这些日期没有分钟发布，必须进入后续集中修复台账。单日缺源文件也可跳过，但连续两个交易日缺源文件时停止。
+7. 连续两个实际执行日零 PUBLISHED 时停止，防止系统性问题下空跑。
+8. 任何既有分钟日期均不自动重跑，包括 SUCCESS、PARTIAL、FAILED、本地或银河 Run。2013-01-04 的既有银河 PARTIAL 记录后跳过，不阻塞其他 2013 日期。
+9. 北交所集中缺源是已确认的源文件交付缺口，不得通过改代码、补零或推断开盘竞价放行。
 
 ### 5.3 必须停止
 
@@ -162,7 +164,7 @@ data/probes/local_parquet_2023_2013_overnight/
 - 完整 stdout 验收后压缩为 `logs/YYYYMMDD.stdout.json.gz`；stderr 和 `/usr/bin/time -v` 数据分别保存。
 - `state.json` 保存新错误首次日期、连续计数、已完成年度和当前备份。`daily.jsonl` 是逐日执行记录，恢复时重放以修正策略状态；已记录日期不重复写台账或执行。
 - 存在 `STOPPED.json` 时拒绝直接重启。人工核对停止原因后，显式追加 `--resume`；已有日期仍跳过，不重跑，也不自动清除新规则历史。
-- 年度结束先完成 D 盘安全轮换，再把年度标为完成并进入下一年度。未触发独立对账时，年度汇总不得声称旧事实逐行无差异。
+- 默认在年度结束先完成 D 盘安全轮换，再把年度标为完成并进入下一年度。使用 `--final-backup-only` 时，中间年度汇总记录 `backup_action=DEFERRED_TO_FINAL_YEAR` 和复用的既有恢复点，结束年记录 `ROTATED`；恢复执行时必须保留该参数。未触发独立对账时，年度汇总不得声称旧事实逐行无差异。
 
 ## 6. 手工单日命令与异常收尾
 

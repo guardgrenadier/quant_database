@@ -13,12 +13,15 @@ import duckdb
 import polars as pl
 
 from quant_data import db
+from quant_data.core import runner
+from quant_data.core.models import RunOptions
 from quant_data.datasets.bse_mapping import BseMappingDataset
 from quant_data.datasets.stock_1min import Stock1MinDataset
 from quant_data.datasets.stock_basic import StockBasicDataset
 from quant_data.datasets.stock_daily import StockDailyDataset
 from quant_data.datasets.suspend_daily import SuspendDailyDataset
 from quant_data.datasets.trade_calendar import TradeCalendarDataset
+from quant_data.sources.local.stock_1min import LocalParquetStock1MinAdapter
 from scripts import run_local_minute_overnight as overnight
 
 SOURCE_SCHEMA = pl.Schema({
@@ -49,6 +52,52 @@ class OvernightPolicyTest(unittest.TestCase):
         result = result_with(warning_rules=[])
         result["new_error_rules"] = []
         self.assertEqual(overnight.rule_policy("2024-01-02", result, {"new_error_rules": {}}), [])
+
+    def test_ohlc_is_known_and_does_not_repeat_stop(self):
+        self.assertIn("local.ohlc", overnight.KNOWN_ERRORS)
+        result = result_with()
+        result["new_error_rules"] = sorted({"local.ohlc"} - overnight.KNOWN_ERRORS)
+        self.assertEqual(result["new_error_rules"], [])
+        state = {"new_error_rules": {"local.ohlc": "2014-06-03"}}
+        self.assertEqual(overnight.rule_policy("2014-08-04", result, state), [])
+
+    def test_known_global_zero_publication_failure_continues_only_without_other_problems(self):
+        result = result_with()
+        result.update({
+            "status": "FAILED", "scope": 2471, "failed": 2471, "published": 0,
+            "publication_rows": 0, "global_error_rules": ["local.volume_amount"],
+            "problems": [
+                "Global ERROR rules: ['local.volume_amount']",
+                "ERROR Unit set differs from FAILED Unit set",
+            ],
+        })
+        self.assertTrue(overnight.continue_after_known_global_failure(result))
+        self.assertEqual(overnight.rule_policy("2013-01-11", result, {"new_error_rules": {}}), [])
+        result["problems"].append("Run.error: publisher failure")
+        self.assertFalse(overnight.continue_after_known_global_failure(result))
+        self.assertIn("publisher failure", overnight.rule_policy(
+            "2013-01-11", result, {"new_error_rules": {}})[-1])
+
+    def test_new_or_partial_global_failure_still_stops(self):
+        result = result_with()
+        result.update({
+            "status": "FAILED", "scope": 1, "failed": 1, "published": 0,
+            "publication_rows": 0, "global_error_rules": ["local.new_global"],
+            "new_error_rules": ["local.new_global"],
+            "problems": [
+                "Global ERROR rules: ['local.new_global']",
+                "ERROR Unit set differs from FAILED Unit set",
+            ],
+        })
+        self.assertFalse(overnight.continue_after_known_global_failure(result))
+        self.assertTrue(overnight.rule_policy("2024-01-02", result, {"new_error_rules": {}}))
+        result.update({
+            "status": "PARTIAL", "published": 1, "publication_rows": 240,
+            "global_error_rules": ["local.volume_amount"], "new_error_rules": [],
+            "problems": ["Global ERROR rules: ['local.volume_amount']"],
+        })
+        self.assertFalse(overnight.continue_after_known_global_failure(result))
+        self.assertTrue(overnight.rule_policy("2024-01-02", result, {"new_error_rules": {}}))
 
     def test_new_unit_error_stops_only_when_repeated_on_another_day(self):
         state = {"new_error_rules": {}}
@@ -211,6 +260,61 @@ class OvernightIntegrationTest(unittest.TestCase):
         campaign = json.loads((self.work_dir / "campaign-summary.json").read_text())
         self.assertEqual(campaign["completed_years"], [2020, 2019])
         self.assertEqual(campaign["executed_days"], 3)
+
+    def test_inspect_run_accepts_unknown_error_without_hiding_failed_or_unregistered_units(self):
+        day, number = "2020-03-13", "20200313"
+        path = self.source_dir / f"{number}.parquet"
+        rows = pl.read_parquet(path).to_dicts()
+        rows.append(source_row("000002.SZ", "09:31", day, volume=43, amount=0))
+        pl.DataFrame(rows, schema=SOURCE_SCHEMA).write_parquet(path)
+        with duckdb.connect(str(self.database)) as con:
+            con.execute("INSERT INTO canonical.stock_daily VALUES ('000002.SZ',?,10,11,9,10.5,9.5,1,10,10,100)", [day])
+            source = LocalParquetStock1MinAdapter.inspect(path)
+            result = runner.run(con, Stock1MinDataset(), LocalParquetStock1MinAdapter(source), {
+                "start_date": number, "end_date": number, "source": source,
+            }, RunOptions(self.root / "landing"))
+            pins = dict(con.execute("""
+                SELECT upstream_dataset||':'||upstream_unit,publication_id
+                FROM meta.run_dependency WHERE run_id=?
+            """, [result.run_id]).fetchall())
+            planned = {"day": number, "source": str(path), "scope_units": 1, "unknown_units": 1, "pins": pins}
+            inspected = overnight.inspect_run(con, result.run_id, planned)
+            self.assertEqual(inspected["problems"], [])
+            self.assertEqual((inspected["status"], inspected["published"], inspected["failed"], inspected["skipped"]),
+                             ("PARTIAL", 1, 0, 1))
+            self.assertIn({"unit_key": f"000002.SZ:{day}", "rule": "local.volume_amount"}, inspected["issues"])
+            # 只豁免已登记 UNKNOWN；错误引用已发布或未登记 Unit 仍必须报审计不一致。
+            for unit in (f"000001.SZ:{day}", "absent"):
+                con.execute("UPDATE meta.validation_check SET units=?::JSON WHERE run_id=? AND rule='local.volume_amount'",
+                            [json.dumps([unit]), result.run_id])
+                self.assertIn("ERROR Unit set differs from FAILED Unit set",
+                              overnight.inspect_run(con, result.run_id, planned)["problems"])
+
+    def test_final_backup_only_defers_rotation_until_end_year(self):
+        argv = [
+            "--start-year", "2020", "--end-year", "2019",
+            "--db", str(self.database), "--source-dir", str(self.source_dir),
+            "--backup-dir", str(self.backup_dir), "--landing-dir", str(self.root / "landing"),
+            "--work-dir", str(self.work_dir), "--min-free-gib", "0",
+            "--day-timeout-seconds", "60", "--final-backup-only",
+        ]
+        with patch.object(overnight, "CLI_PREFIX", [sys.executable, "-m", "quant_data"]), \
+             patch.object(overnight, "HOST_MOUNTS", ()), \
+             patch.object(overnight, "REQUIRED_BACKUP_DIR", self.backup_dir), \
+             patch.object(overnight, "assert_no_lock", lambda _: None):
+            returncode = overnight.main(argv)
+        self.assertEqual(returncode, 0)
+        backups = list(self.backup_dir.glob("warehouse-*.duckdb"))
+        self.assertEqual(len(backups), 1)
+        self.assertIn("after-local-minute-2019", backups[0].name)
+        intermediate = json.loads((self.work_dir / "year-2020-summary.json").read_text())
+        self.assertEqual(intermediate["backup_action"], "DEFERRED_TO_FINAL_YEAR")
+        self.assertTrue(intermediate["backup"]["path"].endswith("warehouse-before-2020.duckdb"))
+        final = json.loads((self.work_dir / "year-2019-summary.json").read_text())
+        self.assertEqual(final["backup_action"], "ROTATED")
+        self.assertEqual(final["backup"]["path"], str(backups[0]))
+        state = json.loads((self.work_dir / "state.json").read_text())
+        self.assertEqual(state["completed_years"], [2020, 2019])
 
 
 if __name__ == "__main__":

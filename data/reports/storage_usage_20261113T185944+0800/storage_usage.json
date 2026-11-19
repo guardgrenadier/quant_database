@@ -1,0 +1,321 @@
+{
+  "database": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "measured_at": "2026-11-13T18:59:44.023391+08:00",
+  "duckdb_version": "1.5.6",
+  "file_bytes": 93141610496,
+  "filesystem_allocated_bytes": 93141626880,
+  "method": "Unique persistent data blocks, including additional/overflow blocks; cross-table shared blocks apportioned equally. Index and storage metadata blocks remain separately unassigned.",
+  "tables": [
+    {
+      "table": "canonical.adj_factor",
+      "rows": 13599719,
+      "catalog_estimated_rows": 13599719,
+      "index_count": 0,
+      "referenced_data_blocks": 239,
+      "data_block_bytes": 62652416,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 62652416.0
+    },
+    {
+      "table": "canonical.bse_mapping",
+      "rows": 248,
+      "catalog_estimated_rows": 248,
+      "index_count": 2,
+      "referenced_data_blocks": 1,
+      "data_block_bytes": 262144,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 262144.0
+    },
+    {
+      "table": "canonical.daily_basic",
+      "rows": 12932375,
+      "catalog_estimated_rows": 12932375,
+      "index_count": 0,
+      "referenced_data_blocks": 2533,
+      "data_block_bytes": 664010752,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 664010752.0
+    },
+    {
+      "table": "canonical.index_basic",
+      "rows": 793,
+      "catalog_estimated_rows": 793,
+      "index_count": 1,
+      "referenced_data_blocks": 1,
+      "data_block_bytes": 262144,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 262144.0
+    },
+    {
+      "table": "canonical.index_daily",
+      "rows": 1772320,
+      "catalog_estimated_rows": 1772320,
+      "index_count": 0,
+      "referenced_data_blocks": 184,
+      "data_block_bytes": 48234496,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 48234496.0
+    },
+    {
+      "table": "canonical.index_member_all",
+      "rows": 7928,
+      "catalog_estimated_rows": 7928,
+      "index_count": 1,
+      "referenced_data_blocks": 2,
+      "data_block_bytes": 524288,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 524288.0
+    },
+    {
+      "table": "canonical.index_weight",
+      "rows": 0,
+      "catalog_estimated_rows": 0,
+      "index_count": 1,
+      "referenced_data_blocks": 0,
+      "data_block_bytes": 0,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 0.0
+    },
+    {
+      "table": "canonical.stk_limit",
+      "rows": 13376428,
+      "catalog_estimated_rows": 13376428,
+      "index_count": 0,
+      "referenced_data_blocks": 525,
+      "data_block_bytes": 137625600,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 137625600.0
+    },
+    {
+      "table": "canonical.stock_1min",
+      "rows": 2386339730,
+      "catalog_estimated_rows": 2386339730,
+      "index_count": 0,
+      "referenced_data_blocks": 342320,
+      "data_block_bytes": 89737134080,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 89737134080.0
+    },
+    {
+      "table": "canonical.stock_basic",
+      "rows": 5926,
+      "catalog_estimated_rows": 5926,
+      "index_count": 1,
+      "referenced_data_blocks": 3,
+      "data_block_bytes": 786432,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 786432.0
+    },
+    {
+      "table": "canonical.stock_daily",
+      "rows": 13023044,
+      "catalog_estimated_rows": 13023044,
+      "index_count": 0,
+      "referenced_data_blocks": 1348,
+      "data_block_bytes": 353370112,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 353370112.0
+    },
+    {
+      "table": "canonical.stock_st",
+      "rows": 399367,
+      "catalog_estimated_rows": 399367,
+      "index_count": 1,
+      "referenced_data_blocks": 9,
+      "data_block_bytes": 2359296,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 2359296.0
+    },
+    {
+      "table": "canonical.suspend_daily",
+      "rows": 412079,
+      "catalog_estimated_rows": 412079,
+      "index_count": 1,
+      "referenced_data_blocks": 8,
+      "data_block_bytes": 2097152,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 2097152.0
+    },
+    {
+      "table": "canonical.trade_calendar",
+      "rows": 5113,
+      "catalog_estimated_rows": 5113,
+      "index_count": 1,
+      "referenced_data_blocks": 1,
+      "data_block_bytes": 262144,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 262144.0
+    },
+    {
+      "table": "meta.coverage",
+      "rows": 12636566,
+      "catalog_estimated_rows": 12636566,
+      "index_count": 1,
+      "referenced_data_blocks": 604,
+      "data_block_bytes": 158334976,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 158334976.0
+    },
+    {
+      "table": "meta.publication",
+      "rows": 12588505,
+      "catalog_estimated_rows": 12588505,
+      "index_count": 1,
+      "referenced_data_blocks": 427,
+      "data_block_bytes": 111935488,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 111935488.0
+    },
+    {
+      "table": "meta.request_attempt",
+      "rows": 54223,
+      "catalog_estimated_rows": 54223,
+      "index_count": 1,
+      "referenced_data_blocks": 22,
+      "data_block_bytes": 5767168,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 5767168.0
+    },
+    {
+      "table": "meta.run",
+      "rows": 3566,
+      "catalog_estimated_rows": 3566,
+      "index_count": 1,
+      "referenced_data_blocks": 8,
+      "data_block_bytes": 2097152,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 2097152.0
+    },
+    {
+      "table": "meta.run_dependency",
+      "rows": 47281,
+      "catalog_estimated_rows": 47281,
+      "index_count": 1,
+      "referenced_data_blocks": 3,
+      "data_block_bytes": 786432,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 786432.0
+    },
+    {
+      "table": "meta.run_unit",
+      "rows": 14055221,
+      "catalog_estimated_rows": 14055221,
+      "index_count": 1,
+      "referenced_data_blocks": 803,
+      "data_block_bytes": 210501632,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 210501632.0
+    },
+    {
+      "table": "meta.validation_check",
+      "rows": 527670,
+      "catalog_estimated_rows": 527670,
+      "index_count": 1,
+      "referenced_data_blocks": 309,
+      "data_block_bytes": 81002496,
+      "shared_blocks": 0,
+      "apportioned_data_bytes": 81002496.0
+    }
+  ],
+  "database_size": {
+    "database_name": "warehouse",
+    "database_size": "86.7 GiB",
+    "block_size": 262144,
+    "total_blocks": 355307,
+    "used_blocks": 354954,
+    "free_blocks": 353,
+    "wal_size": "0 bytes",
+    "memory_usage": "7.0 MiB",
+    "memory_limit": "1.8 GiB"
+  },
+  "views": [
+    [
+      "serving",
+      "stock_1min_with_reference"
+    ],
+    [
+      "serving",
+      "stock_daily_with_sw_industry"
+    ]
+  ],
+  "available_index_functions": [
+    [
+      "array_indexof"
+    ],
+    [
+      "duckdb_indexes"
+    ],
+    [
+      "list_indexof"
+    ],
+    [
+      "struct_indexof"
+    ]
+  ],
+  "running_runs": 0,
+  "minute_publications_by_year": [
+    [
+      "2013",
+      1871,
+      450720
+    ],
+    [
+      "2017",
+      796781,
+      191908777
+    ],
+    [
+      "2018",
+      854993,
+      205931808
+    ],
+    [
+      "2019",
+      888317,
+      214027505
+    ],
+    [
+      "2020",
+      949712,
+      228844795
+    ],
+    [
+      "2021",
+      1061330,
+      255728832
+    ],
+    [
+      "2022",
+      1119020,
+      269650683
+    ],
+    [
+      "2023",
+      1246298,
+      300373551
+    ],
+    [
+      "2024",
+      1288980,
+      310711721
+    ],
+    [
+      "2025",
+      1316903,
+      317490072
+    ],
+    [
+      "2026",
+      378537,
+      91265302
+    ]
+  ],
+  "unique_data_blocks": 349350,
+  "cross_table_shared_blocks": 0,
+  "data_block_bytes": 91580006400,
+  "free_bytes": 92536832,
+  "unassigned_used_bytes": 1469054976,
+  "file_header_bytes": 12288,
+  "file_size_and_mtime_unchanged": true,
+  "elapsed_seconds": 97.079255
+}

@@ -1,5 +1,7 @@
 # stock_1min 接入提案（银河分钟行情 + 开盘集合竞价 + 完整研究网格）
 
+**2026-11-18 零成交额处置修订：** 银河普通 K 线在完整交付、身份和 OHLC 可信、正成交量且缩放合法、无需 09:30 竞价扣减时，允许将源零成交额处置为 `TRADED + amount=NULL`；Raw 和 bar 级处置随 Publication 留档。受影响股票日的成交额及 VWAP 必须传播未知，不得返回部分和。详见[分钟质量处置 Spec](stock_1min_quality_disposition_spec.md)。
+
 日期：2026-10-22 初稿，2026-10-23 修订，2026-10-25 北交所探查与 Pilot 补验结论回写，2026-10-26 完整网格、状态、参考价与日线交叉检查修订，2026-10-27 正式实现及独立库验收完成，2026-11-04 批量失败单股单日补取修订，2026-11-05 北交所全历史统一新代码修订，2026-11-08 物理存储修订。状态：**正式实现、独立库真实验收及 2026-11-09 生产存储重建均完成**。
 
 网盘本地日 Parquet 是同一 Dataset 的另一种正式来源，其时间、竞价、北交所及守恒规则见[本地 Parquet 转换契约](stock_1min_local_parquet_contract.md)；本文继续定义银河链路。北交所 Scope/Canonical 全历史使用 `n_code`，银河改代码前的旧代码仅是请求和 Raw 的来源表示。
@@ -70,14 +72,15 @@ CREATE TABLE IF NOT EXISTS canonical.stock_1min (
     low             DOUBLE,
     close           DOUBLE,
     volume          BIGINT NOT NULL CHECK (volume >= 0),
-    amount          DOUBLE NOT NULL CHECK (isfinite(amount) AND amount >= 0),
+    -- TRADED 可保留经处置留痕的未知成交额；其他状态仍要求零成交额。
+    amount          DOUBLE CHECK (isfinite(amount) AND amount >= 0),
     CHECK ((open IS NULL AND high IS NULL AND low IS NULL AND close IS NULL)
         OR (open IS NOT NULL AND high IS NOT NULL AND low IS NOT NULL AND close IS NOT NULL)),
     CHECK (open IS NULL OR (isfinite(open) AND isfinite(high) AND isfinite(low) AND isfinite(close)
                             AND open > 0 AND high > 0 AND low > 0 AND close > 0
                             AND high >= low AND open BETWEEN low AND high AND close BETWEEN low AND high)),
     CHECK (
-        (status = 'TRADED' AND open IS NOT NULL AND volume > 0 AND amount > 0)
+        (status = 'TRADED' AND open IS NOT NULL AND volume > 0 AND (amount > 0 OR amount IS NULL))
         OR
         (status = 'NO_TRADE' AND volume = 0 AND amount = 0
              AND ((open IS NULL AND high IS NULL AND low IS NULL AND close IS NULL)
@@ -97,7 +100,7 @@ CREATE TABLE IF NOT EXISTS canonical.stock_1min (
 - 构造和验收时，当日初始参考价使用固定版本 `stock_daily.pre_close`；当日没有该股票日线行时初始为 NULL，不读取前一 Canonical Unit。日内出现 TRADED 后，参考价从该 close 起按时间顺序向前填充，不使用未来价格反向回填。
 - 2026-11-08 起 `reference_price` 不在 Candidate/Canonical 重复存储，由 `serving.stock_1min_with_reference` 按同一规则提供。View 使用查询时当前已发布日线，日线修订可改变派生结果，不提供 PIT 或历史 publication 固定。
 - 不设 bar_type/num_trades/open_source 列：09:25 时间标签即竞价标识；不采用快照估算 open。需要连续估值的消费者显式读取参考价 View，而不是让每个分钟查询默认承担窗口重算。
-- **930 扣减的口径代价（明示）**：09:30 `TRADED` 行的 volume/amount 为连续竞价净量额，OHLC 仍可能包含开盘竞价影响，open 等于竞价价；OHLC 与量额不描述同一组成交。`amount / volume` 是连续竞价净量额口径的 VWAP。日聚合直接对全表求和即为正确总量，原始 09:30 量额可由 925 与净量额重新相加恢复。
+- **930 扣减的口径代价（明示）**：09:30 `TRADED` 行的 volume/amount 为连续竞价净量额，OHLC 仍可能包含开盘竞价影响，open 等于竞价价；OHLC 与量额不描述同一组成交。`amount / volume` 是连续竞价净量额口径的 VWAP。无处置缺口的 Unit 日聚合直接对全表求和即为正确总量；含 `TRADED + amount IS NULL` 的 Unit 日成交额和 VWAP 必须为 NULL，不能返回部分和。原始 09:30 量额可由 925 与净量额重新相加恢复。
 - 首分钟价格形态、开盘执行及 OHLC/量额联合假设的因子必须单独处理 09:30；不能把它当作普通同组成交 OHLCV bar。
 
 ## 5. Scope、停牌与日线交叉检查
@@ -178,7 +181,7 @@ CREATE TABLE IF NOT EXISTS canonical.stock_1min (
 
 1. Record Key (ts_code, trade_date, bar_time) 重复；
 2. `bar_time` 越出合法槽位，或连续交易槽位相对市场/日期模板缺行、多行；925 以外不得出现竞价性质 bar，925 只能为 `TRADED` 且不得在无竞价成交时补造；
-3. 任一状态的字段契约破坏：TRADED 必须有合法正 OHLC 和正量额；NO_TRADE/SUSPENDED 量额必须为 0；NO_TRADE OHLC 必须全等于派生参考价或全空；SUSPENDED OHLC 必须全空；所有非空价格必须有限且为正；
+3. 任一状态的字段契约破坏：TRADED 必须有合法正 OHLC、正成交量和正成交额，或具有分钟 Spec 处置档案的 NULL 成交额；NO_TRADE/SUSPENDED 量额必须为 0；NO_TRADE OHLC 必须全等于派生参考价或全空；SUSPENDED OHLC 必须全空；所有非空价格必须有限且为正；
 4. 行 trade_date 越出对应请求闭区间、无法归属具体 code×date Unit，或记录归属越出发布 Scope；
 5. 竞价守恒（对 Raw 交付值，见 7.3）：存在 925 但缺少原始 09:30、925 量额 > 09:30 原始量额、竞价价越出 09:30 原始价格区间，或扣减后仅 volume/amount 一项为 0；
 6. IN_SCOPE Unit 零行、银河空响应与日线正成交量冲突、银河成交与日线无行/零量冲突，或三方均无成交但状态无法区分；
@@ -260,3 +263,9 @@ CREATE TABLE IF NOT EXISTS canonical.stock_1min (
 首版之外的 T+N 修订观察、特殊交易时段及其他年度分阶段回补仍未执行；不得把局部修复成功解释为这些问题已关闭。
 
 2026-11-11 完成停牌格式适应性扩展：S 支持多段、非补零和 `H:MM[:SS]`，按完整分钟子集排序取并集，逆序/零长度仍阻断。全套 219 项测试中 218 通过、1 项既有样本缺失跳过，环境检查通过。独立库真实本地链路 Run `0272e258-a0e0-4814-8b45-e461d011f824` 和 `981d5323-83dd-4848-b2bc-eba05f15b2bd` 分别验证多段与未补零目标发布，真实秒级样本 `831152.BJ@2022-09-01` 规范为 `[10:06,10:15)`；目标 Candidate/Canonical 和 manifest 哈希通过，未写生产库。
+
+## 2026-11-17：沪深改码路由与历史竞价锚点修正
+
+银河分钟 Adapter 在北交所改代码路由之外，新增四条显式沪深代码时代映射：`302132.SZ←300114.SZ@2025-02-17`、`001914.SZ←000043.SZ@2019-12-16`、`001872.SZ←000022.SZ@2018-12-26`、`601360.SH←601313.SH@2018-02-28`。Scope、owners 和 Canonical 始终使用新代码；旧代码只出现在改码前的 K 线/快照请求及 Raw 证据中，响应统一归一到新代码。跨改码日请求必须按实际代码分段，该规则与北交所一致，不扩展为其他证券的隐式代码映射。
+
+真实 601313.SH@2018-02-14 快照出现首根正量行 `open=0,last=61.5`。竞价锚点 O/H/L/C 按本文既定契约统一取 `last`，不再读取可能为零的 `open`；量额仍取该正量锚点。新增改码边界和零 open 回归测试，四个真实单股 pilot 均通过统一验收并发布。

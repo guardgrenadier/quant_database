@@ -97,15 +97,16 @@ def record_checks(con, run_id, checks):
     with registered(con, "_checks", frame) as source:
         con.execute(f"INSERT INTO meta.validation_check SELECT ?,id::INTEGER,level,rule,stage,units::JSON,detail::JSON FROM {source}", [run_id])
     # 局部检查展开为去重键，保持原 list_contains 的集合语义，避免同一 Unit 重复引用检查。
-    # 全局检查仍关联全部 IN_SCOPE；排除/未知 Unit 不参与关联，详情继续只存一份。
+    # 局部检查可关联已登记 UNKNOWN；全局检查仍只关联 IN_SCOPE，排除 Unit 不参与关联。
     con.execute(
-        "WITH units AS (SELECT unit_key FROM meta.run_unit "
-        "WHERE run_id=? AND scope_decision='IN_SCOPE'), "
+        "WITH units AS (SELECT unit_key,scope_decision FROM meta.run_unit "
+        "WHERE run_id=? AND scope_decision IN ('IN_SCOPE','UNKNOWN')), "
         "checks AS (SELECT check_id,units FROM meta.validation_check WHERE run_id=?), "
         "local_keys AS (SELECT DISTINCT check_id,unnest(units::VARCHAR[]) AS unit_key "
         "FROM checks WHERE units IS NOT NULL), "
         "links AS (SELECT u.unit_key,c.check_id FROM units u JOIN local_keys c USING(unit_key) "
-        "UNION ALL SELECT u.unit_key,c.check_id FROM units u CROSS JOIN checks c WHERE c.units IS NULL), "
+        "UNION ALL SELECT u.unit_key,c.check_id FROM units u CROSS JOIN checks c "
+        "WHERE c.units IS NULL AND u.scope_decision='IN_SCOPE'), "
         "associations AS (SELECT unit_key,to_json(list(check_id ORDER BY check_id)) AS ids "
         "FROM links GROUP BY unit_key) "
         "UPDATE meta.run_unit AS u SET check_ids=x.ids FROM associations x "

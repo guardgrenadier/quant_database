@@ -11,6 +11,7 @@ from quant_data.core.models import Check, Delivery, UnitDelivery
 from quant_data.core.validation import blocked_units
 from quant_data.datasets.stock_1min import Stock1MinDataset
 from quant_data.db import registered, transaction
+from quant_data.sources.disposition import disposition_check
 from quant_data.sources.galaxy.client import GalaxyRequest
 from quant_data.sources.stock_1min_common import build_candidate, suspension_intervals
 
@@ -18,6 +19,12 @@ PRICE_SCALE = 1_000_000
 VOLUME_SCALE = 100
 AMOUNT_SCALE = 100_000
 BSE_MIGRATION = "2025-10-09"
+LEGACY_CODE_ERAS = {
+    "302132.SZ": ("300114.SZ", "2025-02-17"),
+    "001914.SZ": ("000043.SZ", "2019-12-16"),
+    "001872.SZ": ("000022.SZ", "2018-12-26"),
+    "601360.SH": ("601313.SH", "2018-02-28"),
+}
 
 
 def _unit(code, day):
@@ -60,6 +67,19 @@ def _timestamp(value):
     return parsed
 
 
+def _zero_amount_unknown(alias):
+    """只匹配可保留成交事实且无需竞价成交额扣减的普通零成交额 K 线。"""
+    return f"""(
+        {alias}.value_trade=0 AND {alias}.volume_trade>0 AND {alias}.volume_trade%100=0
+        AND {alias}.kline_time%10000<>930
+        AND {alias}.open_price>0 AND {alias}.high_price>0
+        AND {alias}.low_price>0 AND {alias}.close_price>0
+        AND {alias}.high_price>={alias}.low_price
+        AND {alias}.open_price BETWEEN {alias}.low_price AND {alias}.high_price
+        AND {alias}.close_price BETWEEN {alias}.low_price AND {alias}.high_price
+    )"""
+
+
 class GalaxyStock1MinAdapter:
     """组织银河请求并将原始交付转换为完整分钟 Candidate。
 
@@ -73,7 +93,9 @@ class GalaxyStock1MinAdapter:
         self.dataset = Stock1MinDataset()
         # Canonical 始终使用 n_code；仅银河改代码前的请求路由使用 o_code。
         self._bse_mapping = dict(bse_mapping or {})
-        self._bse_current = {old: new for new, old in self._bse_mapping.items()}
+        self._code_current = {old: new for new, old in self._bse_mapping.items()}
+        # 四个沪深重组证券同样以新代码归属，旧代码仅用于改码前的银河请求。
+        self._code_current.update({old: new for new, (old, _) in LEGACY_CODE_ERAS.items()})
         self._responses = {}
 
     def fetch(self, scope, artifacts):
@@ -150,6 +172,9 @@ class GalaxyStock1MinAdapter:
 
     def _request_code(self, code, day):
         """Canonical 新代码在银河改代码前历史请求中路由为旧代码。"""
+        era = LEGACY_CODE_ERAS.get(code)
+        if era is not None and day < era[1]:
+            return era[0]
         if code.endswith(".BJ") and day < BSE_MIGRATION:
             return self._bse_mapping.get(code, code)
         return code
@@ -265,7 +290,7 @@ class GalaxyStock1MinAdapter:
             con.execute(f"CREATE OR REPLACE TEMP TABLE _minute_kline AS SELECT * FROM {kline_relation}")
             con.execute(f"CREATE OR REPLACE TEMP TABLE _minute_auction AS SELECT * FROM {auction_relation}")
             con.execute(f"CREATE OR REPLACE TEMP TABLE _minute_intervals AS SELECT * FROM {interval_relation}")
-        checks.extend(self._source_checks(con, scope, daily_map, ready))
+        checks.extend(self._source_checks(con, scope, daily_map, ready, delivery))
         candidate = self._candidate(con, full_suspended)
         return candidate, tuple(checks)
 
@@ -305,7 +330,7 @@ class GalaxyStock1MinAdapter:
                 try:
                     # 银河旧代码只用于请求和 Raw 证据；Unit 归属统一映射回当前新代码。
                     kline = kline.with_columns(
-                        (pl.col("_code").replace(self._bse_current) + ":" + pl.col("kline_time").cast(pl.String).str.slice(0, 4) + "-" +
+                        (pl.col("_code").replace(self._code_current) + ":" + pl.col("kline_time").cast(pl.String).str.slice(0, 4) + "-" +
                          pl.col("kline_time").cast(pl.String).str.slice(4, 2) + "-" +
                          pl.col("kline_time").cast(pl.String).str.slice(6, 2)).alias("unit_key")
                     ).select("unit_key", "kline_time", "open_price", "high_price", "low_price", "close_price",
@@ -331,7 +356,7 @@ class GalaxyStock1MinAdapter:
                 affected = self._owners[row["_request_id"]]
                 try:
                     stamp = _timestamp(row["trade_time"])
-                    canonical_code = self._bse_current.get(row["ts_code"], row["ts_code"])
+                    canonical_code = self._code_current.get(row["ts_code"], row["ts_code"])
                     unit = _unit(canonical_code, stamp.date().isoformat())
                     day_number = int(stamp.strftime("%Y%m%d"))
                     time_number = (stamp.hour * 10000000 + stamp.minute * 100000
@@ -354,13 +379,14 @@ class GalaxyStock1MinAdapter:
                 positive = next((r for r in rows if r[1] > 0), None)
                 if positive is not None:
                     _, volume, amount, values = positive
-                    anchors.append({"unit_key": unit, "open_price": values[0], "high_price": values[1],
-                                    "low_price": values[2], "close_price": values[3],
+                    # 竞价锚点按既定契约统一使用 last；部分历史快照 open 为 0，不能作为价格。
+                    anchors.append({"unit_key": unit, "open_price": values[3], "high_price": values[3],
+                                    "low_price": values[3], "close_price": values[3],
                                     "volume_trade": volume, "value_trade": amount})
         auction = pl.DataFrame(anchors, schema=empty_auction.schema) if anchors else empty_auction
         return kline, auction, tuple(checks)
 
-    def _source_checks(self, con, scope, daily_map, ready):
+    def _source_checks(self, con, scope, daily_map, ready, delivery):
         """在网格构造前拒绝无法归属、非法槽位及跨源冲突的交付。
 
         除请求闭区间外，还检查实际 code×date 和市场分钟模板，防止错行在 join
@@ -396,12 +422,39 @@ class GalaxyStock1MinAdapter:
         for request_id, in bad_slots:
             checks.append(Check("ERROR", "source.time_slot", "prepare", self._owners[request_id],
                                 {"request_id": request_id}))
-        bad_scale = con.execute("""
-            SELECT DISTINCT unit_key FROM _minute_kline
-            WHERE volume_trade<=0 OR value_trade<=0 OR volume_trade%100<>0
+        zero_amount = _zero_amount_unknown("k")
+        # 只有精确零成交额普通 K 线脱离原 ERROR；原始 NULL、负值、缩放及 930 边界仍全部阻断。
+        bad_scale = con.execute(f"""
+            SELECT DISTINCT unit_key FROM _minute_kline k
+            WHERE volume_trade IS NULL OR value_trade IS NULL OR volume_trade<=0 OR value_trade<0
+               OR volume_trade%100<>0 OR (value_trade=0 AND NOT {zero_amount})
         """).fetchall()
         if bad_scale:
             checks.append(Check("ERROR", "source.volume_scale", "prepare", tuple(r[0] for r in bad_scale)))
+        accepted = con.execute(f"""
+            SELECT unit_key,kline_time,volume_trade,value_trade,_request_id
+            FROM _minute_kline k WHERE {zero_amount} ORDER BY unit_key,kline_time
+        """).fetchall()
+        blocked = blocked_units(scope.units, checks)
+        records_by_unit = {}
+        for unit, stamp, volume, amount, request_id in accepted:
+            # 最终响应不完整或已有归属错误的 Unit 不形成处置档案。
+            if unit not in ready["kline"] or unit in blocked:
+                continue
+            code, day = unit.rsplit(":", 1)
+            minute = stamp % 10000
+            records_by_unit.setdefault(unit, []).append({
+                "key": {"ts_code": code, "trade_date": day,
+                        "bar_time": f"{minute // 100:02d}:{minute % 100:02d}:00"},
+                "fields": ["amount"], "before": {"amount": 0}, "after": {"amount": None},
+                "source_values": {"volume_trade": volume, "value_trade": amount},
+                "request_id": request_id,
+            })
+        for unit, records in sorted(records_by_unit.items()):
+            checks.append(disposition_check(
+                delivery, rule="stock_1min.zero_amount_to_null", unit=unit,
+                policy="stock_1min.zero_amount_to_null", action="NULLIFY_INVALID_AMOUNT",
+                source_rule="source.volume_scale", records=records))
         # 独立源检查仍完整执行；只有有效、完整的两类输入才参与竞价跨源比较。
         kline_ready = ready["kline"] - blocked_units(scope.units, checks)
         auction_ready = sorted(kline_ready & ready["snapshot"])
@@ -435,9 +488,10 @@ class GalaxyStock1MinAdapter:
         return checks
 
     def _candidate(self, con, full_suspended):
-        """先执行银河专属 930 扣减，再交给共用完整网格构造。"""
-        # 银河 930 原始量额包含 925；双零时不保留成交行，由共用网格生成 NO_TRADE。
-        con.execute("""
+        """先执行 930 扣减和已批准零成交额处置，再构造共用完整网格。"""
+        zero_amount = _zero_amount_unknown("k")
+        # 银河 930 原始量额包含 925；普通命中行只将成交额表达为未知，不改变成交量或 OHLC。
+        con.execute(f"""
             CREATE OR REPLACE TEMP TABLE _minute_traded AS
             WITH adjusted AS (
                 SELECT k.unit_key,k.kline_time,
@@ -445,7 +499,9 @@ class GalaxyStock1MinAdapter:
                     k.open_price/1000000.0 AS open,k.high_price/1000000.0 AS high,
                     k.low_price/1000000.0 AS low,k.close_price/1000000.0 AS close,
                     (k.volume_trade-CASE WHEN k.kline_time%10000=930 THEN COALESCE(a.volume_trade,0) ELSE 0 END)/100 AS volume,
-                    (k.value_trade-CASE WHEN k.kline_time%10000=930 THEN COALESCE(a.value_trade,0) ELSE 0 END)/100000.0 AS amount,
+                    CASE WHEN {zero_amount} THEN NULL ELSE
+                        (k.value_trade-CASE WHEN k.kline_time%10000=930 THEN COALESCE(a.value_trade,0) ELSE 0 END)/100000.0
+                    END AS amount,
                     k.kline_time%10000=930 AND a.unit_key IS NOT NULL
                       AND k.volume_trade=a.volume_trade AND k.value_trade=a.value_trade AS drop_930
                 FROM _minute_kline k LEFT JOIN _minute_auction a USING(unit_key)
@@ -453,7 +509,7 @@ class GalaxyStock1MinAdapter:
             SELECT unit_key,trade_date,
                 strptime((kline_time/10000)::BIGINT::VARCHAR||lpad((kline_time%10000)::VARCHAR,4,'0'),'%Y%m%d%H%M')::TIME::TIME_NS AS bar_time,
                 open,high,low,close,volume::BIGINT AS volume,amount
-            FROM adjusted WHERE NOT drop_930 AND volume>0 AND amount>0
+            FROM adjusted WHERE NOT drop_930 AND volume>0 AND (amount>0 OR amount IS NULL)
             UNION ALL
             SELECT unit_key,split_part(unit_key,':',2)::DATE,TIME '09:25:00'::TIME_NS,
                 open_price/1000000.0,high_price/1000000.0,low_price/1000000.0,close_price/1000000.0,

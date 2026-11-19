@@ -287,7 +287,7 @@ Publication 处置档案保存全部受影响记录的 before/after、请求身�
 
 ## 14. 实现与验收记录
 
-正式实现复用现有 `Check.detail.disposition` 传递 prepare 的发现和处置，Publisher 只将已记录处置复制到成功 Unit 的 `publication.dispositions`，不改变 Dataset／Adapter Protocol、Runner 流程或 Publisher 调用签名。新增 `sources/tushare/disposition.py` 的普通函数仅负责关联最终成功 Attempt 和计算证据 SHA-256，不决定质量政策或发布许可。
+正式实现复用现有 `Check.detail.disposition` 传递 prepare 的发现和处置，Publisher 只将已记录处置复制到成功 Unit 的 `publication.dispositions`，不改变 Dataset／Adapter Protocol、Runner 流程或 Publisher 调用签名。新增 `sources/disposition.py` 的普通函数仅负责关联最终成功 Attempt 和计算证据 SHA-256，不决定质量政策或发布许可；银河分钟处置亦复用该证据 helper。
 
 三项 Dataset 的 Adapter、业务规则和 DDL 已同步修订；`meta.sql` 与 `db.META_COLUMNS` 增加 Publication 处置字段。既有 Meta 或 Canonical 布局仍不自动迁移，生产库未修改。
 
