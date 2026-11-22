@@ -33,7 +33,7 @@ C 阶段已实际执行生产 `dbt build`：发布门禁、View 模型和两项�
 
 ## 模型契约
 
-- `stock_1min_with_reference` 保留分钟 Canonical 的十列和原行粒度，追加 `reference_price`：当日 TRADED close 向前继承，初始值来自当前已发布 `stock_daily.pre_close`；无可靠值时为 NULL。该 View 不固定历史 publication_id，日线修订可改变派生结果。参考价计算包含窗口函数，只有需要该列的查询才应读取此 View。
+- `stock_1min_with_reference` 保留分钟 Canonical 的十列和原行粒度，追加 `reference_price`：当日 TRADED close 向前继承，初始值来自当前已发布 `stock_daily.pre_close`；无可靠值时为 NULL。该 View 不固定历史 publication_id，日线修订可改变派生结果。参考价计算包含窗口函数，只有需要该列的查询才应读取此 View。其分钟来源 `canonical.stock_1min` 是冷日 Parquet 与热表的逻辑 View，模型 SQL 不感知物理分区。
 - 基准是实际已发布的 `stock_daily` 行，不生成交易日历网格，也不改 Canonical。
 - 按 ts_code 和业务日期匹配完整 Y+N 归属：`in_date <= trade_date`，且结束日为空或 `trade_date <= out_date`。结束日包含当天。
 - 三级代码来自同一条归属记录，不筛 is_new，不按当前股票表或最新名称填历史。

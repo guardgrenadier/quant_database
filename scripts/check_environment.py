@@ -1,4 +1,4 @@
-"""在临时文件中烟测 DuckDB、Arrow/Parquet 与 dbt View 的协作。"""
+"""在临时文件中烟测 DuckDB、冷热 Parquet/View、Arrow 与 dbt 的协作。"""
 
 from importlib.metadata import version
 from pathlib import Path
@@ -8,6 +8,10 @@ from tempfile import TemporaryDirectory
 import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+from quant_data import db
+from quant_data.datasets.stock_1min import Stock1MinDataset
+from quant_data.datasets import stock_1min_storage as storage
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,18 +41,28 @@ def main():
                 pass
             else:
                 raise AssertionError("duplicate business key was accepted")
+            # 分钟冷文件使用正式写出/验证函数，dbt 稍后读取同一逻辑 View。
+            db.initialize(con, Stock1MinDataset())
+            con.execute("INSERT INTO canonical.stock_1min_hot VALUES "
+                        "('000001.SZ','2020-03-12','09:30','TRADED',10,11,9,10.5,100,NULL)")
+            storage.export_day_file(con, "canonical.stock_1min_hot", "2020-03-12", temp / "cold")
+            storage.enable_cold_hot(con, "2020-03-12", temp / "cold")
+            con.execute("DELETE FROM canonical.stock_1min_hot")
+            assert con.execute("SELECT amount FROM canonical.stock_1min").fetchone()[0] is None
         # 关闭写连接后运行独立 dbt 进程，遵守同一 DuckDB 文件的串行访问约束。
         (temp / "models").mkdir()
         (temp / "dbt_project.yml").write_text("name: quant_data_smoke\nversion: '1.0'\nconfig-version: 2\nprofile: quant_data_smoke\nmodel-paths: ['models']\nmodels:\n  quant_data_smoke:\n    +materialized: view\n")
         (temp / "profiles.yml").write_text(f"quant_data_smoke:\n  target: dev\n  outputs:\n    dev:\n      type: duckdb\n      path: '{temp / 'smoke.duckdb'}'\n      schema: serving\n      threads: 1\n")
-        (temp / "models/smoke.sql").write_text("SELECT count(*) AS n FROM canonical.stock_basic\n")
+        (temp / "models/smoke.sql").write_text(
+            "SELECT (SELECT count(*) FROM canonical.stock_basic) + "
+            "(SELECT count(*) FROM canonical.stock_1min) AS n\n")
         result = subprocess.run([str(ROOT / ".venv/bin/dbt"), "run", "--project-dir", str(temp), "--profiles-dir", str(temp), "--no-use-colors"], capture_output=True, text=True)
         if result.returncode:
             raise RuntimeError(result.stdout + result.stderr)
-        # 重新打开只读连接，确认 dbt 实际创建的 View 可查询。
+        # 重新打开只读连接，确认 dbt 实际创建的 View 可同时读取股票表和分钟冷 View。
         with duckdb.connect(str(temp / "smoke.duckdb"), read_only=True) as con:
-            assert con.execute("SELECT n FROM serving.smoke").fetchone()[0] == 2
-    print("PASS: canonical DDL, business-key rejection, Arrow/Parquet roundtrip, DuckDB scan, dbt serving view")
+            assert con.execute("SELECT n FROM serving.smoke").fetchone()[0] == 3
+    print("PASS: canonical DDL, business-key rejection, Arrow/Parquet roundtrip, cold/hot View, DuckDB scan, dbt serving view")
     print({name: version(name) for name in ("duckdb", "pyarrow", "dbt-core", "dbt-duckdb", "python-dotenv")})
 
 

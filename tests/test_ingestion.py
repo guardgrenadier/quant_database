@@ -674,9 +674,10 @@ class StorageContractTest(unittest.TestCase):
             actual = dict(con.execute("""
                 SELECT table_name,index_count FROM duckdb_tables()
                 WHERE schema_name='canonical' AND table_name IN
-                ('stock_1min','stock_daily','daily_basic','adj_factor','stk_limit','index_daily')
+                ('stock_1min_hot','stock_daily','daily_basic','adj_factor','stk_limit','index_daily')
             """).fetchall())
-            self.assertEqual(actual, {dataset.name: 0 for dataset in datasets})
+            self.assertEqual(actual, {getattr(dataset, "write_table", dataset.table).split(".")[1]: 0
+                                      for dataset in datasets})
             self.assertEqual(con.execute("""
                 SELECT count(*) FROM duckdb_constraints()
                 WHERE schema_name='canonical' AND constraint_type='PRIMARY KEY' AND table_name IN

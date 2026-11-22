@@ -21,6 +21,8 @@ class Stock1MinDataset:
     """
 
     name, table = "stock_1min", "canonical.stock_1min"
+    # 读取走逻辑 View；Publisher 只写热表，其他 Dataset 继续默认 table=write_table。
+    write_table = "canonical.stock_1min_hot"
     record_key = ("ts_code", "trade_date", "bar_time")
     schema = pl.Schema({
         "ts_code": pl.String, "trade_date": pl.Date, "bar_time": pl.Time, "status": pl.String,

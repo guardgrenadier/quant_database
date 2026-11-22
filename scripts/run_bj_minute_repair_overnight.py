@@ -152,7 +152,7 @@ def run_galaxy_day(day, codes, args, end_day=None):
             raise RuntimeError(f"Refusing to overwrite existing day log: {log_day}")
     command = [
         overnight.TIME_COMMAND, "-v", "-o", str(paths["time"]),
-        *overnight.CLI_PREFIX, "ingest", "stock_1min",
+        *overnight.CLI_PREFIX, *overnight.minute_write_command(args.db, day, end_day),
         "--start-date", day, "--end-date", end_day, "--parallel", "2",
         "--db", str(args.db), "--landing-dir", str(args.landing_dir),
     ]

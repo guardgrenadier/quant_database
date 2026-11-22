@@ -263,7 +263,7 @@ uv run --frozen python -m quant_data ingest bse_mapping \
   --db data/probes/my-minute/warehouse.duckdb --keep-artifacts
 ```
 
-`stock_1min` 落地单一物化完整研究网格，而不是稀疏源行副本。`status` 区分 `TRADED / NO_TRADE / SUSPENDED`；Canonical 保存十列事实，`trade_date` 为 DATE、`bar_time` 为 TIME，逻辑键由 Dataset 验收，不创建复合 ART。`reference_price` 由 `serving.stock_1min_with_reference` 按需派生：从当前已发布 `stock_daily.pre_close` 初始化并在当日内前向继承，不固定历史版本。量额为股／元，价格为元。银河源使用分钟 K 线和开盘竞价快照，全天停牌保存完整网格但不请求银河；09:30 OHLC 保留银河混合口径，量额扣除开盘竞价。
+`stock_1min` 落地单一完整研究网格，而不是稀疏源行副本。`status` 区分 `TRADED / NO_TRADE / SUSPENDED`；逻辑 Canonical 保持十列，`trade_date` 为 DATE、`bar_time` 为 TIME，逻辑键由 Dataset 验收，不创建复合 ART。下游读取 `canonical.stock_1min` View；普通发布只写 `canonical.stock_1min_hot`，历史可晋级为按日 Canonical Parquet 冷文件。冷区或跨 cutoff 的普通请求会拒绝，历史修复使用显式 `minute-storage repair`，中断先运行 `minute-storage recover`。`reference_price` 由 `serving.stock_1min_with_reference` 按需派生：从当前已发布 `stock_daily.pre_close` 初始化并在当日内前向继承，不固定历史版本。量额为股／元，价格为元。银河源使用分钟 K 线和开盘竞价快照，全天停牌保存完整网格但不请求银河；09:30 OHLC 保留银河混合口径，量额扣除开盘竞价。
 
 先在同库发布上游依赖，再在 `.env` 配置 `AD_USERNAME/AD_PASSWORD` 后运行：
 
@@ -284,7 +284,7 @@ uv run --frozen python -m quant_data ingest stock_1min \
   --landing-dir data/probes/my-local-minute/landing --keep-artifacts
 ```
 
-本地 Run 复核实际文件 SHA-256、大小和行数，将来源及映射版本写入 `meta.run.params`，`request_attempt` 为空；源行去向与正量记录等价检查进入既有统一验收，不新增 Meta 表。特殊交易时段和分钟复权仍不在范围内。完整契约见[银河分钟提案](docs/design/stock_1min_ingestion_proposal.md)、[本地 Parquet 转换契约](docs/design/stock_1min_local_parquet_contract.md)与[映射提案](docs/design/bse_mapping_ingestion_proposal.md)。连续夜间回填使用 `scripts/run_local_minute_overnight.py`：只通过正式 CLI 发布，提供只读计划、Meta 短摘要、问题台账、熔断恢复和 D 盘备份轮换；执行前阅读[网盘分钟回填执行参考](docs/operations/local_parquet_yearly_backfill_agent_runbook.md)。
+本地 Run 复核实际文件 SHA-256、大小和行数，将来源及映射版本写入 `meta.run.params`，`request_attempt` 为空；源行去向与正量记录等价检查进入既有统一验收，不新增业务 Meta 表。特殊交易时段和分钟复权仍不在范围内。完整契约见[银河分钟提案](docs/design/stock_1min_ingestion_proposal.md)、[本地 Parquet 转换契约](docs/design/stock_1min_local_parquet_contract.md)与[映射提案](docs/design/bse_mapping_ingestion_proposal.md)。冷热设计见[存储 Spec](docs/design/stock_1min_cold_hot_storage_spec.md)，日常 status/verify、晋级、冷修复、recover 和迁移命令见[冷热运维 Runbook](docs/operations/stock_1min_cold_hot_runbook.md)。连续夜间回填使用 `scripts/run_local_minute_overnight.py`：只通过正式 CLI 发布，提供只读计划、Meta 短摘要、问题台账、熔断恢复和 D 盘备份轮换；执行前阅读[网盘分钟回填执行参考](docs/operations/local_parquet_yearly_backfill_agent_runbook.md)。
 
 ## Meta 审计维护
 

@@ -4,7 +4,7 @@ CREATE SCHEMA IF NOT EXISTS canonical;
 -- 价格为元，volume 为股，amount 为元；bar_time 为开始分钟标签，TIME 已覆盖分钟精度。
 -- 09:25:00 恒为开盘集合竞价 bar；09:30 OHLC 保留银河混合口径，量额扣除开盘竞价。
 -- 逻辑键 (ts_code,trade_date,bar_time) 由 Dataset 验收，不为大表物化 ART 主键。
-CREATE TABLE IF NOT EXISTS canonical.stock_1min (
+CREATE TABLE IF NOT EXISTS canonical.stock_1min_hot (
     ts_code         VARCHAR NOT NULL CHECK (length(trim(ts_code)) > 0),
     trade_date      DATE NOT NULL,
     bar_time        TIME NOT NULL,
@@ -34,3 +34,7 @@ CREATE TABLE IF NOT EXISTS canonical.stock_1min (
              AND volume = 0 AND amount = 0)
     )
 );
+
+-- 下游始终读取逻辑关系；热-only 初始化不得覆盖以后已配置的冷热 View。
+CREATE VIEW IF NOT EXISTS canonical.stock_1min AS
+SELECT * FROM canonical.stock_1min_hot;

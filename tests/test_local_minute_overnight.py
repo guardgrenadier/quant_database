@@ -134,6 +134,25 @@ class OvernightPolicyTest(unittest.TestCase):
         self.assertEqual(state["consecutive_missing_dependency"], 0)
         self.assertEqual(state["consecutive_missing_source"], 0)
 
+    def test_minute_scripts_route_cold_ranges_to_explicit_repair(self):
+        with TemporaryDirectory() as temporary:
+            database = Path(temporary) / "warehouse.duckdb"
+            con = duckdb.connect(str(database))
+            db.initialize(con, Stock1MinDataset())
+            con.close()
+            self.assertEqual(overnight.minute_write_command(database, "20200312", "20200312"),
+                             ["ingest", "stock_1min"])
+            con = duckdb.connect(str(database))
+            con.execute("INSERT INTO storage.stock_1min_state(singleton,cold_cutoff,cold_root,layout_version) "
+                        "VALUES (1,'2020-03-12',?,'CANONICAL_DAILY_V1')", [temporary])
+            con.close()
+            self.assertEqual(overnight.minute_write_command(database, "20200312", "20200312"),
+                             ["minute-storage", "repair"])
+            self.assertEqual(overnight.minute_write_command(database, "20200313", "20200314"),
+                             ["ingest", "stock_1min"])
+            with self.assertRaisesRegex(RuntimeError, "crosses cold_cutoff"):
+                overnight.minute_write_command(database, "20200312", "20200313")
+
     def test_backup_directory_cannot_point_to_wsl(self):
         with patch("sys.stderr"), self.assertRaises(SystemExit) as raised:
             overnight.parse_args([

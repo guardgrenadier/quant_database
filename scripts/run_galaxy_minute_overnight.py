@@ -25,7 +25,7 @@ def now():
     return datetime.now(ZoneInfo("Asia/Shanghai")).isoformat()
 
 
-def execute_day(args, day):
+def execute_day(args, day, codes=()):
     """独立进程执行正式 CLI；超时先收尾整个进程组，再允许下一天。"""
     stdout_path = args.work_dir / "logs" / f"{day}.stdout.json"
     stderr_path = args.work_dir / "logs" / f"{day}.stderr.log"
@@ -33,11 +33,14 @@ def execute_day(args, day):
     # 中断恢复优先读取既有输出；不覆盖证据，也不重复已经提交的股票日。
     if not stdout_path.exists():
         command = [
-            *overnight.CLI_PREFIX, "ingest", "stock_1min",
+            *overnight.CLI_PREFIX, *overnight.minute_write_command(args.db, day, day),
             "--start-date", day, "--end-date", day,
             "--parallel", str(args.parallel), "--db", str(args.db),
             "--landing-dir", str(PROJECT_ROOT / "data/landing"),
         ]
+        # 缺口补跑通过正式代码子集入口，普通逐日回填仍使用完整 Scope。
+        for code in codes:
+            command.extend(("--ts-code", code))
         with stdout_path.open("xb") as stdout, stderr_path.open("xb") as stderr:
             process = subprocess.Popen(command, cwd=PROJECT_ROOT, stdin=subprocess.DEVNULL,
                                        stdout=stdout, stderr=stderr, start_new_session=True)

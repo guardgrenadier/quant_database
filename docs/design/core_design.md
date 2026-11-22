@@ -1,6 +1,6 @@
 # 个人量化数据库核心架构 V3.2（统一验收修订）
 
-**更新：2026-11-08（物理存储与分钟参考价 View 修订）｜状态：核心架构与 invariant 已确认**
+**更新：2026-11-22（分钟逻辑 View 与冷热物理存储）｜状态：核心架构与 invariant 已确认**
 
 本文定义项目的核心心智模型、职责与可靠性保证。当前十四个切片采用“获取、集中标准化、统一验收、原子发布”的设计；当前接口与阶段见[技术设计与实现边界](ingestion_v3.2_implementation.md)。实现细节调整不改变本文的架构约束；约束变更需另行讨论确认。
 
@@ -80,6 +80,8 @@ Runner 管机制，Dataset 管业务语义，Adapter 管供应商交付与准备
 | Arrow / Parquet | 列式数据交换、暂存、导出与备份 |
 
 首版采用单个 DuckDB 权威库承载 Canonical 与元数据，并受控串行访问。Ingestion、dbt 和外部研究进程按运行约定错开访问同一文件。
+
+`stock_1min` 的 Canonical 十列语义不变，但 `canonical.stock_1min` 是下游只读逻辑 View：近期事实在 `canonical.stock_1min_hot`，晋级历史在按日 Canonical Parquet。普通 Publisher 只写热表；冷晋级不改变 Publication/Coverage，冷修复在停读写窗口通过日志、旧文件副本和 recover 闭合外部文件与 DuckDB 提交点。其他 Dataset 不使用这一物理布局。详见[冷热存储 Spec](stock_1min_cold_hot_storage_spec.md)。
 
 逻辑职责不要求各自对应独立文件、表、类或进程。准备入口集中源数据处理，Dataset 入口集中标准业务规则；具体接口、暂存形态与批次组织由实施方案确定，不能削弱统一验收与发布职责。
 

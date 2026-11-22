@@ -40,7 +40,7 @@
 | 接入项 | 项目建议 |
 |---|---|
 | 业务事实与边界 | 保存沪深北 A 股单一物化完整研究网格：银河真实成交 bar、09:25 开盘竞价及项目生成的零成交/停牌分钟；未复权原始价。连续参考价由 Serving 按需派生。09:30 OHLC 保留银河竞价与连续竞价混合口径，量额精确扣除开盘竞价 |
-| Dataset / 表 | stock_1min / canonical.stock_1min |
+| Dataset / 表 | stock_1min / canonical.stock_1min（逻辑 View）；普通发布写 canonical.stock_1min_hot |
 | Record Key | 逻辑键 (ts_code, trade_date, bar_time)；同键重复阻断所属 Unit，不去重，不创建物理 ART |
 | Schema | 见第 4 节；价格为元（DOUBLE），volume 为股（BIGINT），amount 为元（DOUBLE）；Canonical 为含 status 的十列，reference_price 只进入 Serving；不设 bar_type/num_trades/open_source 列 |
 | 时间语义 | trade_date 为市场本地业务日（DATE）；bar_time 为开始分钟（TIME）；**09:25:00 恒为开盘集合竞价 bar**；抓取时间留在 Meta 审计。交易阶段按市场和日期解释，不能仅凭 `NO_TRADE` 推断连续可撮合 |
@@ -55,14 +55,14 @@
 | 更新与修订 | 显式重跑完整替换目标 Unit，接受历史修订并重建派生行；银河修订 SLA 未知，T+N 重叠重取策略列为后续决策项，首版不自动重取 |
 | CLI 与证据 | `ingest stock_1min --start-date ... --end-date ... [--parallel 2\|4]`；银河来源可重复传 `--ts-code` 做显式股票日补数，本地 Parquet 不接受子集；独立库验收，不写默认权威库；产物/证据生命周期沿用内核 |
 
-## 4. Schema 草案
+## 4. Schema 与物理布局
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS canonical;
 
 -- 价格为元，volume 为股，amount 为元；TIME 已覆盖开始分钟精度。
 -- 逻辑键由 Dataset 验收，不为大表物化 ART 主键。
-CREATE TABLE IF NOT EXISTS canonical.stock_1min (
+CREATE TABLE IF NOT EXISTS canonical.stock_1min_hot (
     ts_code         VARCHAR NOT NULL CHECK (length(trim(ts_code)) > 0),
     trade_date      DATE NOT NULL,
     bar_time        TIME NOT NULL,
@@ -90,7 +90,13 @@ CREATE TABLE IF NOT EXISTS canonical.stock_1min (
              AND volume = 0 AND amount = 0)
     )
 );
+
+-- 热-only 初始化；启用冷热后由存储模块重建逻辑 View，不在此重置。
+CREATE VIEW IF NOT EXISTS canonical.stock_1min AS
+SELECT * FROM canonical.stock_1min_hot;
 ```
+
+`canonical.stock_1min` 是下游只读逻辑关系。冷区按日保存九列 Canonical Parquet 并由 View 提供 Hive `trade_date`；普通发布只写上述热表，冷区修复使用独立发布器。完整物理契约见[冷热存储 Spec](stock_1min_cold_hot_storage_spec.md)。
 
 说明：
 

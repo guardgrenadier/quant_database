@@ -72,22 +72,67 @@ def check_meta(con):
     return bool(actual_meta)
 
 
+def _contract_schema(con, dataset):
+    """从 Arrow 空关系取得正式列顺序和 SQL 类型，不另维护类型映射。"""
+    with registered(con, "_schema_check", pl.DataFrame(schema=dataset.schema)) as source:
+        expected = [(r[0], r[1]) for r in con.execute(f"DESCRIBE SELECT * FROM {source}").fetchall()]
+    return expected
+
+
+def _check_schema(con, dataset, name, expected):
+    actual = [(r[0], r[1]) for r in con.execute(f"DESCRIBE {relation(name)}").fetchall()]
+    # Polars Time 只有纳秒表示；只有实际关系明确为微秒 TIME 时才接受该等价转换。
+    if len(expected) == len(actual):
+        expected = [(column, "TIME" if kind == "TIME_NS" and actual_kind == "TIME" else kind)
+                    for (column, kind), (_, actual_kind) in zip(expected, actual)]
+    # 业务检查：列顺序、名称和 SQL 类型须同时符合 Dataset；不自动迁移或强转。
+    if actual != expected:
+        raise ValueError(f"Existing {name} schema differs from the dataset contract; no automatic migration")
+
+
+def _check_split_minute_layout(con, dataset, expected):
+    """分钟逻辑关系必须是 View，物理关系必须是热表；旧原生表只能显式迁移。"""
+    schema, logical_name = dataset.table.split(".")
+    _, write_name = dataset.write_table.split(".")
+    kinds = dict(con.execute(
+        "SELECT table_name,table_type FROM information_schema.tables "
+        "WHERE table_schema=? AND table_name IN (?,?)", [schema, logical_name, write_name]).fetchall())
+    # CREATE VIEW IF NOT EXISTS 遇到旧原生表会静默成功，因此必须显式核对对象类型。
+    if kinds.get(logical_name) != "VIEW":
+        if kinds.get(logical_name) == "BASE TABLE":
+            raise ValueError("Legacy native canonical.stock_1min requires explicit migration to cold/hot storage")
+        raise ValueError("canonical.stock_1min must be a VIEW")
+    if kinds.get(write_name) != "BASE TABLE":
+        raise ValueError("canonical.stock_1min_hot must be a BASE TABLE")
+    _check_schema(con, dataset, dataset.table, expected)
+    _check_schema(con, dataset, dataset.write_table, expected)
+    nullable = dict(con.execute(
+        "SELECT table_name,is_nullable FROM information_schema.columns "
+        "WHERE table_schema=? AND table_name IN (?,?) AND column_name='amount'",
+        [schema, logical_name, write_name]).fetchall())
+    # TRADED 的未知成交额是合法 NULL；物理表和逻辑 View 都不能重新变成必填字段。
+    if nullable != {logical_name: "YES", write_name: "YES"}:
+        raise ValueError("stock_1min amount must remain nullable in both logical and hot relations")
+
+
+def check_split_minute_layout(con, dataset):
+    """只读检查分钟逻辑 View 与热表布局，不建表也不开启写事务。"""
+    expected = _contract_schema(con, dataset)
+    _check_split_minute_layout(con, dataset, expected)
+
+
 def initialize(con, dataset):
-    """初始化新版 Meta 和业务表；旧 Meta 明确报错，事务内不迁移或删除旧数据。"""
+    """初始化新版 Meta 和业务关系；旧 Meta/旧分钟原生表明确报错，不自动迁移。"""
     check_meta(con)
     # 业务时间：审计时间展示和 SQL current_date 使用上海时区，未来日期告警也以此为基准。
     con.execute("SET TimeZone = 'Asia/Shanghai'")
     with transaction(con):
         con.execute(Path(__file__).with_name("core").joinpath("meta.sql").read_text())
         con.execute(dataset.ddl)
-        # 用空的明确 Schema 关系验证 SQL 类型，避免维护第二套 Polars→DuckDB 类型映射。
-        with registered(con, "_schema_check", pl.DataFrame(schema=dataset.schema)) as source:
-            expected = [(r[0], r[1]) for r in con.execute(f"DESCRIBE SELECT * FROM {source}").fetchall()]
-        actual = [(r[0], r[1]) for r in con.execute(f"DESCRIBE {relation(dataset.table)}").fetchall()]
-        # Polars Time 只有纳秒表示；Canonical 可显式选择微秒 TIME，除此之外仍不允许类型漂移。
-        if len(expected) == len(actual):
-            expected = [(name, "TIME" if kind == "TIME_NS" and actual_kind == "TIME" else kind)
-                        for (name, kind), (_, actual_kind) in zip(expected, actual)]
-        # 业务检查：现有 Canonical 的列顺序、名称和 SQL 类型须符合 Dataset；不自动迁移或强转。
-        if actual != expected:
-            raise ValueError(f"Existing {dataset.table} schema differs from the dataset contract; no automatic migration")
+        expected = _contract_schema(con, dataset)
+        if getattr(dataset, "write_table", dataset.table) != dataset.table:
+            # 分钟存储控制表与业务 DDL 一起幂等建立；热-only 不需要状态行。
+            con.execute(Path(__file__).with_name("datasets").joinpath("stock_1min_storage.sql").read_text())
+            _check_split_minute_layout(con, dataset, expected)
+        else:
+            _check_schema(con, dataset, dataset.table, expected)

@@ -43,7 +43,7 @@ class DbtServingTest(unittest.TestCase):
             """)
             # 分钟夹具覆盖日线初始化、TRADED 前向继承及停牌期间的连续参考价。
             con.execute("""
-                insert into canonical.stock_1min values
+                insert into canonical.stock_1min_hot values
                 ('000001.SZ','2020-03-12','09:30','TRADED',11,12,10,11,100,1100),
                 ('000001.SZ','2020-03-12','09:31','NO_TRADE',11,11,11,11,0,0),
                 ('000001.SZ','2020-03-12','09:32','SUSPENDED',NULL,NULL,NULL,NULL,0,0),

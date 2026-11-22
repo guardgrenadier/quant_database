@@ -25,6 +25,7 @@ from quant_data.datasets.index_daily import IndexDailyDataset
 from quant_data.datasets.bse_mapping import BseMappingDataset
 from quant_data.datasets.index_member_all import IndexMemberAllDataset
 from quant_data.datasets.stock_1min import Stock1MinDataset
+from quant_data.datasets import stock_1min_storage
 from quant_data.datasets.index_weight import IndexWeightDataset
 from quant_data.sources.tushare.client import TushareClient
 from quant_data.sources.tushare.stock_basic import TushareStockBasicAdapter
@@ -57,6 +58,8 @@ def _maintain(args):
             con.execute("SET TimeZone = 'Asia/Shanghai'")
             # 独立进程取得写连接后才允许收尾；留存预览不隐式修改遗留 Run。
             if args.meta_command == "reconcile":
+                # 冷修复文件与 Meta 尚未闭合时，禁止普通收尾掩盖提交点。
+                stock_1min_storage.assert_no_pending_repair(con)
                 result = {"reconciled_runs": audit.reconcile(con)}
             else:
                 root = args.archive_dir or args.db.resolve().with_suffix(".audit")
@@ -68,8 +71,91 @@ def _maintain(args):
         return 1
 
 
+def _minute_storage(args):
+    """分钟存储维护；只读命令不写库，recover 先于普通 reconcile，repair 显式注入冷发布器。"""
+    secrets = []
+    read_only = args.minute_command in ("status", "verify", "plan-promotion")
+    try:
+        if not args.db.is_file():
+            raise ValueError(f"Database does not exist: {args.db}")
+        with duckdb.connect(str(args.db), read_only=read_only) as con:
+            if not db.check_meta(con):
+                raise ValueError("Database has no Meta schema")
+            # 审计时间展示与 reconcile 统一采用上海时区；只读查询也保持一致。
+            con.execute("SET TimeZone = 'Asia/Shanghai'")
+            if args.minute_command == "recover":
+                result = stock_1min_storage.recover(con)
+                output = result
+            elif args.minute_command == "repair":
+                params = {"start_date": args.start_date, "end_date": args.end_date}
+                db.initialize(con, Stock1MinDataset())
+                # 未完成冷修复和跨区请求均在源文件读取或供应商请求之前拒绝。
+                stock_1min_storage.assert_no_pending_repair(con)
+                stock_1min_storage.assert_cold_request(con, params)
+                reconciled = audit.reconcile(con)
+                stock_1min_storage.assert_no_active_minute_run(con)
+                if args.source_parquet is not None:
+                    if args.start_date != args.end_date:
+                        raise ValueError("Local Parquet repair requires start_date=end_date")
+                    if args.parallel is not None or args.ts_code is not None:
+                        raise ValueError("Local Parquet repair does not accept --parallel or --ts-code")
+                    if args.source_parquet.name != f"{args.start_date}.parquet":
+                        raise ValueError("Local Parquet filename must be YYYYMMDD.parquet and match --start-date")
+                    params["source"] = LocalParquetStock1MinAdapter.inspect(args.source_parquet)
+                    adapter = LocalParquetStock1MinAdapter(params["source"])
+                else:
+                    values = dotenv_values(".env")
+                    username = (values.get("AD_USERNAME") or os.environ.get("AD_USERNAME", "")).strip()
+                    password = (values.get("AD_PASSWORD") or os.environ.get("AD_PASSWORD", "")).strip()
+                    if not username or not password:
+                        raise ValueError("Set AD_USERNAME and AD_PASSWORD for Galaxy cold repair")
+                    secrets = [username, password]
+                    os.environ["AD_USERNAME"], os.environ["AD_PASSWORD"] = username, password
+                    params["parallel"] = args.parallel or 2
+                    if args.ts_code:
+                        params["ts_codes"] = args.ts_code
+                    # 缺表时不抛原始 CatalogException，交给 Runner 的正式依赖检查记录失败。
+                    has_mapping = con.execute("""
+                        SELECT count(*) FROM information_schema.tables
+                        WHERE table_schema='canonical' AND table_name='bse_mapping'
+                    """).fetchone()[0]
+                    mapping = dict(con.execute("SELECT n_code,o_code FROM canonical.bse_mapping").fetchall()) if has_mapping else {}
+                    adapter = GalaxyStock1MinAdapter(GalaxyClient(parallel=params["parallel"]), mapping)
+                result = run(con, Stock1MinDataset(), adapter, params,
+                             RunOptions(args.landing_dir, args.keep_artifacts),
+                             publish_fn=stock_1min_storage.publish_cold)
+                output = control_data(result)
+                if reconciled:
+                    output["reconciled_runs"] = reconciled
+            else:
+                if args.minute_command == "promote":
+                    db.initialize(con, Stock1MinDataset())
+                if args.minute_command == "status":
+                    result = stock_1min_storage.status(con)
+                elif args.minute_command == "verify":
+                    result = stock_1min_storage.verify(con, with_hashes=args.with_hashes)
+                elif args.minute_command == "plan-promotion":
+                    result = stock_1min_storage.plan_promotion(con, args.cutoff, args.cold_root)
+                else:
+                    result = stock_1min_storage.promote(con, args.cutoff, args.cold_root)
+                output = result
+        output = json.dumps(output, ensure_ascii=False)
+        for secret in secrets:
+            output = output.replace(secret, "<redacted>")
+        print(output)
+        if args.minute_command == "repair":
+            return 0 if result.status == "SUCCESS" else 1
+        return 0 if result["status"] == "OK" else 1
+    except (ValueError, OSError, duckdb.Error) as exc:
+        message = str(exc)
+        for secret in secrets:
+            message = message.replace(secret, "<redacted>")
+        print(json.dumps({"status": "FAILED", "error": message}, ensure_ascii=False))
+        return 1
+
+
 def main():
-    """装配 ingestion 或独立 Meta 维护；失败返回非零，留存默认只预览。"""
+    """装配 ingestion、分钟存储维护或独立 Meta 维护；失败返回非零。"""
     parser = argparse.ArgumentParser(description="Personal quantitative database ingestion")
     commands = parser.add_subparsers(dest="command", required=True)
     ingest = commands.add_parser("ingest")
@@ -91,9 +177,34 @@ def main():
     retain.add_argument("--db", type=Path, required=True)
     retain.add_argument("--archive-dir", type=Path, help="默认使用数据库同目录的 <库名>.audit")
     retain.add_argument("--apply", action="store_true", help="实际执行归档、过期及删除重试")
+    minute = commands.add_parser("minute-storage", help="stock_1min 冷热存储维护")
+    minute_commands = minute.add_subparsers(dest="minute_command", required=True)
+    for name in ("status", "verify"):
+        command = minute_commands.add_parser(name)
+        command.add_argument("--db", type=Path, required=True)
+        if name == "verify":
+            command.add_argument("--with-hashes", action="store_true", help="同时计算全部冷文件 SHA-256")
+    for name in ("plan-promotion", "promote"):
+        command = minute_commands.add_parser(name)
+        command.add_argument("--db", type=Path, required=True)
+        command.add_argument("--cutoff", required=True, help="新的冷区截止日期，YYYY-MM-DD 或 YYYYMMDD")
+        command.add_argument("--cold-root", type=Path, help="首次晋级必须提供；已有状态必须保持一致")
+    repair = minute_commands.add_parser("repair", help="停读写窗口内修复全部位于冷区的分钟 Unit")
+    repair.add_argument("--db", type=Path, required=True)
+    repair.add_argument("--landing-dir", type=Path, default=Path("data/landing"))
+    repair.add_argument("--keep-artifacts", action="store_true")
+    repair.add_argument("--start-date", required=True)
+    repair.add_argument("--end-date", required=True)
+    repair.add_argument("--parallel", type=int, choices=(2, 4))
+    repair.add_argument("--ts-code", action="append")
+    repair.add_argument("--source-parquet", type=Path)
+    recover = minute_commands.add_parser("recover", help="只闭合上次冷修复，不获取新数据")
+    recover.add_argument("--db", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "meta":
         return _maintain(args)
+    if args.command == "minute-storage":
+        return _minute_storage(args)
     # CLI 边界：按日期发布的数据必须显式给出完整区间，完整快照不能接受子集日期。
     params = {}
     if args.dataset in ("trade_calendar", "suspend_daily", "stock_st", "stock_daily", "index_daily", "stock_1min", "stk_limit", "daily_basic", "adj_factor", "index_weight"):
@@ -208,6 +319,11 @@ def main():
             adapter = TushareIndexDailyAdapter(TushareClient(token))
         with duckdb.connect(str(args.db)) as con:
             db.initialize(con, dataset)
+            # recover 必须先于任何入口的 audit.reconcile() 闭合文件与 Meta 状态，避免其他 Dataset 提前收尾冷修复 Run。
+            stock_1min_storage.assert_no_pending_repair(con)
+            if args.dataset == "stock_1min":
+                # 供应商请求前执行热区边界门禁，拒绝冷区或跨 cutoff 写入。
+                stock_1min_storage.assert_hot_request(con, params)
             # 只在独立 CLI 启动、登记新 Run 前收尾；Runner 的普通调用不扫描活动运行。
             reconciled = audit.reconcile(con)
             if args.dataset == "stock_1min" and not local_minute:

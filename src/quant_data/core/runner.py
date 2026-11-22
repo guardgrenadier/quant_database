@@ -7,7 +7,8 @@ from quant_data.core.models import Dataset, SourceAdapter, RunOptions
 from quant_data.db import transaction
 
 
-def run(con, dataset: Dataset, adapter: SourceAdapter, params: dict, options: RunOptions):
+def run(con, dataset: Dataset, adapter: SourceAdapter, params: dict, options: RunOptions, *,
+        publish_fn=publisher.publish):
     """在同一连接组织获取、验收、批量发布和审计，返回 RunResult。
 
     原始证据旁路落盘，处理路径不读取证据文件。诊断导出独立于业务结局，
@@ -61,8 +62,8 @@ def run(con, dataset: Dataset, adapter: SourceAdapter, params: dict, options: Ru
             artifacts.snapshot(con, "validation")
             stage = "publish"
             # 只传入验收许可集合；Publisher 原子提交业务替换、版本、Coverage 和成功 Unit 审计。
-            publications = publisher.publish(con, dataset, "candidate" if candidate is not None else None,
-                                             verdict.passed_units, pins, run_id)
+            publications = publish_fn(con, dataset, "candidate" if candidate is not None else None,
+                                      verdict.passed_units, pins, run_id)
             artifacts.capture("publication", publications)
             artifacts.snapshot(con, "published", dataset)
         stage = "finish"

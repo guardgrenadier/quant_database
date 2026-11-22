@@ -133,11 +133,11 @@ class Stock1MinTest(unittest.TestCase):
         # 物理存储只保留十列分钟事实；逻辑键由验收保证，不再创建 ART。
         storage = self.con.execute("""
             SELECT data_type FROM duckdb_columns()
-            WHERE schema_name='canonical' AND table_name='stock_1min' AND column_name='bar_time'
+            WHERE schema_name='canonical' AND table_name='stock_1min_hot' AND column_name='bar_time'
         """).fetchone()[0]
         self.assertEqual(storage, "TIME")
         self.assertEqual(self.con.execute("SELECT index_count,has_primary_key FROM duckdb_tables() "
-                                          "WHERE table_name='stock_1min'").fetchone(), (0, False))
+                                          "WHERE table_name='stock_1min_hot'").fetchone(), (0, False))
         canonical_columns = [r[0] for r in self.con.execute(
             "SELECT column_name FROM duckdb_columns() WHERE table_name='stock_1min'").fetchall()]
         self.assertNotIn("reference_price", canonical_columns)
@@ -669,7 +669,7 @@ class Stock1MinTest(unittest.TestCase):
             "SELECT * FROM meta.publication WHERE dataset='stock_1min'")]
         proxy = Mock(wraps=self.con)
         def execute(sql, *args):
-            if " ".join(sql.split()).startswith('INSERT INTO "canonical"."stock_1min"'):
+            if " ".join(sql.split()).startswith('INSERT INTO "canonical"."stock_1min_hot"'):
                 raise RuntimeError("offline injected minute publication failure")
             return self.con.execute(sql, *args)
         proxy.execute.side_effect = execute

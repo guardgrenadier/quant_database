@@ -67,6 +67,7 @@
 9. 常规验收只使用正式 CLI 和 Meta。历史 `EXCEPT ALL` 仅在执行参考第 3.2 节的较大损坏风险触发时使用，并按最小必要范围、分片和资源预算执行。
 10. 不保留常规 Landing；临时探针和修复产物验收后清理，库内正式 Meta 不删除。
 11. 生产修复禁止 `--keep-artifacts`；它会导出整张 Canonical 和全阶段 Meta，而非仅目标 Unit。需要完整产物时只在规模受控的独立库验证；需要独立对账时使用最小定向范围。
+12. 冷热布局形成后，冷区目标使用 `minute-storage repair`，不得继续普通 ingest；停读写并先检查未完成操作。中断先 `minute-storage recover`，不得先普通 reconcile。详见[冷热存储 Runbook](stock_1min_cold_hot_runbook.md)。
 
 ## 5. 修复工作流程
 

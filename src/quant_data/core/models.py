@@ -148,7 +148,10 @@ class RunOptions:
 
 
 class Dataset(Protocol):
-    """业务契约接口；Unit 的 SQL 归属表达式由 Dataset 定义。"""
+    """业务契约接口；Unit 的 SQL 归属表达式由 Dataset 定义。
+
+    table 是逻辑读取关系；少数 Dataset 可声明 write_table 作为物理写入关系。
+    """
     name: str
     table: str
     schema: pl.Schema

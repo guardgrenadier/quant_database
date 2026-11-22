@@ -39,6 +39,23 @@ KNOWN_WARNINGS = frozenset({
 CONSERVATION_RULES = frozenset({"local.row_accounting", "local.traded_equivalence"})
 
 
+def minute_write_command(db_path, start_day, end_day):
+    """按已提交 cutoff 选择普通热发布或显式冷修复；跨区请求不自动拆分。"""
+    from quant_data.datasets import stock_1min_storage
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        state = stock_1min_storage.load_state(con)
+    if state is None:
+        return ["ingest", "stock_1min"]
+    cutoff = state["cold_cutoff"]
+    start = datetime.strptime(start_day, "%Y%m%d").date().isoformat()
+    end = datetime.strptime(end_day, "%Y%m%d").date().isoformat()
+    if end <= cutoff:
+        return ["minute-storage", "repair"]
+    if start > cutoff:
+        return ["ingest", "stock_1min"]
+    raise RuntimeError(f"Minute request crosses cold_cutoff={cutoff}; split explicitly before scheduling")
+
+
 def file_sha256(path):
     """流式读取文件；源 Parquet 的日常第三次哈希不调用此函数。"""
     with Path(path).open("rb") as stream:
@@ -485,7 +502,8 @@ def run_cli(planned, args):
             raise RuntimeError(f"Refusing to overwrite existing day log: {planned['day']}")
     command = [
         TIME_COMMAND, "-v", "-o", str(paths["time"]), *CLI_PREFIX,
-        "ingest", "stock_1min", "--start-date", planned["day"], "--end-date", planned["day"],
+        *minute_write_command(args.db, planned["day"], planned["day"]),
+        "--start-date", planned["day"], "--end-date", planned["day"],
         "--source-parquet", planned["source"], "--db", str(args.db),
         "--landing-dir", str(args.landing_dir),
     ]

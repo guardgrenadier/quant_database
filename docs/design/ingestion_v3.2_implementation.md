@@ -1,6 +1,6 @@
 # 个人量化数据库技术设计与实现边界 V3.2
 
-**更新：2026-11-12｜范围：统一验收与质量处置内核、十四个正式 Dataset、本地分钟源与两个 dbt Serving View**
+**更新：2026-11-22｜范围：统一验收与质量处置内核、十四个正式 Dataset、分钟冷热存储、本地分钟源与两个 dbt Serving View**
 
 2026-11-12 新增 prepare 内质量处置和 `publication.dispositions` 长期档案；validate 仍是唯一最终发布许可，未增加物理处置阶段或 Meta 表。详见[质量处置与可追溯发布 Spec](ingestion_quality_disposition_spec.md)。
 
@@ -37,7 +37,8 @@
 | [`datasets/index_member_all.py`](../../src/quant_data/datasets/index_member_all.py)、[DDL](../../src/quant_data/datasets/index_member_all.sql) | 申万 Y+N 完整归属快照、包含结束日的闭区间验收 |
 | [`datasets/daily.py`](../../src/quant_data/datasets/daily.py) | 两种日线共用字段、日期／日历读取、数值规则的普通函数 |
 | [`datasets/bse_mapping.py`](../../src/quant_data/datasets/bse_mapping.py)、[DDL](../../src/quant_data/datasets/bse_mapping.sql) | BJ 新旧代码完整快照、双键唯一与非空契约 |
-| [`datasets/stock_1min.py`](../../src/quant_data/datasets/stock_1min.py)、[DDL](../../src/quant_data/datasets/stock_1min.sql) | 发布/请求 Scope、完整槽位、状态及参考价验收 |
+| [`datasets/stock_1min.py`](../../src/quant_data/datasets/stock_1min.py)、[DDL](../../src/quant_data/datasets/stock_1min.sql) | 发布/请求 Scope、完整槽位、状态及参考价验收；逻辑 View 与热表写入分离 |
+| [`datasets/stock_1min_storage.py`](../../src/quant_data/datasets/stock_1min_storage.py)、[DDL](../../src/quant_data/datasets/stock_1min_storage.sql) | 单表存储状态、冷日 Parquet、冷热 View、晋级、冷发布、recover 与验证 |
 | [`sources/tushare/client.py`](../../src/quant_data/sources/tushare/client.py)、[`stock_basic.py`](../../src/quant_data/sources/tushare/stock_basic.py) | 通用供应商通信与股票专属交付适配 |
 | [`sources/tushare/trade_calendar.py`](../../src/quant_data/sources/tushare/trade_calendar.py) | 按年请求、逐日交付影响与日历类型标准化 |
 | [`sources/tushare/suspend_daily.py`](../../src/quant_data/sources/tushare/suspend_daily.py) | 逐交易日全市场获取，源日期归属与字符串标准化 |
@@ -104,7 +105,7 @@ Landing 是暂存阶段：当前处理对象是 `Delivery.frame` 中的内存 Ra
 
 | 接口 | 输入 → 输出 / 责任 |
 |---|---|
-| `Dataset` 属性 | `name`、`table`、Polars `schema`、`ddl`、`record_key` |
+| `Dataset` 属性 | `name`、逻辑读取 `table`、可选物理 `write_table`（默认等于 table）、Polars `schema`、`ddl`、`record_key` |
 | `dependencies(params, con)` | 参数及同一事务连接 → 所需上游范围 `tuple[DependencyRef, ...]`；可按已发布日历派生开市日依赖 |
 | `resolve_scope(params, pins, con)` | 参数、固定版本及同快照连接 → `Scope`，包含发布 Unit 与可选请求子集 |
 | `unit_key_sql(alias)` | SQL 表别名 → 记录所属 Unit 的 SQL 表达式 |
@@ -113,7 +114,7 @@ Landing 是暂存阶段：当前处理对象是 `Delivery.frame` 中的内存 Ra
 | `Adapter.prepare(delivery, scope, con, pins)` | 原始交付、固定版本及同连接 → `(Candidate 或 None, 准备诊断 tuple)`；需要时先复核 pins 再读取上游 |
 | `validation.validate(con, dataset, scope, delivery, candidate, preparation_checks)` | Scope、获取证据、Candidate、准备诊断及 Dataset 规则 → 唯一的 `ValidationResult` 发布许可 |
 | `Client.query(api_name, params, fields, *, request_id, on_attempt)` | 请求与逐次回调 → 完整信封；终态失败抛异常 |
-| `runner.run(con, dataset, adapter, params, options)` | 同一连接及显式实例 → `RunResult` |
+| `runner.run(..., options, *, publish_fn=publisher.publish)` | 同一连接及显式实例 → `RunResult`；只有分钟冷修复注入专属发布器 |
 | `publisher.publish(con, dataset, candidate, passed_units, pins, run_id)` | Candidate 关系名、发布许可及依赖版本 → 已提交 `Publication` tuple |
 
 Dataset 的写入政策目前体现为 Unit 归属和通用 Publisher 的完整替换，没有独立 `write_policy` 配置。`record_key` 描述业务键；通用 Validator 不自动根据它检查唯一性，具体 Dataset 规则与 DDL 负责落实。
@@ -150,11 +151,13 @@ Scope 外的发布许可被拒绝；没有合格 Unit 时不修改业务数据�
 
 事务中任一步失败，Canonical、Publication、Coverage 和成功 Unit 审计全部回滚。部分成功来自验收阶段只放行部分 Unit；当前一次发布事务中的合格 Unit 不会各自独立提交。
 
+分钟普通发布写 `stock_1min_hot`。显式 `minute-storage repair` 注入冷发布器：完整新日文件先在 staging 与预期集合双向对账，再备份旧文件、原子替换，最后在一个 DuckDB 事务内复核依赖并调用 `publisher.write_success_metadata`。Scope 许可、Publication/dispositions、Coverage 和 RunUnit 只有这一份公共实现。外部文件与 DuckDB 不可能同事务，提交前失败恢复旧文件，提交后验证失败保留新文件；两者都可由 `recover` 按日志及实际 Publication 闭合。冷晋级只更新物理位置，不创建 Publication。
+
 ### 4.3 失败与生命周期
 
 整个 Run 不处于一个大事务中：范围、交付、检查与失败审计分阶段保存，成功数据及成功元数据由发布事务保护。Runner 捕获普通执行异常，标记本次未发布的 IN_SCOPE Unit 并汇总结果；已提交成功 Unit 不反写成失败。
 
-Raw/Candidate 在验收、发布提交或回滚期间保持可访问，正常收尾时在诊断导出之后释放连接级临时关系。进程强制退出可能留下 RUNNING / PENDING；下一次独立 CLI 或 `meta reconcile` 按已提交审计收尾，不依据业务行或暂存文件猜测成功，也不自动续跑。每个 Run 一次事务，只将 PENDING Unit 转为失败，保留最后已记录阶段、既有错误、范围决策与成功发布，旧 Run 不覆盖更新的 Coverage。中断构成 Run 级错误，有成功 Unit 即为 PARTIAL，否则 FAILED；全部已发布但未汇总也为 PARTIAL。
+Raw/Candidate 在验收、发布提交或回滚期间保持可访问，正常收尾时在诊断导出之后释放连接级临时关系。进程强制退出可能留下 RUNNING / PENDING；下一次独立 CLI 或 `meta reconcile` 按已提交审计收尾，不依据业务行或暂存文件猜测成功，也不自动续跑。若分钟操作日志表明冷修复未完成，必须先 `minute-storage recover` 闭合文件与 Publication，再允许普通 reconcile。每个 Run 一次事务，只将 PENDING Unit 转为失败，保留最后已记录阶段、既有错误、范围决策与成功发布，旧 Run 不覆盖更新的 Coverage。中断构成 Run 级错误，有成功 Unit 即为 PARTIAL，否则 FAILED；全部已发布但未汇总也为 PARTIAL。
 
 `reconciled_at` 和此时的 `finished_at` 表示收尾关闭时间，不是准确的进程死亡时间。未入库的请求与检查不补造，遗留证据不在收尾时删除，孤儿 worker 治理不包含在此能力中。
 

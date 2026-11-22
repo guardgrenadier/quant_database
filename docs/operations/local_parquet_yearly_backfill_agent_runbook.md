@@ -168,23 +168,25 @@ data/probes/local_parquet_2023_2013_overnight/
 
 ## 6. 手工单日命令与异常收尾
 
-需要单独运行一日时使用：
+热-only 或完全晚于 cutoff 的单日仍使用普通 `ingest stock_1min`。冷区日必须改用：
 
 ```bash
-uv run --frozen python -m quant_data ingest stock_1min \
+uv run --frozen python -m quant_data minute-storage repair \
   --start-date YYYYMMDD --end-date YYYYMMDD \
   --source-parquet /mnt/d/BaiduNetdiskDownload/stock_1min/YYYYMMDD.parquet \
   --db /home/xindingtian/code/quant_data/data/warehouse.duckdb \
   --landing-dir /home/xindingtian/code/quant_data/data/landing
 ```
 
-进程异常且遗留 RUNNING/PENDING 时，先确认进程已经退出，再由用户明确决定收尾：
+夜间执行器会按 cutoff 自动选择这两个正式入口，但跨 cutoff 不自动拆分。冷修复必须停读写，具体晋级、verify 和文件协议见[冷热存储 Runbook](stock_1min_cold_hot_runbook.md)。
+
+进程异常且遗留 RUNNING/PENDING 时，先确认进程已经退出。若存在未完成冷修复，普通 reconcile 会拒绝，必须先执行：
 
 ```bash
-uv run --frozen python -m quant_data meta reconcile --db data/warehouse.duckdb
+uv run --frozen python -m quant_data minute-storage recover --db data/warehouse.duckdb
 ```
 
-`reconcile` 后仍保持停止，不自动续跑。恢复执行、数据库恢复、生产路径替换、先删旧备份和统一修复均需明确授权。统一修复继续使用 Validator/Publisher；银河可使用既有 `--ts-code` 子集。
+只有没有未完成冷修复时才使用 `meta reconcile`。恢复后仍保持停止，不自动续跑。恢复执行、数据库恢复、生产路径替换、先删旧备份和统一修复均需明确授权。统一修复继续使用 Validator 及共享成功元数据发布；银河可使用既有 `--ts-code` 子集。
 
 ## 7. 最小报告内容
 

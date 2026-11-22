@@ -6,7 +6,7 @@
 
 ## 1. 目标与已确认边界
 
-本契约定义网盘本地日 Parquet 如何转换为现有 `canonical.stock_1min` 完整研究网格，以及转换阶段必须执行的两组守恒检查。银河链路继续保留；本地文件是同一 Dataset 的另一种 Source Adapter，不新建第二份 Canonical。
+本契约定义网盘本地日 Parquet 如何转换为现有 `canonical.stock_1min` 完整研究网格，以及转换阶段必须执行的两组守恒检查。银河链路继续保留；本地文件是同一 Dataset 的另一种 Source Adapter，不新建第二份 Canonical。`canonical.stock_1min` 现为下游逻辑 View：普通本地发布写热表，冷区本地修复走显式 `minute-storage repair`，两种入口均复用本契约。
 
 已确认的运行与审计边界：
 
