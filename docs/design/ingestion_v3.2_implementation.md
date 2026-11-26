@@ -348,7 +348,15 @@ Run、Publication、Coverage 和 Run Dependency 长期保留；Run Unit、Reques
 
 目录 README 提供阅读顺序，manifest 保存完整性、错误及文件 SHA-256。`artifacts_complete=True` 要求成功且关键导出齐全；失败、阶段未执行或导出故障可为 false，默认非保留模式为 null。检查诊断结果时结合 RunResult、Meta 与 manifest；证据路径是否仍有效还需结合 CLEANED / RETAINED / CLEANUP_FAILED 状态。
 
-暂存目录不承担长期备份或历史版本库职责；不自动扫描、清理崩溃遗留或历史目录。生产 `stock_1min` 回填与修复禁止 `--keep-artifacts`：发布阶段导出的是整张 Canonical，另有四轮完整 Meta 和 Raw/Candidate 双格式导出，并非只保存当前 Unit。Manifest 使用流式 SHA-256 只限制哈希内存，不减少这些导出的耗时、I/O 和磁盘占用；完整 walkthrough 仅用于规模受控的独立库。
+暂存目录不承担长期备份或历史版本库职责；不自动扫描、清理崩溃遗留或历史目录。
+
+`--keep-artifacts` 的全局使用约定是：**仅在开发新 Dataset ingestion pipeline 时，于规模受控的独立验证库和专用 Landing 中使用。** 所有生产 ingestion、回填、修复、例行运维及既有 Dataset 的日常运行一律不传，不因 Dataset 不同而设例外。当前 CLI 不推断开发或生产环境，该边界由调用方和运维命令执行；原始请求证据的即时写入以及 FAILED / PARTIAL 的证据保留不受此开关控制。
+
+发布阶段导出的是整张 Canonical，另有四轮完整 Meta 和 Raw/Candidate 双格式导出，并非只保存当前 Unit。`stock_1min` 的风险尤其突出：冷热逻辑 View 会导出完整冷热历史；单独强调这一点不表示其他 Dataset 可在生产使用该参数。Manifest 使用流式 SHA-256 只限制哈希内存，不减少这些导出的耗时、I/O 和磁盘占用。各 Dataset proposal、研究报告和既往运维日志中的命令记录当时的开发或执行事实，不覆盖当前使用约定。
+
+### 后续 TODO：`keep-artifacts` 边界与导出成本
+
+- [ ] **评审开发专用门禁和诊断导出范围（尚未实施，当前行为不变）。** 考虑增加显式开发模式或独立库安全确认，避免仅凭数据库路径猜测环境；将本次 Run 的轻量诊断与整表 Canonical 快照分离，评估按目标范围导出、独立显式全表选项、资源预算及冷历史导出防护。默认关闭、原始请求证据即时写入、FAILED / PARTIAL 证据保留和导出故障不撤销已提交发布等语义保持不变；涉及共享 CLI、`RunOptions` 或 `Artifacts` 契约的修改先评审，并同步必要测试与现行文档。
 
 ## 八、运行与验证
 

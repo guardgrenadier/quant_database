@@ -1,0 +1,704 @@
+{
+  "as_of": "2026-11-25T21:26:49.757471+08:00",
+  "db": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "runs": [
+    {
+      "status": "SUCCESS",
+      "runs": 1269,
+      "last_finished_at": "2026-11-21 15:50:27.150009+08:00"
+    },
+    {
+      "status": "FAILED",
+      "runs": 2381,
+      "last_finished_at": "2026-11-21 21:38:11.517469+08:00"
+    },
+    {
+      "status": "PARTIAL",
+      "runs": 3166,
+      "last_finished_at": "2026-11-21 15:23:56.528493+08:00"
+    }
+  ],
+  "audit_states": [
+    {
+      "audit_state": "ONLINE",
+      "runs": 6816
+    }
+  ],
+  "years": [
+    {
+      "year": "2013",
+      "status": "FAILED",
+      "units": 1764
+    },
+    {
+      "year": "2013",
+      "status": "PUBLISHED",
+      "units": 585789
+    },
+    {
+      "year": "2013",
+      "status": "UNKNOWN",
+      "units": 27
+    },
+    {
+      "year": "2014",
+      "status": "FAILED",
+      "units": 1042
+    },
+    {
+      "year": "2014",
+      "status": "PUBLISHED",
+      "units": 619024
+    },
+    {
+      "year": "2014",
+      "status": "UNKNOWN",
+      "units": 2
+    },
+    {
+      "year": "2015",
+      "status": "FAILED",
+      "units": 817
+    },
+    {
+      "year": "2015",
+      "status": "PUBLISHED",
+      "units": 664365
+    },
+    {
+      "year": "2015",
+      "status": "UNKNOWN",
+      "units": 3
+    },
+    {
+      "year": "2016",
+      "status": "FAILED",
+      "units": 903
+    },
+    {
+      "year": "2016",
+      "status": "PUBLISHED",
+      "units": 703238
+    },
+    {
+      "year": "2016",
+      "status": "UNKNOWN",
+      "units": 5
+    },
+    {
+      "year": "2017",
+      "status": "FAILED",
+      "units": 1447
+    },
+    {
+      "year": "2017",
+      "status": "PUBLISHED",
+      "units": 797619
+    },
+    {
+      "year": "2017",
+      "status": "UNKNOWN",
+      "units": 3
+    },
+    {
+      "year": "2018",
+      "status": "FAILED",
+      "units": 1185
+    },
+    {
+      "year": "2018",
+      "status": "PUBLISHED",
+      "units": 855620
+    },
+    {
+      "year": "2019",
+      "status": "FAILED",
+      "units": 1479
+    },
+    {
+      "year": "2019",
+      "status": "PUBLISHED",
+      "units": 888782
+    },
+    {
+      "year": "2020",
+      "status": "FAILED",
+      "units": 2047
+    },
+    {
+      "year": "2020",
+      "status": "PUBLISHED",
+      "units": 949955
+    },
+    {
+      "year": "2021",
+      "status": "FAILED",
+      "units": 936
+    },
+    {
+      "year": "2021",
+      "status": "PUBLISHED",
+      "units": 1064317
+    },
+    {
+      "year": "2022",
+      "status": "FAILED",
+      "units": 80
+    },
+    {
+      "year": "2022",
+      "status": "PUBLISHED",
+      "units": 1174312
+    },
+    {
+      "year": "2023",
+      "status": "FAILED",
+      "units": 88
+    },
+    {
+      "year": "2023",
+      "status": "PUBLISHED",
+      "units": 1260941
+    },
+    {
+      "year": "2024",
+      "status": "FAILED",
+      "units": 70
+    },
+    {
+      "year": "2024",
+      "status": "PUBLISHED",
+      "units": 1296725
+    },
+    {
+      "year": "2025",
+      "status": "FAILED",
+      "units": 413
+    },
+    {
+      "year": "2025",
+      "status": "PUBLISHED",
+      "units": 1316929
+    },
+    {
+      "year": "2026",
+      "status": "FAILED",
+      "units": 938
+    },
+    {
+      "year": "2026",
+      "status": "PUBLISHED",
+      "units": 1170350
+    }
+  ],
+  "publication_integrity": [
+    {
+      "published_units": 13347966,
+      "rows": 3216422821,
+      "broken_pointers": 0,
+      "disposition_units": 0,
+      "disposition_records": 0
+    }
+  ],
+  "physical_rows": 3216422821,
+  "categories": {
+    "银河空交付且历史非交易状态不明": 11571,
+    "其他银河请求交付失败": 963,
+    "UNKNOWN 停牌与日线正成交冲突": 40,
+    "停牌时段格式或区间错误": 4,
+    "生产表 amount 非空约束阻断发布": 35,
+    "竞价守恒冲突": 564,
+    "银河交付与日线正成交冲突": 72
+  },
+  "rule_units": [
+    {
+      "level": "ERROR",
+      "rule": "source.request",
+      "units": 12598
+    },
+    {
+      "level": "ERROR",
+      "rule": "source.empty_ambiguous",
+      "units": 11571
+    },
+    {
+      "level": "ERROR",
+      "rule": "auction.conservation",
+      "units": 564
+    },
+    {
+      "level": "ERROR",
+      "rule": "source.daily_conflict",
+      "units": 72
+    },
+    {
+      "level": "ERROR",
+      "rule": "suspend.timing_range",
+      "units": 2
+    },
+    {
+      "level": "ERROR",
+      "rule": "suspend.timing_format",
+      "units": 2
+    },
+    {
+      "level": "WARNING",
+      "rule": "source.request_retry",
+      "units": 12625
+    },
+    {
+      "level": "WARNING",
+      "rule": "stock_1min.zero_amount_to_null",
+      "units": 34
+    },
+    {
+      "level": "WARNING",
+      "rule": "snapshot.zero_auction",
+      "units": 8
+    }
+  ],
+  "request_patterns": [
+    {
+      "api_name": "AmazingData.MarketData.query_snapshot",
+      "provider_code": null,
+      "error": "ValueError: Galaxy snapshot code entry is None",
+      "attempts": 25223,
+      "units": 12625
+    },
+    {
+      "api_name": "tgw.QueryKline",
+      "provider_code": -76,
+      "error": null,
+      "attempts": 11643,
+      "units": 11643
+    },
+    {
+      "api_name": "tgw.QueryKline",
+      "provider_code": 0,
+      "error": null,
+      "attempts": 1566,
+      "units": 1566
+    },
+    {
+      "api_name": "AmazingData.MarketData.query_snapshot",
+      "provider_code": 0,
+      "error": null,
+      "attempts": 611,
+      "units": 611
+    }
+  ],
+  "history_patterns": [
+    {
+      "rule": "source.request",
+      "units": 12598
+    },
+    {
+      "rule": "source.empty_ambiguous",
+      "units": 11571
+    },
+    {
+      "rule": "local.empty_ambiguous",
+      "units": 11531
+    },
+    {
+      "rule": "auction.conservation",
+      "units": 564
+    },
+    {
+      "rule": "local.daily_conflict",
+      "units": 514
+    },
+    {
+      "rule": "local.volume_amount",
+      "units": 102
+    },
+    {
+      "rule": "source.daily_conflict",
+      "units": 73
+    },
+    {
+      "rule": "local.auction_not_reported",
+      "units": 19
+    },
+    {
+      "rule": "local.scope_conflict",
+      "units": 6
+    },
+    {
+      "rule": "suspend.timing_format",
+      "units": 3
+    },
+    {
+      "rule": "suspend.timing_range",
+      "units": 2
+    },
+    {
+      "rule": "local.ohlc",
+      "units": 2
+    },
+    {
+      "rule": "source.volume_scale",
+      "units": 1
+    }
+  ],
+  "repaired_ever": [
+    {
+      "year": "2013",
+      "repaired_units": 12774,
+      "ever_failed": 12774,
+      "ever_unknown": 0,
+      "current_rows": 3076863
+    },
+    {
+      "year": "2014",
+      "repaired_units": 1044,
+      "ever_failed": 1044,
+      "ever_unknown": 0,
+      "current_rows": 251513
+    },
+    {
+      "year": "2015",
+      "repaired_units": 856,
+      "ever_failed": 856,
+      "ever_unknown": 0,
+      "current_rows": 206281
+    },
+    {
+      "year": "2016",
+      "repaired_units": 896,
+      "ever_failed": 896,
+      "ever_unknown": 0,
+      "current_rows": 215865
+    },
+    {
+      "year": "2017",
+      "repaired_units": 4156,
+      "ever_failed": 4156,
+      "ever_unknown": 0,
+      "current_rows": 1000979
+    },
+    {
+      "year": "2018",
+      "repaired_units": 627,
+      "ever_failed": 627,
+      "ever_unknown": 0,
+      "current_rows": 151022
+    },
+    {
+      "year": "2019",
+      "repaired_units": 465,
+      "ever_failed": 465,
+      "ever_unknown": 0,
+      "current_rows": 112048
+    },
+    {
+      "year": "2020",
+      "repaired_units": 243,
+      "ever_failed": 243,
+      "ever_unknown": 0,
+      "current_rows": 58563
+    },
+    {
+      "year": "2021",
+      "repaired_units": 2987,
+      "ever_failed": 2987,
+      "ever_unknown": 0,
+      "current_rows": 724529
+    },
+    {
+      "year": "2022",
+      "repaired_units": 12857,
+      "ever_failed": 12857,
+      "ever_unknown": 0,
+      "current_rows": 3116709
+    },
+    {
+      "year": "2023",
+      "repaired_units": 14643,
+      "ever_failed": 14643,
+      "ever_unknown": 0,
+      "current_rows": 3548944
+    },
+    {
+      "year": "2024",
+      "repaired_units": 7745,
+      "ever_failed": 7745,
+      "ever_unknown": 0,
+      "current_rows": 1880191
+    },
+    {
+      "year": "2025",
+      "repaired_units": 11058,
+      "ever_failed": 11058,
+      "ever_unknown": 0,
+      "current_rows": 2676551
+    },
+    {
+      "year": "2026",
+      "repaired_units": 11132,
+      "ever_failed": 11132,
+      "ever_unknown": 0,
+      "current_rows": 2684010
+    }
+  ],
+  "repeated_publications": [
+    {
+      "all_publications": 13359232,
+      "distinct_units": 13347966,
+      "publication_rows": 3219139085
+    }
+  ],
+  "baseline_2025_structure": {
+    "baseline_date": "str",
+    "year": "int",
+    "scope": "str",
+    "expected_units": "int",
+    "published_units": "int",
+    "failed_units": "int",
+    "canonical_rows": "int",
+    "by_rule": "dict",
+    "concentrated_dates": "dict",
+    "repeated_codes": "dict",
+    "payload_sha256": "str",
+    "failures": "list"
+  },
+  "scope_verification": [
+    {
+      "year": 2013,
+      "in_scope": 587553,
+      "unknown": 27,
+      "expected": 587580,
+      "coverage": 587580,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2014,
+      "in_scope": 620066,
+      "unknown": 2,
+      "expected": 620068,
+      "coverage": 620068,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2015,
+      "in_scope": 665182,
+      "unknown": 3,
+      "expected": 665185,
+      "coverage": 665185,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2016,
+      "in_scope": 704141,
+      "unknown": 5,
+      "expected": 704146,
+      "coverage": 704146,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2017,
+      "in_scope": 799066,
+      "unknown": 3,
+      "expected": 799069,
+      "coverage": 799069,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2018,
+      "in_scope": 856805,
+      "unknown": 0,
+      "expected": 856805,
+      "coverage": 856805,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2019,
+      "in_scope": 890261,
+      "unknown": 0,
+      "expected": 890261,
+      "coverage": 890261,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2020,
+      "in_scope": 952002,
+      "unknown": 0,
+      "expected": 952002,
+      "coverage": 952002,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2021,
+      "in_scope": 1065253,
+      "unknown": 0,
+      "expected": 1065253,
+      "coverage": 1065253,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2022,
+      "in_scope": 1174392,
+      "unknown": 0,
+      "expected": 1174392,
+      "coverage": 1174392,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2023,
+      "in_scope": 1261029,
+      "unknown": 0,
+      "expected": 1261029,
+      "coverage": 1261029,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2024,
+      "in_scope": 1296795,
+      "unknown": 0,
+      "expected": 1296795,
+      "coverage": 1296795,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2025,
+      "in_scope": 1317342,
+      "unknown": 0,
+      "expected": 1317342,
+      "coverage": 1317342,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    },
+    {
+      "year": 2026,
+      "in_scope": 1171288,
+      "unknown": 0,
+      "expected": 1171288,
+      "coverage": 1171288,
+      "unregistered": 0,
+      "coverage_outside_current_scope": 0,
+      "unknown_scope_published": 0
+    }
+  ],
+  "unattempted_tail": [
+    {
+      "cal_date": "2026-11-20",
+      "membership_units": 5580,
+      "stock_daily_status": null,
+      "suspend_daily_status": null
+    },
+    {
+      "cal_date": "2026-11-23",
+      "membership_units": 5580,
+      "stock_daily_status": null,
+      "suspend_daily_status": null
+    },
+    {
+      "cal_date": "2026-11-24",
+      "membership_units": 5580,
+      "stock_daily_status": null,
+      "suspend_daily_status": null
+    },
+    {
+      "cal_date": "2026-11-25",
+      "membership_units": 5580,
+      "stock_daily_status": null,
+      "suspend_daily_status": null
+    }
+  ],
+  "row_reconciliation": [],
+  "pending_units": 0,
+  "db_file_unchanged": true,
+  "baseline_2025_comparison": {
+    "baseline_date": "2026-11-09T19:09:15.694862+08:00",
+    "original_failed": 6020,
+    "repaired": 5607,
+    "still_unpublished": 413,
+    "new_gaps_outside_baseline": 0
+  },
+  "totals": {
+    "expected_units": 13361215,
+    "published_units": 13347966,
+    "gaps": 13249,
+    "affected_securities": 815,
+    "affected_days": 2355,
+    "repaired_ever": 81483,
+    "repaired_current_rows": 19704068
+  },
+  "remaining_historical_labels": {
+    "source.empty_ambiguous": 11571,
+    "source.request": 12598,
+    "local.empty_ambiguous": 11531,
+    "local.volume_amount": 102,
+    "suspend.timing_format": 3,
+    "local.scope_conflict": 6,
+    "local.daily_conflict": 514,
+    "local.ohlc": 2,
+    "source.daily_conflict": 73,
+    "source.volume_scale": 1,
+    "suspend.timing_range": 2,
+    "auction.conservation": 564,
+    "local.auction_not_reported": 19
+  },
+  "amount_schema": "NO",
+  "upstream_snapshots": [
+    [
+      "stock_basic",
+      "SNAPSHOT",
+      "2026-11-19 23:58:26.576755+08:00",
+      5930
+    ],
+    [
+      "bse_mapping",
+      "SNAPSHOT",
+      "2026-11-19 23:58:36.493999+08:00",
+      248
+    ]
+  ],
+  "historical_rule_cohorts": [
+    {
+      "rule": "local.ohlc",
+      "status": "FAILED",
+      "units": 2
+    },
+    {
+      "rule": "local.ohlc",
+      "status": "PUBLISHED",
+      "units": 17
+    },
+    {
+      "rule": "local.volume",
+      "status": "PUBLISHED",
+      "units": 62
+    },
+    {
+      "rule": "stock_1min.status_values",
+      "status": "PUBLISHED",
+      "units": 621
+    }
+  ]
+}

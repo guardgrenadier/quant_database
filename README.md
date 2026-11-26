@@ -79,7 +79,7 @@ uv run --frozen python -m quant_data ingest stock_basic \
 
 成功默认清理 Landing；失败或部分成功保留原始信封。CLI 输出具名模型的 JSON 结果及独立的产物状态。请求尝试位于 `meta.request_attempt`，检查位于 `meta.validation_check`，Unit 保存引用和阶段；`meta.run.summary` 仅保存计数。全程使用同一 DuckDB 连接。
 
-添加 `--keep-artifacts` 保留完整 walkthrough 产物：
+开发新 Dataset ingestion pipeline 时，可在规模受控的独立验证库添加 `--keep-artifacts`，保留完整 walkthrough 产物：
 
 ```bash
 uv run --frozen python -m quant_data ingest stock_basic \
@@ -88,7 +88,9 @@ uv run --frozen python -m quant_data ingest stock_basic \
 uv run --frozen python scripts/capture_stock_basic_walkthrough.py
 ```
 
-产物目录的 README 提供阅读顺序；包含原始响应、Raw/Candidate Parquet、Schema、`preparation.json` 准备诊断、统一验收、发布和各阶段 Meta 快照。获取 COMPLETE 不等于转换或验收通过；零行结合获取证据、准备诊断和 Dataset 契约判断。诊断不完整以 `artifacts_complete=false` 和 `export_errors` 表达，成功发布状态独立保留。
+完整 walkthrough 只用于上述开发验证；所有生产 ingestion、回填、修复、例行运维和既有 Dataset 的日常运行一律不传该参数，不因 Dataset 不同而设例外。当前 CLI 不自动识别开发或生产环境，该边界由调用方和运维命令执行。其他 Dataset 章节中的独立库示例只用于相应管线的开发验证，不构成生产使用建议。
+
+产物目录的 README 提供阅读顺序；包含原始响应、Raw/Candidate Parquet、Schema、`preparation.json` 准备诊断、统一验收、发布和各阶段 Meta 快照。发布阶段的 Canonical 快照是全表，而非本次 Run 的 Unit。获取 COMPLETE 不等于转换或验收通过；零行结合获取证据、准备诊断和 Dataset 契约判断。诊断不完整以 `artifacts_complete=false` 和 `export_errors` 表达，成功发布状态独立保留。原始请求证据的写入及 FAILED / PARTIAL 证据保留不受该开关控制。
 
 运行时保持串行访问：Ingestion、dbt 和外部研究进程应错开访问同一文件。各 Dataset 使用专属获取计划；尚无通用分页或恢复执行。Serving 模型定义已提供，需待生产来源成功发布后构建。
 
@@ -112,7 +114,7 @@ uv run --frozen python -m quant_data ingest trade_calendar \
 uv run --frozen python -m quant_data ingest trade_calendar \
   --start-date 20200309 --end-date 20200315 --db data/warehouse.duckdb
 uv run --frozen python -m quant_data ingest suspend_daily \
-  --start-date 20200309 --end-date 20200315 --db data/warehouse.duckdb --keep-artifacts
+  --start-date 20200309 --end-date 20200315 --db data/warehouse.duckdb
 ```
 
 日历开市日各发一次全市场请求，不过滤股票或 S/R 类型；休市日排除且不生成停复牌 Coverage。缺任一自然日的成功日历时在获取前阻断，不自动运行上游；Scope 与依赖版本在同一快照读取，提交前再次复核。
@@ -129,7 +131,7 @@ uv run --frozen python -m quant_data ingest suspend_daily \
 uv run --frozen python -m quant_data ingest trade_calendar \
   --start-date 20261016 --end-date 20261019 --db data/warehouse.duckdb
 uv run --frozen python -m quant_data ingest stock_st \
-  --start-date 20261016 --end-date 20261019 --db data/warehouse.duckdb --keep-artifacts
+  --start-date 20261016 --end-date 20261019 --db data/warehouse.duckdb
 ```
 
 每个开市日一次全市场请求；休市日排除，缺日历依赖在请求前阻断。首版仅接受 type=ST，保留历史名称和标签，name/type_name 可空并告警；不依赖当前 stock_basic，不从名称区分 ST/*ST 或生成风险变更事件。
