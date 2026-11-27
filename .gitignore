@@ -19,3 +19,6 @@ data/landing/
 *.audit/
 dbt/target/
 dbt/logs/
+# Canonical 冷文件及安装临时目录是生产数据，不纳入 Git。
+data/stock_1min_cold/
+data/stock_1min_cold-installing-*/

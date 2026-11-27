@@ -1,6 +1,6 @@
 # stock_1min 冷热存储运维 Runbook
 
-状态：冷热代码与临时独立库 Pilot 已实现；生产 cutoff、`cold_root`、切换和真实性能验收尚未执行。
+状态：2026-11-26 已按首次迁移 Spec 第 7 节 REDUCED 例外完成生产切换。当前生产 cutoff 为 `2026-09-30`，冷目录为 WSL `data/stock_1min_cold`，storage status 正常；分钟全历史逐行对账的剩余风险及恢复产物见迁移 Spec。
 
 依据：[冷热存储 Spec](../design/stock_1min_cold_hot_storage_spec.md)和[首次迁移 Spec](../design/stock_1min_cold_hot_migration_spec.md)。本文不改变分钟业务契约。
 
@@ -166,4 +166,13 @@ uv run --frozen python scripts/migrate_stock_1min_cold_hot.py \
 
 2026-11-26 生产激活已完成：报告为 `ACTIVE_REDUCED_D_ROOT`、`installed=true`，临时候选原路径已消费。新生产为逻辑 View＋热表，`cold_root=/mnt/d/quant_data_cold`，storage status 正常；冷日 2026-09-30 返回 1,343,416 行、热日 2026-10-08 返回 1,343,434 行，序列 START 16045027。D 盘源备份和冷目录均保留。
 
-当前尚未执行 WSL 收缩或 WSL 冷文件搬迁。WSL 收缩由用户在 Windows 宿主执行；不得删除恢复备份。
+2026-11-26 用户已在 Windows 宿主完成 WSL 收缩，随后 WSL 冷文件搬迁完成。最终报告为 `ACTIVE_REDUCED_WSL_ROOT`、`installed=true`；3,338 个冷文件共 34,731,016,095 字节位于 WSL `data/stock_1min_cold`，生产无 WAL，storage status 正常，序列 START 16045027。D 盘源备份和 `/mnt/d/quant_data_cold` 均保留；不得未经用户确认删除恢复备份或历史产物。
+
+
+## 8. 用户确认的 D 盘旧产物清理 2026-11-26
+
+2026-11-26 23:49 已经用户明确授权完成清理：删除 `/mnt/d/quant_data_cold` 旧冷副本，以及 `/mnt/d/quant_data_cold_hot_migration/` 下根目录和 attempt-02、attempt-03-reuse、attempt-04-reduced、attempt-05-reduced 的候选数据库及存在的配套 WAL，共 7 个候选文件。历史章节中“D 冷目录和候选仍保留”描述清理前状态，不表示这些路径现在可用于恢复。
+
+实际删除约 49.88 GiB，D 盘可用约 99.67 GiB。原 `/mnt/d/quant_data_backups/warehouse-20261121T231122+0800-before-cold-hot.duckdb` 全库恢复点、网盘 stock_1min 原文件、迁移 acceptance.json、candidate.cold-manifest.json 和现有日志均保留。没有删除或轮换全库备份。
+
+生产仍使用 WSL `data/stock_1min_cold`；数据库文件身份及 3,338 个活动冷文件的大小/修改时间均未改变，正式 storage verify 为 OK。详细白名单、保留项哈希和空间变化见[清理记录](../../data/probes/cleanup_d_migration_20261126/cleanup.json)。

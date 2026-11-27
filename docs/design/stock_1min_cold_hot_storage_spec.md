@@ -1,6 +1,6 @@
 # stock_1min 冷热存储 Spec V1
 
-日期：2026-11-19。状态：**已实现并通过临时独立库 Pilot；尚未执行生产迁移、切换或真实性能验收**。
+日期：2026-11-19。状态：**已实现；2026-11-26 已按首次迁移 Spec 第 7 节的 REDUCED 风险例外完成生产切换与真实查询验收**。当前生产为逻辑 View＋热表，冷目录位于 WSL `data/stock_1min_cold`；本次未执行分钟全历史逐行对账，剩余风险及产物见[首次迁移 Spec](stock_1min_cold_hot_migration_spec.md)。
 
 依据：[核心架构](core_design.md)、[技术设计与实现边界](ingestion_v3.2_implementation.md)及既有银河/本地分钟契约。本文只改变分钟数据的物理存储，不改变来源转换、完整网格、状态、Unit 或参考价语义。
 

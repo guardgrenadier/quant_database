@@ -1,6 +1,6 @@
 # stock_1min 首次冷热迁移 Spec：空间受限路径
 
-状态：**迁移脚本与临时独立库 Pilot 已实现；生产 cutoff 和实际部署路径仍需在迁移前确认**。
+状态：**标准完整迁移流程保留；本次实际生产迁移已于 2026-11-26 按第 7 节 REDUCED 例外完成**。本次 cutoff 为 `2026-09-30`，最终生产库为 `data/warehouse.duckdb`，最终冷目录为 WSL `data/stock_1min_cold`；剩余风险及恢复产物见第 7 节。
 
 本文细化[冷热存储主 Spec](stock_1min_cold_hot_storage_spec.md)第 9 节，解决 C/WSL 空间不足以同时保留旧大库和冷文件的问题。既有 D 盘全量备份只作为本次迁移输入；本文不制定生产备份、保留或灾难恢复政策。
 
@@ -111,7 +111,7 @@ D 盘到 WSL 的跨文件系统移动实际是复制＋删除，不得直接对�
 
 ## 7. 一次性 REDUCED 恢复与迁移例外（2026-11-26）
 
-状态：用户已明确批准本节风险豁免及后续迁移顺序；恢复、安装准备、生产激活及 WSL 冷文件搬迁入口均已实现并通过 Pilot。`attempt-05-reduced` 已于 2026-11-26 完成 REDUCED 恢复、安装准备和真实生产激活，新生产使用 D 盘冷目录；**WSL 收缩和 WSL 冷文件搬迁尚未执行**。本节只适用于 2026-11-21 指定备份、`cutoff=2026-09-30` 和本次中断产物，不构成其他 Dataset 或后续迁移的通用政策。
+状态：用户已明确批准本节风险豁免及后续迁移顺序；恢复、安装准备、生产激活及 WSL 冷文件搬迁入口均已实现并通过 Pilot。`attempt-05-reduced` 已于 2026-11-26 完成 REDUCED 恢复、安装准备、真实生产激活、用户宿主侧 WSL 收缩及 WSL 冷文件搬迁，最终报告为 `ACTIVE_REDUCED_WSL_ROOT`、`installed=true`。最终生产 cold_root 为 WSL `data/stock_1min_cold`，storage status 正常且无 WAL；D 盘源备份保留，旧 D 冷副本及迁移候选库已于当日经用户确认清理，详见[运维清理记录](../operations/stock_1min_cold_hot_runbook.md#8-用户确认的-d-盘旧产物清理-2026-11-26)。本节只适用于 2026-11-21 指定备份、`cutoff=2026-09-30` 和本次中断产物，不构成其他 Dataset 或后续迁移的通用政策。
 
 ### 7.1 豁免与保留边界
 
@@ -147,7 +147,7 @@ D 盘到 WSL 的跨文件系统移动实际是复制＋删除，不得直接对�
 1. 安装准备已实现：将通过 REDUCED 验收的候选库指向 D 盘最终冷目录 `/mnt/d/quant_data_cold`，完成只读验证。
 2. 安装准备已实现：候选库关闭且无 WAL 后复制到 WSL 临时路径，核对 SHA-256，并完成 dbt 和代表性查询；旧生产保持完整。
 3. 生产激活已于 2026-11-26 经用户明确确认后执行：旧生产库已处置，候选已原子命名为 `data/warehouse.duckdb`；无 WAL、源备份、状态/序列及冷热读取均通过，报告为 `ACTIVE_REDUCED_D_ROOT`。
-4. WSL 收缩不提供自动代码，真实操作尚未执行：新生产可用后由用户在 Windows 宿主执行，核验虚拟磁盘和实际空间。D 盘源备份继续作为唯一旧库恢复依据。
-5. WSL 搬迁入口已实现并通过 Pilot，真实操作尚未执行：将冷文件复制到 WSL 临时目录，逐文件核对大小/SHA-256，完整后原子命名为 `data/stock_1min_cold`，事务更新生产 cold_root 和 View，并只通过逻辑 View 读取最近冷日和首个热日；不重复完整 storage/dbt，输出 `ACTIVE_REDUCED_WSL_ROOT` 后才恢复生产使用。
+4. WSL 收缩已于 2026-11-26 由用户在 Windows 宿主完成；该步骤不提供自动代码。D 盘源备份继续作为唯一旧库恢复依据。
+5. WSL 冷文件搬迁已于 2026-11-26 完成：将冷文件复制到 WSL 临时目录，逐文件核对大小/SHA-256，完整后原子命名为 `data/stock_1min_cold`，事务更新生产 cold_root 和 View，并通过逻辑 View 读取最近冷日和首个热日；最终报告为 `ACTIVE_REDUCED_WSL_ROOT`。
 
-任何安装失败均保持停读写；D 盘备份和冷文件不得自动清理，恢复写入后的回滚仍须显式处理新热数据。当前生产已是逻辑 View＋热表，`cold_root=/mnt/d/quant_data_cold`，3,338 个冷日文件和 41,685,502 个热行可读，Publication 序列 START 16045027；临时候选原路径已消费，D 盘源备份与冷目录均保留。
+任何安装失败均保持停读写；D 盘备份和冷文件不得自动清理，恢复写入后的回滚仍须显式处理新热数据。生产激活完成、WSL 搬迁前，`cold_root=/mnt/d/quant_data_cold`，3,338 个冷日文件和 41,685,502 个热行可读，Publication 序列 START 16045027；临时候选原路径已消费。搬迁后的当前生产 cold_root 为 WSL `data/stock_1min_cold`。其后已完成[35 个股票日冷修复验收](../operations/stock_1min_cold_amount_repair_20261126.md)，并经用户确认删除旧 D 冷副本及迁移候选库；D 盘全库源备份仍保留。
