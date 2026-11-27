@@ -1,0 +1,850 @@
+{
+  "as_of": "2026-11-27T11:35:05.432483+08:00",
+  "closed_day_target": "2026-11-26",
+  "today": "2026-11-27",
+  "db": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "coverage": [
+    {
+      "dataset": "adj_factor",
+      "status": "PUBLISHED",
+      "units": 3355,
+      "first_key": "2013-01-04",
+      "last_key": "2026-10-30"
+    },
+    {
+      "dataset": "bse_mapping",
+      "status": "PUBLISHED",
+      "units": 1,
+      "first_key": "SNAPSHOT",
+      "last_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "daily_basic",
+      "status": "PUBLISHED",
+      "units": 3355,
+      "first_key": "2013-01-04",
+      "last_key": "2026-10-30"
+    },
+    {
+      "dataset": "index_basic",
+      "status": "PUBLISHED",
+      "units": 1,
+      "first_key": "SNAPSHOT",
+      "last_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "index_daily",
+      "status": "PUBLISHED",
+      "units": 2660515,
+      "first_key": "000001.SH:2013-01-04",
+      "last_key": "932000.CSI:2026-10-30"
+    },
+    {
+      "dataset": "index_member_all",
+      "status": "PUBLISHED",
+      "units": 1,
+      "first_key": "SNAPSHOT",
+      "last_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "index_weight",
+      "status": "FAILED",
+      "units": 5,
+      "first_key": "000016.SH:2026-10-30",
+      "last_key": "000906.SH:2026-10-30"
+    },
+    {
+      "dataset": "stk_limit",
+      "status": "PUBLISHED",
+      "units": 3355,
+      "first_key": "2013-01-04",
+      "last_key": "2026-10-30"
+    },
+    {
+      "dataset": "stock_basic",
+      "status": "PUBLISHED",
+      "units": 1,
+      "first_key": "SNAPSHOT",
+      "last_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "stock_daily",
+      "status": "PUBLISHED",
+      "units": 3369,
+      "first_key": "2013-01-04",
+      "last_key": "2026-11-19"
+    },
+    {
+      "dataset": "stock_st",
+      "status": "PUBLISHED",
+      "units": 3355,
+      "first_key": "2013-01-04",
+      "last_key": "2026-10-30"
+    },
+    {
+      "dataset": "suspend_daily",
+      "status": "PUBLISHED",
+      "units": 3369,
+      "first_key": "2013-01-04",
+      "last_key": "2026-11-19"
+    },
+    {
+      "dataset": "trade_calendar",
+      "status": "PUBLISHED",
+      "units": 5113,
+      "first_key": "SSE:2013-01-01",
+      "last_key": "SSE:2026-12-31"
+    }
+  ],
+  "publications": [
+    {
+      "dataset": "adj_factor",
+      "units": 3355,
+      "rows": 13599719,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-11 00:38:04.936312+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-10-30"
+    },
+    {
+      "dataset": "bse_mapping",
+      "units": 1,
+      "rows": 248,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-19 23:58:36.493999+08:00",
+      "first_date_key": "SNAPSHOT",
+      "last_date_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "daily_basic",
+      "units": 3355,
+      "rows": 12932375,
+      "zero_row_units": 0,
+      "disposition_units": 1,
+      "latest_publication_at": "2026-11-12 22:33:10.242436+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-10-30"
+    },
+    {
+      "dataset": "index_basic",
+      "units": 1,
+      "rows": 793,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-03 18:16:25.553539+08:00",
+      "first_date_key": "SNAPSHOT",
+      "last_date_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "index_daily",
+      "units": 2660515,
+      "rows": 1772320,
+      "zero_row_units": 888195,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-11 00:25:05.968779+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-10-30"
+    },
+    {
+      "dataset": "index_member_all",
+      "units": 1,
+      "rows": 7928,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-03 18:16:37.555904+08:00",
+      "first_date_key": "SNAPSHOT",
+      "last_date_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "stk_limit",
+      "units": 3355,
+      "rows": 13376428,
+      "zero_row_units": 0,
+      "disposition_units": 4,
+      "latest_publication_at": "2026-11-12 22:35:30.097248+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-10-30"
+    },
+    {
+      "dataset": "stock_basic",
+      "units": 1,
+      "rows": 5930,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-19 23:58:26.576755+08:00",
+      "first_date_key": "SNAPSHOT",
+      "last_date_key": "SNAPSHOT"
+    },
+    {
+      "dataset": "stock_daily",
+      "units": 3369,
+      "rows": 13101056,
+      "zero_row_units": 0,
+      "disposition_units": 206,
+      "latest_publication_at": "2026-11-19 23:58:58.811560+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-11-19"
+    },
+    {
+      "dataset": "stock_st",
+      "units": 3355,
+      "rows": 399367,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-11 00:37:35.103359+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-10-30"
+    },
+    {
+      "dataset": "suspend_daily",
+      "units": 3369,
+      "rows": 412186,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-19 23:58:45.099402+08:00",
+      "first_date_key": "2013-01-04",
+      "last_date_key": "2026-11-19"
+    },
+    {
+      "dataset": "trade_calendar",
+      "units": 5113,
+      "rows": 5113,
+      "zero_row_units": 0,
+      "disposition_units": 0,
+      "latest_publication_at": "2026-11-03 18:15:26.461603+08:00",
+      "first_date_key": "2013-01-01",
+      "last_date_key": "2026-12-31"
+    }
+  ],
+  "broken_publication_pointers": 0,
+  "audit_states": [
+    {
+      "audit_state": "ONLINE",
+      "runs": 1259
+    }
+  ],
+  "run_statuses": [
+    {
+      "dataset": "adj_factor",
+      "status": "SUCCESS",
+      "runs": 168,
+      "last_finished": "2026-11-11 00:38:05.127115+08:00"
+    },
+    {
+      "dataset": "bse_mapping",
+      "status": "SUCCESS",
+      "runs": 2,
+      "last_finished": "2026-11-19 23:58:36.568937+08:00"
+    },
+    {
+      "dataset": "daily_basic",
+      "status": "PARTIAL",
+      "runs": 1,
+      "last_finished": "2026-11-10 00:47:35.297125+08:00"
+    },
+    {
+      "dataset": "daily_basic",
+      "status": "SUCCESS",
+      "runs": 168,
+      "last_finished": "2026-11-12 22:33:10.426181+08:00"
+    },
+    {
+      "dataset": "index_basic",
+      "status": "SUCCESS",
+      "runs": 1,
+      "last_finished": "2026-11-03 18:16:25.618784+08:00"
+    },
+    {
+      "dataset": "index_daily",
+      "status": "PARTIAL",
+      "runs": 1,
+      "last_finished": "2026-11-07 01:46:45.592962+08:00"
+    },
+    {
+      "dataset": "index_daily",
+      "status": "SUCCESS",
+      "runs": 25,
+      "last_finished": "2026-11-11 00:25:08.922181+08:00"
+    },
+    {
+      "dataset": "index_member_all",
+      "status": "SUCCESS",
+      "runs": 1,
+      "last_finished": "2026-11-03 18:16:37.664734+08:00"
+    },
+    {
+      "dataset": "index_weight",
+      "status": "FAILED",
+      "runs": 2,
+      "last_finished": "2026-11-03 20:17:51.888497+08:00"
+    },
+    {
+      "dataset": "stk_limit",
+      "status": "PARTIAL",
+      "runs": 3,
+      "last_finished": "2026-11-10 21:10:50.343093+08:00"
+    },
+    {
+      "dataset": "stk_limit",
+      "status": "SUCCESS",
+      "runs": 169,
+      "last_finished": "2026-11-12 22:35:30.262985+08:00"
+    },
+    {
+      "dataset": "stock_basic",
+      "status": "SUCCESS",
+      "runs": 2,
+      "last_finished": "2026-11-19 23:58:26.821196+08:00"
+    },
+    {
+      "dataset": "stock_daily",
+      "status": "PARTIAL",
+      "runs": 77,
+      "last_finished": "2026-11-10 21:10:15.712657+08:00"
+    },
+    {
+      "dataset": "stock_daily",
+      "status": "SUCCESS",
+      "runs": 298,
+      "last_finished": "2026-11-19 23:58:59.199839+08:00"
+    },
+    {
+      "dataset": "stock_st",
+      "status": "PARTIAL",
+      "runs": 1,
+      "last_finished": "2026-11-05 13:23:12.754145+08:00"
+    },
+    {
+      "dataset": "stock_st",
+      "status": "SUCCESS",
+      "runs": 168,
+      "last_finished": "2026-11-11 00:37:35.205999+08:00"
+    },
+    {
+      "dataset": "suspend_daily",
+      "status": "PARTIAL",
+      "runs": 1,
+      "last_finished": "2026-11-06 19:03:25.441563+08:00"
+    },
+    {
+      "dataset": "suspend_daily",
+      "status": "SUCCESS",
+      "runs": 170,
+      "last_finished": "2026-11-19 23:58:45.222825+08:00"
+    },
+    {
+      "dataset": "trade_calendar",
+      "status": "SUCCESS",
+      "runs": 1,
+      "last_finished": "2026-11-03 18:15:26.602630+08:00"
+    }
+  ],
+  "historical_failure_cohorts": [
+    {
+      "dataset": "daily_basic",
+      "historical_unique_units": 1,
+      "currently_published": 1,
+      "currently_unresolved": 0,
+      "failed_attempt_records": 1
+    },
+    {
+      "dataset": "index_daily",
+      "historical_unique_units": 32298,
+      "currently_published": 32298,
+      "currently_unresolved": 0,
+      "failed_attempt_records": 32298
+    },
+    {
+      "dataset": "index_weight",
+      "historical_unique_units": 5,
+      "currently_published": 0,
+      "currently_unresolved": 5,
+      "failed_attempt_records": 10
+    },
+    {
+      "dataset": "stk_limit",
+      "historical_unique_units": 4,
+      "currently_published": 4,
+      "currently_unresolved": 0,
+      "failed_attempt_records": 4
+    },
+    {
+      "dataset": "stock_daily",
+      "historical_unique_units": 206,
+      "currently_published": 206,
+      "currently_unresolved": 0,
+      "failed_attempt_records": 206
+    },
+    {
+      "dataset": "stock_st",
+      "historical_unique_units": 1,
+      "currently_published": 1,
+      "currently_unresolved": 0,
+      "failed_attempt_records": 1
+    },
+    {
+      "dataset": "suspend_daily",
+      "historical_unique_units": 1,
+      "currently_published": 1,
+      "currently_unresolved": 0,
+      "failed_attempt_records": 1
+    }
+  ],
+  "failed_runs_without_units": [],
+  "scope": [
+    {
+      "dataset": "suspend_daily",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 3374,
+      "unknown_scope": 0,
+      "published_units": 3369,
+      "registered_unresolved": 0,
+      "missing_units": 5,
+      "internal_missing": 0,
+      "missing_dates": 5,
+      "last_success": "2026-11-19",
+      "last_registered": "2026-11-19",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "stock_daily",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 3374,
+      "unknown_scope": 0,
+      "published_units": 3369,
+      "registered_unresolved": 0,
+      "missing_units": 5,
+      "internal_missing": 0,
+      "missing_dates": 5,
+      "last_success": "2026-11-19",
+      "last_registered": "2026-11-19",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "stock_st",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 3374,
+      "unknown_scope": 0,
+      "published_units": 3355,
+      "registered_unresolved": 0,
+      "missing_units": 19,
+      "internal_missing": 0,
+      "missing_dates": 19,
+      "last_success": "2026-10-30",
+      "last_registered": "2026-10-30",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "daily_basic",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 3374,
+      "unknown_scope": 0,
+      "published_units": 3355,
+      "registered_unresolved": 0,
+      "missing_units": 19,
+      "internal_missing": 0,
+      "missing_dates": 19,
+      "last_success": "2026-10-30",
+      "last_registered": "2026-10-30",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "adj_factor",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 3374,
+      "unknown_scope": 0,
+      "published_units": 3355,
+      "registered_unresolved": 0,
+      "missing_units": 19,
+      "internal_missing": 0,
+      "missing_dates": 19,
+      "last_success": "2026-10-30",
+      "last_registered": "2026-10-30",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "stk_limit",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 3374,
+      "unknown_scope": 0,
+      "published_units": 3355,
+      "registered_unresolved": 0,
+      "missing_units": 19,
+      "internal_missing": 0,
+      "missing_dates": 19,
+      "last_success": "2026-10-30",
+      "last_registered": "2026-10-30",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "index_daily",
+      "scope_role": "MAIN_DAILY",
+      "expected_units": 2675582,
+      "unknown_scope": 0,
+      "published_units": 2660515,
+      "registered_unresolved": 0,
+      "missing_units": 15067,
+      "internal_missing": 0,
+      "missing_dates": 19,
+      "last_success": "2026-10-30",
+      "last_registered": "2026-10-30",
+      "outside_current_scope": 0
+    },
+    {
+      "dataset": "index_weight",
+      "scope_role": "INDEX_WEIGHT_UNINITIALIZED",
+      "expected_units": 16870,
+      "unknown_scope": 0,
+      "published_units": 0,
+      "registered_unresolved": 5,
+      "missing_units": 16865,
+      "internal_missing": 16770,
+      "missing_dates": 3373,
+      "last_success": null,
+      "last_registered": "2026-10-30",
+      "outside_current_scope": 0
+    }
+  ],
+  "row_reconciliation": [
+    {
+      "dataset": "suspend_daily",
+      "canonical_rows": 412186,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "stock_daily",
+      "canonical_rows": 13101056,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "stock_st",
+      "canonical_rows": 399367,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "daily_basic",
+      "canonical_rows": 12932375,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "adj_factor",
+      "canonical_rows": 13599719,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "stk_limit",
+      "canonical_rows": 13376428,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "index_daily",
+      "canonical_rows": 1772320,
+      "mismatched_units": 0
+    },
+    {
+      "dataset": "index_weight",
+      "canonical_rows": 0,
+      "mismatched_units": 0
+    }
+  ],
+  "quality": [
+    {
+      "dataset": "daily_basic",
+      "units": 1,
+      "source_records": 90,
+      "unknown_field_values": 90,
+      "fields": [
+        "close"
+      ],
+      "policies": [
+        "daily_basic.close_null"
+      ],
+      "canonical_after_verified": true
+    },
+    {
+      "dataset": "stk_limit",
+      "units": 4,
+      "source_records": 4,
+      "unknown_field_values": 12,
+      "fields": [
+        "down_limit",
+        "pre_close",
+        "up_limit"
+      ],
+      "policies": [
+        "stk_limit.zero_price_group_to_null"
+      ],
+      "canonical_after_verified": true
+    },
+    {
+      "dataset": "stock_daily",
+      "units": 206,
+      "source_records": 236,
+      "unknown_field_values": 708,
+      "fields": [
+        "change",
+        "pct_chg",
+        "pre_close"
+      ],
+      "policies": [
+        "stock_daily.reference_values_null"
+      ],
+      "canonical_after_verified": true
+    }
+  ],
+  "snapshot_publications": [
+    {
+      "dataset": "bse_mapping",
+      "status": "PUBLISHED",
+      "published_at": "2026-11-19 23:58:36.493999+08:00",
+      "row_count": 248
+    },
+    {
+      "dataset": "index_basic",
+      "status": "PUBLISHED",
+      "published_at": "2026-11-03 18:16:25.553539+08:00",
+      "row_count": 793
+    },
+    {
+      "dataset": "index_member_all",
+      "status": "PUBLISHED",
+      "published_at": "2026-11-03 18:16:37.555904+08:00",
+      "row_count": 7928
+    },
+    {
+      "dataset": "stock_basic",
+      "status": "PUBLISHED",
+      "published_at": "2026-11-19 23:58:26.576755+08:00",
+      "row_count": 5930
+    }
+  ],
+  "calendar": {
+    "rows": 5113,
+    "closed_target_open_days": 3374
+  },
+  "weight_requests": [
+    {
+      "api_name": "tgw.QueryThirdInfo",
+      "provider_code": -76,
+      "error": null,
+      "row_count": 0,
+      "attempts": 10,
+      "first_requested_at": "2026-11-03 19:59:25.760274+08:00",
+      "last_requested_at": "2026-11-03 20:17:51.270825+08:00"
+    }
+  ],
+  "today_open": true,
+  "today_scope_estimates": {
+    "date_units_per_daily_dataset": 1,
+    "index_daily_code_days": 793,
+    "index_weight_code_days": 5
+  },
+  "database_unchanged": true,
+  "totals": {
+    "historical_distinct_failed_units": 32516,
+    "historically_failed_now_published": 32511,
+    "current_unpublished_registered_units": 5,
+    "main_daily_unregistered_scope_units": 15153,
+    "quality_units": 211,
+    "quality_source_records": 330,
+    "quality_unknown_fields": 810
+  },
+  "historical_failures_by_year": [
+    {
+      "year": "2014",
+      "dataset": "stk_limit",
+      "current_status": "PUBLISHED",
+      "units": 2
+    },
+    {
+      "year": "2014",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 9
+    },
+    {
+      "year": "2015",
+      "dataset": "stk_limit",
+      "current_status": "PUBLISHED",
+      "units": 2
+    },
+    {
+      "year": "2015",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 48
+    },
+    {
+      "year": "2016",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 45
+    },
+    {
+      "year": "2017",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 33
+    },
+    {
+      "year": "2018",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 17
+    },
+    {
+      "year": "2019",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 6
+    },
+    {
+      "year": "2020",
+      "dataset": "daily_basic",
+      "current_status": "PUBLISHED",
+      "units": 1
+    },
+    {
+      "year": "2020",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 27
+    },
+    {
+      "year": "2021",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 12
+    },
+    {
+      "year": "2022",
+      "dataset": "stock_daily",
+      "current_status": "PUBLISHED",
+      "units": 9
+    },
+    {
+      "year": "2024",
+      "dataset": "index_daily",
+      "current_status": "PUBLISHED",
+      "units": 32298
+    },
+    {
+      "year": "2025",
+      "dataset": "suspend_daily",
+      "current_status": "PUBLISHED",
+      "units": 1
+    },
+    {
+      "year": "2026",
+      "dataset": "index_weight",
+      "current_status": "FAILED",
+      "units": 5
+    },
+    {
+      "year": "2026",
+      "dataset": "stock_st",
+      "current_status": "PUBLISHED",
+      "units": 1
+    }
+  ],
+  "original_211_status": {
+    "units": 211,
+    "currently_published": 211,
+    "currently_unresolved": 0
+  },
+  "reference_physical_row_counts": {
+    "trade_calendar": 5113,
+    "stock_basic": 5930,
+    "bse_mapping": 248,
+    "index_basic": 793,
+    "index_member_all": 7928
+  },
+  "index_weight_evidence": [
+    {
+      "run_id": "def21296-ab50-4815-8eca-0b92e0452796",
+      "request_id": "index-weight-000016.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/def21296-ab50-4815-8eca-0b92e0452796/requests/index-weight-000016.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "def21296-ab50-4815-8eca-0b92e0452796",
+      "request_id": "index-weight-000300.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/def21296-ab50-4815-8eca-0b92e0452796/requests/index-weight-000300.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "def21296-ab50-4815-8eca-0b92e0452796",
+      "request_id": "index-weight-000852.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/def21296-ab50-4815-8eca-0b92e0452796/requests/index-weight-000852.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "def21296-ab50-4815-8eca-0b92e0452796",
+      "request_id": "index-weight-000905.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/def21296-ab50-4815-8eca-0b92e0452796/requests/index-weight-000905.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "def21296-ab50-4815-8eca-0b92e0452796",
+      "request_id": "index-weight-000906.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/def21296-ab50-4815-8eca-0b92e0452796/requests/index-weight-000906.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "8740932d-1c86-4f20-b869-da645937433a",
+      "request_id": "index-weight-000016.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/8740932d-1c86-4f20-b869-da645937433a/requests/index-weight-000016.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "8740932d-1c86-4f20-b869-da645937433a",
+      "request_id": "index-weight-000300.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/8740932d-1c86-4f20-b869-da645937433a/requests/index-weight-000300.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "8740932d-1c86-4f20-b869-da645937433a",
+      "request_id": "index-weight-000852.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/8740932d-1c86-4f20-b869-da645937433a/requests/index-weight-000852.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "8740932d-1c86-4f20-b869-da645937433a",
+      "request_id": "index-weight-000905.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/8740932d-1c86-4f20-b869-da645937433a/requests/index-weight-000905.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    },
+    {
+      "run_id": "8740932d-1c86-4f20-b869-da645937433a",
+      "request_id": "index-weight-000906.SH:2026-10-30",
+      "provider_code": -76,
+      "row_count": 0,
+      "evidence_path": "/home/xindingtian/code/quant_data/data/landing/8740932d-1c86-4f20-b869-da645937433a/requests/index-weight-000906.SH:2026-10-30-attempt-01.json",
+      "exists": false
+    }
+  ],
+  "historical_index_daily_recovered_zero_units": 14910,
+  "historical_index_daily_recovered_nonzero_units": 17388,
+  "running_runs": 0,
+  "pending_units": 0
+}
