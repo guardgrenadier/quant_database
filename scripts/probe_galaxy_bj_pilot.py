@@ -1,6 +1,6 @@
 """探查脚本（可丢弃实验代码）：北交所 Pilot 遗留项 + 快照历史深度 + T+N 修订。
 
-覆盖 docs/design/stock_1min_ingestion_proposal.md 第 11 节第 5 条中与 BJ/快照相关的遗留项：
+覆盖 docs/archive/originals/docs/design/stock_1min_ingestion_proposal.md 第 11 节第 5 条中与 BJ/快照相关的遗留项：
 1. 快照历史深度：query_snapshot 窄窗沿日期阶梯下探（沪深 + BJ 新旧代码各自时代），定位最早可得日；
 2. BJ 新股上市首日：920003.BJ（2025-11-07 上市）首日分钟 + 竞价快照 + 930 守恒，前一日作未上市对照；
 3. BJ 涨跌停样本：银河日线筛 30% 涨跌停日，拉该日分钟 + 竞价快照验证形态与守恒；

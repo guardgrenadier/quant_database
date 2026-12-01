@@ -1,0 +1,148 @@
+﻿original_path,bytes,title,proposed_role,proposed_action,proposed_destination,review_note
+data/reports/daily_failure_units_20261112T111028+0800/README.md,2384,七项日频失败和延期 Unit 总表,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/daily_failure_units_20261112T111028+0800/README.md,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_failure_units_20261112T111028+0800/all_failed_or_deferred_units.csv,41398139,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/daily_failure_units_20261112T111028+0800/all_failed_or_deferred_units.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_failure_units_20261112T111028+0800/current_unresolved_units.csv,216128,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/daily_failure_units_20261112T111028+0800/current_unresolved_units.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_failure_units_20261112T111028+0800/summary.json,2635,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/daily_failure_units_20261112T111028+0800/summary.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/README.md,15315,日频表历史失败与当前缺口汇总,当前缺口总结,保留正文并迁至稳定入口，历史过程压缩,docs/status/daily-gaps.md,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/current_failed_units.csv,1766,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/daily_gap_status_20261127/current_failed_units.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/historical_failed_units.csv,9428258,,已闭环失败追溯附件,归档，当前总结留统计和按需链接,docs/archive/reports/daily_gap_status_20261127/historical_failed_units.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/original_211_resolution.csv,26260,,已闭环失败追溯附件,归档，当前总结留统计和按需链接,docs/archive/reports/daily_gap_status_20261127/original_211_resolution.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/published_quality_records.csv,93560,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/daily_gap_status_20261127/published_quality_records.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/summary.json,22657,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/daily_gap_status_20261127/summary.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/unregistered_days.csv,261782,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/daily_gap_status_20261127/unregistered_days.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/daily_gap_status_20261127/unregistered_scope_units.csv,2691766,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/daily_gap_status_20261127/unregistered_scope_units.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/README.md,18728,股票分钟数据缺口与修复汇总,当前缺口总结,保留正文并迁至稳定入口，历史过程压缩,docs/status/minute-gaps.md,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/analysis.log,193,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/analysis.log,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/analyze.py,15102,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/analyze.py,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/auction_conservation_diagnosis.json,211155,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/auction_conservation_diagnosis.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/current_dispositions.json,3,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/current_dispositions.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/current_gaps.csv,8453780,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/current_gaps.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/current_gaps.json,14645101,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/current_gaps.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/error_details.csv,9805800,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/error_details.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/error_details.json,13204185,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/error_details.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/gaps_by_day.csv,50505,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/gaps_by_day.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/gaps_by_day.json,191670,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/gaps_by_day.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/gaps_by_security.csv,39489,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/gaps_by_security.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/gaps_by_security.json,114434,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/gaps_by_security.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/publish_schema_failures.csv,6131,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/publish_schema_failures.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/summary.json,14555,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/summary.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261125/unregistered_units.json,3,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/minute_gap_status_20261125/unregistered_units.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261127/README.md,392,2026年11月27日分钟缺口统计附件,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/minute_gap_status_20261127/README.md,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261127/current_unresolved_units.csv,2926868,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/minute_gap_status_20261127/current_unresolved_units.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261127/gaps_by_day.csv,50295,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/minute_gap_status_20261127/gaps_by_day.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261127/gaps_by_security.csv,39489,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/minute_gap_status_20261127/gaps_by_security.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/minute_gap_status_20261127/summary.json,16371,,当前状态附件,保留当前未解决/未登记/质量残余明细,data/reports/minute_gap_status_20261127/summary.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/storage_usage_20261113T185944+0800/README.md,2898,生产 DuckDB 存储占用分析,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/storage_usage_20261113T185944+0800/README.md,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/storage_usage_20261113T185944+0800/storage_usage.json,7832,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/storage_usage_20261113T185944+0800/storage_usage.json,预分类；正式移动前仍需逐文件核对正文和引用。
+data/reports/storage_usage_20261113T185944+0800/table_sizes.csv,1408,,历史报表及生成产物,按原目录成组归档，保留日期与来源,docs/archive/reports/storage_usage_20261113T185944+0800/table_sizes.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/adj_factor_ingestion_proposal.md,18992,adj_factor 接入方案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/adj_factor.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/archive/core_design_v3.1.1.md,27903,个人量化数据库架构冻结稿 V3.1.1,旧架构版本,对照当前invariant后归档；不丢独有约束,docs/archive/superseded-designs/core_design_v3.1.1.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/bse_mapping_ingestion_proposal.md,5107,bse_mapping ingestion 契约,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/bse_mapping.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/core_design.md,12666,个人量化数据库核心架构 V3.2（统一验收修订）,当前架构,保留并精简当前职责,docs/architecture/overview.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/daily_basic_ingestion_proposal.md,19487,daily_basic 接入提案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/daily_basic.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/dataset_onboarding_checklist.md,3054,新 Dataset 接入前确认清单,开发指南,保留当前接入清单,docs/CONTRIBUTING.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/index_basic_ingestion_proposal.md,8418,index_basic ingestion 契约与验收,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/index_basic.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/index_daily_ingestion_proposal.md,17880,index_daily 接入提案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/index_daily.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/index_member_all_ingestion_proposal.md,14353,index_member_all 接入方案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/index_member_all.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/index_weight_ingestion_proposal.md,4927,index_weight 接入提案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/index_weight.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/ingestion_quality_disposition_spec.md,19370,Ingestion 质量处置与可追溯发布 Spec,当前机制Spec,抽取有效规则并核对状态，历史验收移出,docs/specs/ingestion_quality_disposition_spec.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/ingestion_v3.2_implementation.md,65852,个人量化数据库技术设计与实现边界 V3.2,混合架构与机制说明,拆分规范和契约后归档历史记录,docs/specs/ + docs/contracts/ + docs/archive/implementation-notes/,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/meta_audit_lifecycle_spec.md,9107,Meta 审计改进 Spec,当前机制Spec,抽取有效规则并核对状态，历史验收移出,docs/specs/meta_audit_lifecycle_spec.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stk_limit_ingestion_proposal.md,16630,stk_limit 接入提案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/stk_limit.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_1min_cold_hot_migration_spec.md,13475,stock_1min 首次冷热迁移 Spec：空间受限路径,一次性迁移与风险记录,归档过程，当前风险摘要留架构/状态入口,docs/archive/migration/stock_1min_cold_hot_migration_spec.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_1min_cold_hot_storage_spec.md,16016,stock_1min 冷热存储 Spec V1,当前机制Spec,抽取有效规则并核对状态，历史验收移出,docs/specs/stock_1min_cold_hot_storage_spec.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_1min_ingestion_proposal.md,49718,stock_1min 接入提案（银河分钟行情 + 开盘集合竞价 + 完整研究网格）,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/stock_1min.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_1min_local_parquet_contract.md,27953,stock_1min 网盘本地 Parquet 转换契约,分钟源契约,保留当前转换规则，历史验收移出,docs/contracts/sources/stock_1min_local_parquet_contract.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_1min_quality_disposition_spec.md,7844,stock_1min 零成交额质量处置 Spec,当前机制Spec,抽取有效规则并核对状态，历史验收移出,docs/specs/stock_1min_quality_disposition_spec.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_1min_snapshot_reserve.md,10313,stock_1min：从 3 秒快照重建分钟行情（方案储备）,明确未采用的路线,保留未采用标识后归档，不升级为Spec,docs/archive/research/stock_1min_snapshot_reserve.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_daily_ingestion_proposal.md,9785,stock_daily 接入提案,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/stock_daily.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_daily_sw_industry_serving.md,7055,股票日线申万行业特征：首个 dbt Serving 模型,Serving契约,保留当前接口和语义，历史验收移出,docs/contracts/serving/stock_daily_sw_industry_serving.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/stock_st_ingestion_proposal.md,10883,stock_st ingestion 首版契约与实现,已确认Dataset契约,抽取当前契约，原提案及验收附录归档,docs/contracts/datasets/stock_st.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/suspend_daily_quality_improvement_todo.md,13595,suspend_daily 日级质量改进：设计草案与 TODO,仍待决的设计草案,保留草案和未确认边界,docs/proposals/suspend_daily_quality_improvement_todo.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/design/个人量化数据库架构冻结稿_V3.1.1_增量修订版.md,26350,个人量化数据库架构冻结稿 V3.1.1,旧架构版本,对照当前invariant后归档；不丢独有约束,docs/archive/superseded-designs/个人量化数据库架构冻结稿_V3.1.1_增量修订版.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2013_rebuilt_scan_20261109.md,9671,2013 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2013_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2014_rebuilt_scan_20261109.md,11469,2014 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2014_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2014_stk_limit_stop_20261111.md,3517,2014 日频回填停止记录（2026-11-11 接手核查）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2014_stk_limit_stop_20261111.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2015_rebuilt_scan_20261109.md,19893,2015 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2015_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2015_stk_limit_stop_20261110.md,6334,2015 日频回填停止记录（2026-11-10）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2015_stk_limit_stop_20261110.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2016_rebuilt_scan_20261109.md,22200,2016 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2016_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2017_rebuilt_scan_20261109.md,22969,2017 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2017_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2018_rebuilt_scan_20261109.md,20221,2018 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2018_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2019_rebuilt_scan_20261109.md,18636,2019 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2019_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2020_rebuilt_scan_20261109.md,32553,2020 年日频扫描记录（重建后续跑，生产基线2026-11-09）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2020_rebuilt_scan_20261109.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2020_validation_20261107.md,17270,2020 年日频回填新告警停止记录（2026-11-07）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2020_validation_20261107.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2021_scan_20261107.md,17786,2021 年日频扫描记录（2026-11-07）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2021_scan_20261107.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2022_scan_20261107.md,13706,2022 年日频扫描记录（2026-11-07）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2022_scan_20261107.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2022_validation_20261107.md,9725,2022 年日频回填停止记录（2026-11-07）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2022_validation_20261107.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2023_validation_20261107.md,5560,2023 年日频回填验收（2026-11-07）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2023_validation_20261107.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2024_validation_20261107.md,10862,2024 年日频回填记录（2026-11-07）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2024_validation_20261107.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2025_timing_20261106.md,6816,2025 年回填耗时诊断（2026-11-06）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2025_timing_20261106.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2025_validation_20261106.md,11299,2025 年日频回填记录（2026-11-06）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2025_validation_20261106.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_202610_validation_20261105.md,6360,2026 年 10 月日频回填验收（2026-11-05）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_202610_validation_20261105.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2026_completion_20261105.md,6447,2026 年日频回填最终验收（2026-11-05）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2026_completion_20261105.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2026_resume_20261105.md,9684,2026 年日频恢复回填（2026-11-05）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2026_resume_20261105.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_2026_validation_20261105.md,8991,2026 年日频续填记录（2026-11-05）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_2026_validation_20261105.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_campaign_2013_complete_20261111.md,3917,日频连续回填完成记录（2026-11-11）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_campaign_2013_complete_20261111.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_fresh_agent_handoff_20261110.md,11483,日频回填 fresh agent 交接（2026-11-10）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_fresh_agent_handoff_20261110.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_plan_20261105.md,11588,日频历史回填计划（2026-11-05）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_plan_20261105.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_rebuilt_resume_20261110.md,8902,重建后日频续跑与新硬错误停止记录（2026-11-10）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_rebuilt_resume_20261110.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_backfill_validation_tuning_20261110.md,12970,日频连续回填验收与SQL资源调整（2026-11-10）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_backfill_validation_tuning_20261110.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_incremental_production_runbook.md,27510,每日增量更新生产手册,当前生产操作手册,保留通用操作，拆出一次性迁移/清理历史,docs/operations/daily_incremental_production_runbook.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/daily_yearly_backfill_plan_20261106.md,15615,日频年度回填简案（2026-11-06）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/daily_yearly_backfill_plan_20261106.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/galaxy_pilot_20130104.md,5122,2013-01-04 历史 Pilot 交接,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/galaxy_pilot_20130104.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/galaxy_validation_20261030.md,7426,2026-10-30 银河分钟补跑交接,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/galaxy_validation_20261030.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/historical_backfill_plan_20261103.md,13782,历史回补执行方案（2026-11-03）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/historical_backfill_plan_20261103.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/ingestion_performance_optimization_20261106.md,5859,日频审计与请求等待优化（2026-11-06）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/implementation-notes/ingestion_performance_optimization_20261106.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/local_parquet_2024_2013_backfill_log.md,59571,本地 Parquet 2024→2013 持续回填记录,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/local_parquet_2024_2013_backfill_log.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/local_parquet_2024_2013_session_handoff.md,7041,2024→2013 分钟回填：本 session 停止交接,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/local_parquet_2024_2013_session_handoff.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/local_parquet_yearly_backfill_agent_runbook.md,15789,网盘分钟回填执行参考,历史专项执行手册,先抽取仍有效的保护边界，再归档专项流程,docs/archive/backfills/local_parquet_yearly_backfill_agent_runbook.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_1min_2013_2025_gap_report_20261116.md,43954,stock_1min 回填缺口与修复记录,混合当前状态与历史过程,当前结论归并分钟状态页；过程归档,docs/status/minute-gaps.md + docs/archive/backfills/stock_1min_2013_2025_gap_report_20261116.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_1min_2025_failure_baseline.json,3542999,,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_1min_2025_failure_baseline.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_1min_2025_failure_repair.md,25242,stock_1min 2025 失败基线与修复记录,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_1min_2025_failure_repair.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_1min_cold_amount_repair_20261126.md,9872,股票分钟冷修复生产验收记录,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/migration/stock_1min_cold_amount_repair_20261126.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_1min_cold_hot_runbook.md,14047,stock_1min 冷热存储运维 Runbook,当前生产操作手册,保留通用操作，拆出一次性迁移/清理历史,docs/operations/stock_1min_cold_hot_runbook.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_daily_industry_unmatched_002310_202606_20261105.csv,2200,,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_daily_industry_unmatched_002310_202606_20261105.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_daily_industry_unmatched_20130104_20261105.csv,12784,,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_daily_industry_unmatched_20130104_20261105.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_daily_industry_unmatched_2025_20261106.csv,66791,,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_daily_industry_unmatched_2025_20261106.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_daily_industry_unmatched_2026_20261105.csv,11395,,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_daily_industry_unmatched_2026_20261105.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/stock_daily_industry_unmatched_2026_progress_20261105.csv,9466,,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/stock_daily_industry_unmatched_2026_progress_20261105.csv,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/operations/warehouse_backup_restore_20261103.md,2466,回补前生产库备份与恢复演练（2026-11-03）,一次性回填/验收/修改记录,核对有无未迁出的规则或待办后归档,docs/archive/backfills/warehouse_backup_restore_20261103.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/adj-factor-ingestion-summary-2026-10-30.json,5021,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/adj-factor-ingestion-summary-2026-10-30.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/adj-factor-onboarding-summary-2026-10-30.json,33019,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/adj-factor-onboarding-summary-2026-10-30.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/daily-basic-ingestion-summary-2026-10-30.json,4282,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/daily-basic-ingestion-summary-2026-10-30.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/daily-basic-onboarding-summary-2026-10-30.json,21322,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/daily-basic-onboarding-summary-2026-10-30.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/daily-ingestion-summary-2026-10-22.json,12619,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/daily-ingestion-summary-2026-10-22.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/dbt-serving-validation-2026-11-02.json,2173,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/dbt-serving-validation-2026-11-02.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/dbt-warehouse-live-validation-2026-11-02.json,1646,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/dbt-warehouse-live-validation-2026-11-02.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-amazingdata-interface-probe-2026-10-19.md,31304,银河 AmazingData / tgw 接口探查报告（2026-10-19）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-amazingdata-interface-probe-2026-10-19.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-bj-minute-probe-2026-10-25.md,8495,银河北交所分钟行情探查：回答 stock_1min 提案第六节未验证项,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-bj-minute-probe-2026-10-25.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-bj-pilot-probe-2026-10-25.md,6597,银河北交所 Pilot 补验与快照历史深度探查,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-bj-pilot-probe-2026-10-25.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-index-constituent-coverage-2026-11-01.md,3338,银河 `get_index_constituent` 支持名单探查,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-index-constituent-coverage-2026-11-01.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-interface-probe-agent-prompt.md,3847,银河证券接口探查 Agent Prompt,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-interface-probe-agent-prompt.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-local-quality-20260903.md,7936,银河本地分钟行情质量检查：2026-09-03 十只股票,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-local-quality-20260903.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-perf-probe-2026-10-19.md,6227,银河分钟接口性能与限制探查报告（2026-10-19）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-perf-probe-2026-10-19.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-preclose-exdate-probe-2026-10-26.md,6864,银河快照 pre_close 在除权除息日的语义：参考昨收（除权后），非未调整昨收,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-preclose-exdate-probe-2026-10-26.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-snapshot-probe-2026-10-21.md,7133,银河历史 3 秒快照探查：用快照分离开盘集合竞价,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-snapshot-probe-2026-10-21.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/galaxy-vs-tushare-daily-quality-2026-10-22.md,14721,银河 vs Tushare 日线（股票/指数）质量对照与接入建议,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/galaxy-vs-tushare-daily-quality-2026-10-22.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/historical-minute-bj-close-labels-2026-10-22.md,8763,网盘北交所分钟：收盘标签延后、缺失与大宗混入（2026-10-22）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/historical-minute-bj-close-labels-2026-10-22.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/historical-minute-zero-volume-2026-10-22.md,13827,历史分钟零成交量、停牌与占位 bar 调查（2026-10-22）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/historical-minute-zero-volume-2026-10-22.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/historical-parquet-survey-2026-09-29.md,1890,网盘分钟历史文件勘察（2026-09-29）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/historical-parquet-survey-2026-09-29.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/historical-security-identity-and-minute-coverage-2026-11-17.md,16981,四只沪深证券历史身份与分钟覆盖核查（2026-11-17）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/historical-security-identity-and-minute-coverage-2026-11-17.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/index-basic-ingestion-summary-2026-10-21.json,8074,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/index-basic-ingestion-summary-2026-10-21.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/index-basic-simple-summary-2026-10-22.json,3844,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/index-basic-simple-summary-2026-10-22.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/index-daily-batch-summary-2026-10-22.json,4083,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/index-daily-batch-summary-2026-10-22.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/index-member-all-ingestion-summary-2026-11-02.json,3267,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/index-member-all-ingestion-summary-2026-11-02.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/index-weight-ingestion-summary-2026-11-02.json,2303,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/index-weight-ingestion-summary-2026-11-02.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/p1-listing-status-gap-investigation-2026-11-04.md,8192,P1 十九只历史非交易状态核查（2026-11-04）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/p1-listing-status-gap-investigation-2026-11-04.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/p1-listing-status-gap-summary-2026-11-04.json,7995,,研究证据,先处理脚本运行时引用，再移动,docs/archive/research/p1-listing-status-gap-summary-2026-11-04.json,scripts/compare_suspension_round1.py 直接读取该JSON，不能只做Markdown链接替换。
+docs/research/snapshot-minute-boundaries-2026-10-23.md,13175,快照分钟重建：原始价格与交易阶段边界核查,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/snapshot-minute-boundaries-2026-10-23.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/snapshot-minute-reconstruction-2026-10-23.md,7439,银河快照分钟重建：归桶算法比较（2026-10-23）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/snapshot-minute-reconstruction-2026-10-23.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/stk-limit-ingestion-summary-2026-10-29.json,6283,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/stk-limit-ingestion-summary-2026-10-29.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/stk-limit-onboarding-summary-2026-10-29.json,22036,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/stk-limit-onboarding-summary-2026-10-29.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/stock-st-ingestion-summary-2026-10-21.json,8440,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/stock-st-ingestion-summary-2026-10-21.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/suspension-daily-quality-round1-2026-11-17.md,11880,日级停牌数据质量比较：第一轮（2026-11-17）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/suspension-daily-quality-round1-2026-11-17.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/tushare-official-daily-index-2026-10-14.md,20236,官方行情/指数接口探查与 Canonical Schema 建议（daily 系与 index 系）,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/tushare-official-daily-index-2026-10-14.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/tushare-official-daily-index-probe-summary-2026-10-14.json,91339,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/tushare-official-daily-index-probe-summary-2026-10-14.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/tushare-official-probe-summary-2026-10-13.json,73545,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/tushare-official-probe-summary-2026-10-13.json,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/tushare-official-st-index-2026-10-20.md,21993,官方 stock_st / index_daily / index_basic / index_weight / index_member_all 探查,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/tushare-official-st-index-2026-10-20.md,预分类；正式移动前仍需逐文件核对正文和引用。
+docs/research/tushare-official-st-index-summary-2026-10-20.json,1119110,,研究证据,归档研究正文；当前规则/风险仅留精简引用,docs/archive/research/tushare-official-st-index-summary-2026-10-20.json,预分类；正式移动前仍需逐文件核对正文和引用。

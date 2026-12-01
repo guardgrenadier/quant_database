@@ -86,7 +86,7 @@ def prepare(out, db):
     out.mkdir(parents=True, exist_ok=False)
     (out / "tushare").mkdir()
     (out / "galaxy").mkdir()
-    old = read(ROOT / "docs/research/p1-listing-status-gap-summary-2026-11-04.json")
+    old = read(ROOT / "docs/archive/originals/docs/research/p1-listing-status-gap-summary-2026-11-04.json")
     # 生产连接在整个读取期间固定为只读事务；仅保存选中证券日及版本，不复制数据库。
     con = duckdb.connect(str(db), read_only=True)
     con.execute("BEGIN TRANSACTION")
@@ -161,7 +161,7 @@ def prepare(out, db):
                         "database_read_only": True, "records": membership})
     evidence.write_json(out / "plan.json", {"prepared_at": evidence.timestamp(), "db": str(db),
         "database_read_only": True, "anchors": windows, "known_intervals": KNOWN,
-        "historical_prior": "docs/research/p1-listing-status-gap-summary-2026-11-04.json"})
+        "historical_prior": "docs/archive/originals/docs/research/p1-listing-status-gap-summary-2026-11-04.json"})
     print("Prepared", len(windows), "anchors", len(keys), "unique security-days", flush=True)
 
 

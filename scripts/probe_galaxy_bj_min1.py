@@ -1,6 +1,6 @@
 """探查脚本（可丢弃实验代码）：银河接口北交所（BSE）分钟行情与快照能力验证。
 
-对应 docs/design/stock_1min_ingestion_proposal.md 第六节未验证项：
+对应 docs/archive/originals/docs/design/stock_1min_ingestion_proposal.md 第六节未验证项：
 1. 分钟时间模板（242 槽位 = 09:30–11:30 + 13:00–15:00）多样本多日验证；越界标签（15:01/15:02/15:30）排查；
 2. 历史覆盖与 920 代码迁移（920000.BJ vs 旧代码 832000.BJ 跨 2025-10-09 切换日前后）；
 3. 全天停牌行为（suspend_daily 中的 BJ 停牌样本，是否返回 kDataEmpty）；

@@ -1,0 +1,9 @@
+# 实现与验收历史
+
+本目录按证据主题整理实现记录，不代替当前规范；旧原文及清单内附件已移入[原文归档](../originals/)。
+
+- [Ingestion 切片与统一验收](ingestion-validation.md)：离线重放、独立库真实请求及已知跳过。
+- [2025 日频性能与验收优化](performance-202611.md)：计时范围、只读原型、实现与后来运维调整。
+- [Serving 验收](serving-202611.md)：离线重放、实时演示及等价 SQL 调整。
+
+当前接口、审计和源执行行为分别见[接口参考](../../reference/ingestion-interfaces.md)、[Meta](../../specs/meta-audit.md)和[源运行机制](../../specs/source-runtime.md)；历史回填见[回填导航](../backfills/README.md)。

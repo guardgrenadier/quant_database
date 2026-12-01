@@ -124,7 +124,7 @@
 
 本轮把全部 330 条处置记录与当前 Canonical 逐键匹配，指定字段均确实为 NULL。没有重新估算价格或改动 Raw。完整清单见[已发布质量处置记录](published_quality_records.csv)，包含政策、原规则、before/after 和当前成功版本。330 是已留档异常记录数量，不是全库所有合法 NULL 的数量；估值缺失、稀疏名单等合同允许的空值不自动作为失败。
 
-政策依据见[质量处置 Spec](../../../docs/design/ingestion_quality_disposition_spec.md)。
+政策依据见[质量处置 Spec](../../../docs/specs/quality-disposition.md)。
 
 ## 指数权重仍未初始化
 
@@ -172,7 +172,7 @@
 3. `index_weight` 按独立延迟轨先核查五个原失败目标的当前可得性，再决定初始化起点与范围；不盲扫全部理论历史，不将当日权重作为主链门禁。
 4. 已发布记录中的未知字段如需精确真值，必须取得新源证据后正式修复；不为清除历史错误文字或 NULL 标记而补造值。
 
-稳态顺序可参考[每日增量生产手册](../../../docs/operations/daily_incremental_production_runbook.md)。执行前需重算最新状态；本页是只读快照，不是自动回填或放宽契约的授权。
+稳态顺序可参考[每日增量生产手册](../../../docs/operations/daily-incremental.md)。执行前需重算最新状态；本页是只读快照，不是自动回填或放宽契约的授权。
 
 ## 本轮验证与边界
 
