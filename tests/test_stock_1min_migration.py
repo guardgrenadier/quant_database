@@ -38,6 +38,10 @@ class Stock1MinMigrationTest(unittest.TestCase):
             ('000001.SZ','2020-03-11',9,10,8,9.5,9.0,0.5,5.5,10,95),
             ('000001.SZ','2020-03-12',10,11,9,10.5,9.5,1,10,10,100),
             ('000001.SZ','2020-03-13',20,21,19,20.5,19.5,1,20,20,200);
+            INSERT INTO canonical.adj_factor VALUES
+            ('000001.SZ','2020-03-11',1.0),
+            ('000001.SZ','2020-03-12',1.0),
+            ('000001.SZ','2020-03-13',1.0);
             INSERT INTO canonical.index_member_all VALUES
             ('L1',NULL,'L2',NULL,'L3',NULL,'000001.SZ',NULL,'2010-01-01',NULL,'Y');
             INSERT INTO meta.run(run_id,dataset,params,status,artifact_dir)
@@ -48,6 +52,8 @@ class Stock1MinMigrationTest(unittest.TestCase):
                         ("stock_1min", "000001.SZ:2020-03-13", 1),
                         ("stock_daily", "2020-03-11", 1), ("stock_daily", "2020-03-12", 1),
                         ("stock_daily", "2020-03-13", 1),
+                        ("adj_factor", "2020-03-11", 1), ("adj_factor", "2020-03-12", 1),
+                        ("adj_factor", "2020-03-13", 1),
                         ("index_member_all", "SNAPSHOT", 1)]
         for dataset, unit, rows in publications:
             publication = con.execute("""
@@ -96,7 +102,7 @@ class Stock1MinMigrationTest(unittest.TestCase):
                 self.assertEqual(con.execute("SELECT trade_date::VARCHAR FROM canonical.stock_1min_hot").fetchall(),
                                  [("2020-03-13",)])
                 self.assertEqual(con.execute("SELECT count(*) FROM canonical.stock_1min").fetchone()[0], 3)
-                self.assertEqual(con.execute("SELECT count(*) FROM meta.publication").fetchone()[0], 7)
+                self.assertEqual(con.execute("SELECT count(*) FROM meta.publication").fetchone()[0], 10)
             with duckdb.connect(str(final_db), read_only=True) as con:
                 self.assertEqual(con.execute("SELECT count(*) FROM canonical.stock_1min").fetchone()[0], 3)
                 self.assertEqual(storage.load_state(con)["cold_root"], str(final_cold))

@@ -1,16 +1,31 @@
 version: 2
 
 models:
-  - name: stock_daily_with_sw_industry
+  - name: stock_daily_panel
     description: >-
-      每条已发布股票日线追加申万一、二、三级行业代码，键仍为 ts_code、trade_date。
-      使用当前已发布的归属历史，out_date 包含当天；历史断档保留为 NULL。
+      日频研究面板宽表：以已发布股票日线为基准，保持 ts_code、trade_date 粒度，
+      保留未复权 11 列并扁平追加原始复权因子、后复权价格（open/high/low/close/pre_close/change）
+      及申万一、二、三级行业代码。缺因子或行业断档保留 NULL，不填 1、不前向填充；vol 不复权。
       上游修订后 View 查询立即使用更新后的事实，不提供 PIT 或历次结果快照。
     columns:
       - name: ts_code
         description: 原始股票日线的证券代码。
       - name: trade_date
-        description: 原始股票日线的业务日期，不是分类抓取日期。
+        description: 原始股票日线的业务日期，不是分类或因子抓取日期。
+      - name: adj_factor
+        description: 当日原始无量纲复权因子，缺失为 NULL；消费方可按指定基准日 b 以 *_hfq / A(b) 换算前复权。
+      - name: open_hfq
+        description: 后复权开盘价（open * adj_factor），缺因子为 NULL。
+      - name: high_hfq
+        description: 后复权最高价（high * adj_factor），缺因子为 NULL。
+      - name: low_hfq
+        description: 后复权最低价（low * adj_factor），缺因子为 NULL。
+      - name: close_hfq
+        description: 后复权收盘价（close * adj_factor），缺因子为 NULL。
+      - name: pre_close_hfq
+        description: 后复权昨收价（pre_close * adj_factor，乘当日因子衔接前一日 close_hfq），原值或因子缺失为 NULL。
+      - name: change_hfq
+        description: 后复权涨跌额（change * adj_factor），原值或因子缺失为 NULL。
       - name: sw_l1_code
         description: 该业务日所属的申万一级行业代码，未匹配为 NULL。
       - name: sw_l2_code

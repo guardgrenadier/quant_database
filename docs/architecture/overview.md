@@ -10,7 +10,7 @@
 
 建设面向个人量化研究的数据平台，将供应商数据转为可追溯、可修订、可靠发布的标准业务事实，供研究与回测使用。
 
-当前已落地 `stock_basic` 完整快照、SSE `trade_calendar` 自然日日历、`suspend_daily` 停复牌、`stock_st` 每日名单、`index_basic` 目标指数快照、`index_member_all` 申万行业归属完整快照、`stock_daily` 未复权股票日线、`daily_basic` 每日指标、`adj_factor` 原始复权因子、`index_daily` universe 内指数日线、`index_weight` 银河每日指数权重、`stk_limit` 每日涨跌停价格、`bse_mapping` 北交所代码映射和 `stock_1min` 完整分钟研究网格。指数目标为宽基白名单及供应商按类别／发布方报告的申万行业集合。多 Unit、部分成功、合法零行替换、上游版本复核与分钟派生网格已有正式切片及测试；正式 Serving 已提供股票日线三级行业 View 和按需派生 `reference_price` 的 `serving.stock_1min_with_reference`；后者使用当前已发布日线，不固定历史版本。专属契约见[ST](../contracts/datasets/stock_st.md)、[指数快照](../contracts/datasets/index_basic.md)、[申万归属](../contracts/datasets/index_member_all.md)、[股票日线](../contracts/datasets/stock_daily.md)、[每日指标](../contracts/datasets/daily_basic.md)、[复权因子](../contracts/datasets/adj_factor.md)、[指数日线](../contracts/datasets/index_daily.md)、[指数权重](../contracts/datasets/index_weight.md)、[涨跌停价格](../contracts/datasets/stk_limit.md)、[BJ 映射](../contracts/datasets/bse_mapping.md)及[股票分钟](../contracts/datasets/stock_1min.md)。
+当前已落地 `stock_basic` 完整快照、SSE `trade_calendar` 自然日日历、`suspend_daily` 停复牌、`stock_st` 每日名单、`index_basic` 目标指数快照、`index_member_all` 申万行业归属完整快照、`stock_daily` 未复权股票日线、`daily_basic` 每日指标、`adj_factor` 原始复权因子、`index_daily` universe 内指数日线、`index_weight` 银河每日指数权重、`stk_limit` 每日涨跌停价格、`bse_mapping` 北交所代码映射和 `stock_1min` 完整分钟研究网格。指数目标为宽基白名单及供应商按类别／发布方报告的申万行业集合。多 Unit、部分成功、合法零行替换、上游版本复核与分钟派生网格已有正式切片及测试；正式 Serving 已提供集成后复权价格与申万三级行业的 `serving.stock_daily_panel`（取代原行业单特征 View）和按需派生 `reference_price` 的 `serving.stock_1min_with_reference`；后者使用当前已发布日线，不固定历史版本。专属契约见[ST](../contracts/datasets/stock_st.md)、[指数快照](../contracts/datasets/index_basic.md)、[申万归属](../contracts/datasets/index_member_all.md)、[股票日线](../contracts/datasets/stock_daily.md)、[每日指标](../contracts/datasets/daily_basic.md)、[复权因子](../contracts/datasets/adj_factor.md)、[指数日线](../contracts/datasets/index_daily.md)、[指数权重](../contracts/datasets/index_weight.md)、[涨跌停价格](../contracts/datasets/stk_limit.md)、[BJ 映射](../contracts/datasets/bse_mapping.md)及[股票分钟](../contracts/datasets/stock_1min.md)。
 
 ## 二、职责分工
 
@@ -78,7 +78,7 @@ Runner 管机制，Dataset 管业务语义，Adapter 管供应商交付与准备
 | Python | 流程组织、业务契约与供应商接入 |
 | Polars | 内存业务批次的列式处理 |
 | DuckDB | 权威数据与元数据存储、集合查询和事务发布 |
-| dbt | Serving 的 SQL 依赖与转换，默认 View；已接入日线申万行业特征 |
+| dbt | Serving 的 SQL 依赖与转换，默认 View；已接入日线研究面板（后复权＋申万行业）及分钟参考价 |
 | Arrow / Parquet | 列式数据交换、暂存、导出与备份 |
 
 首版采用单个 DuckDB 权威库承载 Canonical 与元数据，并受控串行访问。Ingestion、dbt 和外部研究进程按运行约定错开访问同一文件。

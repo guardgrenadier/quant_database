@@ -17,7 +17,7 @@
 1. 串行刷新完整快照 `stock_basic`、`bse_mapping`、`index_basic`、`index_member_all`。前两项失败阻断分钟；`index_basic` 失败阻断指数日线和权重；行业快照失败阻断本批行业 Serving 验收。独立分支可继续并如实记结局。
 2. 依次运行 `suspend_daily`、`stock_daily`、`stock_st`、`daily_basic`、`adj_factor`、`stk_limit`、`index_daily`，稳态请求 P1 至 T 的自然日闭区间。日历须覆盖区间中休市日。停复牌或日线某日失败时，该日分钟不运行；PARTIAL 定位失败 Unit，勿无条件重抓已成功范围。
 3. 银河分钟单日单 Run、默认并行 2，先 T 再 P1，两个日期均须在热区。T 失败先处理再决定 P1；P1 失败保留已提交 T，但整批降级。配额、熔断或会话异常停止，不增加并发或无限重启。冷日期走冷修复，跨 cutoff 人工拆分。
-4. 主链依赖成功后串行运行 dbt build 和分钟 status。记录每个 Run ID、目标／成功／失败 Unit、Publication 行数、ERROR／WARNING、行业未匹配、cutoff、dbt 与清理状态；行业 NULL 保留告警，测试失败可能留下 View。旧成功 Coverage 不能冒充本批刷新成功。
+4. 主链依赖成功后串行运行 dbt build 和分钟 status。记录每个 Run ID、目标／成功／失败 Unit、Publication 行数、ERROR／WARNING、行业／复权因子未匹配、复权连续性及市场级同步微调检查结果（口径见[日线研究面板契约](../contracts/serving/stock_daily_panel.md)）、cutoff、dbt 与清理状态；行业或因子 NULL 保留告警，测试失败可能留下 View。旧成功 Coverage 不能冒充本批刷新成功。
 
 上线首周的五个连续开市日，原手册建议另对 P3（按日历向前数第三个开市日）做单日分钟重取，事前保存轻量摘要，事后比较并记录差异与版本。Publication 不保存旧行；未观察到修订也不能宣称 T+3 永远终态。此观察不是永久 P3 策略或已实现调度。T/P1 不能保证更早历史同步。
 

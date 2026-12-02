@@ -12,8 +12,12 @@ clean-targets: ['target', 'logs']
 flags:
   send_anonymous_usage_stats: false
 
+vars:
+  # 复权因子连续性与市场级同步微调检查的默认回看交易日数；<= 0 时审计全历史。
+  adj_continuity_lookback_days: 5
+
 on-run-start:
-  - '{{ require_published_industry_sources() }}'
+  - '{{ require_published_serving_sources() }}'
 
 models:
   quant_data:

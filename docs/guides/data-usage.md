@@ -4,15 +4,15 @@
 
 ## 查询与缺失
 
-`canonical` 提供已发布事实，例如 `canonical.stock_daily` 和只读逻辑 View `canonical.stock_1min`；需要行业代码时读取 [日线行业 View](../contracts/serving/stock_daily_with_sw_industry.md)，需要连续参考价时读取[分钟参考价 View](../contracts/serving/stock_1min_with_reference.md)。dbt 环境与构建见 [dbt 入口](../../dbt/README.md)。
+`canonical` 提供已发布事实，例如 `canonical.stock_daily`、`canonical.adj_factor` 和只读逻辑 View `canonical.stock_1min`；需要后复权价格与申万行业代码时读取[日线研究面板 View](../contracts/serving/stock_daily_panel.md)，需要连续参考价时读取[分钟参考价 View](../contracts/serving/stock_1min_with_reference.md)。dbt 环境与构建见 [dbt 入口](../../dbt/README.md)。
 
 ```sql
 SELECT dataset, unit_key, status, publication_id
 FROM meta.coverage
 WHERE dataset = 'suspend_daily' AND unit_key = '2026-10-30';
 
-SELECT ts_code, trade_date, close, sw_l1_code, sw_l2_code, sw_l3_code
-FROM serving.stock_daily_with_sw_industry
+SELECT ts_code, trade_date, close, adj_factor, close_hfq, sw_l1_code, sw_l2_code, sw_l3_code
+FROM serving.stock_daily_panel
 WHERE trade_date = DATE '2026-10-30';
 ```
 

@@ -13,7 +13,7 @@
 - 完整快照：[stock_basic](contracts/datasets/stock_basic.md)、[index_basic](contracts/datasets/index_basic.md)、[index_member_all](contracts/datasets/index_member_all.md)、[bse_mapping](contracts/datasets/bse_mapping.md)。
 - 日期与股票日集合：[trade_calendar](contracts/datasets/trade_calendar.md)、[suspend_daily](contracts/datasets/suspend_daily.md)、[stock_st](contracts/datasets/stock_st.md)、[stock_daily](contracts/datasets/stock_daily.md)、[daily_basic](contracts/datasets/daily_basic.md)、[adj_factor](contracts/datasets/adj_factor.md)、[stk_limit](contracts/datasets/stk_limit.md)。
 - 指数与分钟：[index_daily](contracts/datasets/index_daily.md)、[index_weight](contracts/datasets/index_weight.md)、[stock_1min](contracts/datasets/stock_1min.md)；来源转换：[银河分钟](contracts/sources/galaxy-minute.md)、[本地分钟 Parquet](contracts/sources/local-minute-parquet.md)。
-- 输出契约：[日线行业](contracts/serving/stock_daily_with_sw_industry.md)、[分钟参考价](contracts/serving/stock_1min_with_reference.md)。
+- 输出契约：[日线研究面板](contracts/serving/stock_daily_panel.md)、[分钟参考价](contracts/serving/stock_1min_with_reference.md)。
 
 `stk_limit` 的源 NULL／部分零值政策（U1）及分钟无须扣减的 09:30 零额范围（U2）在各契约中有据待决，不妨碍其他规则阅读。
 
