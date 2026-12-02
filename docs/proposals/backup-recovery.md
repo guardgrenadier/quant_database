@@ -2,6 +2,8 @@
 
 **地位：待决，未形成完整恢复能力或演练结论。** [每日增量手册 §2.3、§9](../archive/originals/docs/operations/daily_incremental_production_runbook.md)要求启用前有当前布局的一致恢复点；[冷热 Spec §1](../archive/originals/docs/design/stock_1min_cold_hot_storage_spec.md)则明确生产备份、灾备和保留策略另议。两者共同指出需要设计，并没有给出已验证的通用冷热恢复方案。
 
+**2026-12-01 进展：** 用户另行授权的单次当前布局备份已完成，数据库与活动冷文件配套复制、目的 SHA-256、Meta/序列及 D 路径只读计数已核验，见[生产状态](../status/production.md)和[执行记录](../archive/backups/current-layout-20261201.md)。这不将本文剩余的通用恢复、保留周期、轮换接口、异机及恢复后新数据选择改为已确认；本次先删旧备份仅适用于该次明确授权。
+
 ## 需要一致恢复的对象
 
 恢复目标至少涉及 DuckDB 中的 Canonical 热数据、Meta／Coverage／Publication、序列，以及分钟 storage 状态、`cold_root`、cutoff 和逻辑 View；外部冷日文件及其身份、范围与数据库引用必须对应同一状态。冷晋级和冷修复还涉及操作日志与提交点：外部文件替换与数据库不是同一事务。恢复到某个旧点后若已经产生新热写入，如何识别并处理这些新事实和审计也须明确；不能假定反向迁移已实现。

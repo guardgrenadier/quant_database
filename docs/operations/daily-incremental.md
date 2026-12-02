@@ -1,6 +1,6 @@
 # 日常增量运维
 
-本手册整理[2026-11-27 原手册](../archive/originals/docs/operations/daily_incremental_production_runbook.md)的操作顺序；不是调度已启用或新的生产执行授权。完整冷热一致恢复点的建立与验证尚未确定，因此**首次日常启用门禁尚未闭合**：先处理[恢复待决材料](../proposals/backup-recovery.md)及[生产状态](../status/production.md)中的缺口。其余顺序可作为计划和审阅依据；命令参数见 [CLI 参考](../reference/cli.md)。本轮未运行任何操作。
+本手册整理[2026-11-27 原手册](../archive/originals/docs/operations/daily_incremental_production_runbook.md)的操作顺序；不是调度已启用或无条件生产执行授权。2026-12-01 的当前冷热布局配套恢复点已完成备份完整性、Meta／序列及 D 盘冷副本只读验证，清单为 `VERIFIED`，见[生产状态](../status/production.md)和[单次备份记录](../archive/backups/current-layout-20261201.md)。**首次日常启用的恢复材料门禁已按该单次记录闭合，可以进入下述预检与首次补窗。** 通用备份 CLI、自动轮换、覆盖恢复、异机灾备及恢复后新数据处理仍按[恢复待决材料](../proposals/backup-recovery.md)管理，不写成已完成。每次实际写入仍须具有明确任务授权、维护窗口和固定范围；命令参数见 [CLI 参考](../reference/cli.md)。
 
 ## 启用前与补窗
 
@@ -33,4 +33,4 @@
 
 生产 DuckDB 全文件备份及临时文件只允许 `/mnt/d/quant_data_backups/`，单恢复点轮换时先验证新副本再删除旧副本；发现多份或来源不明停止、不自动删除。历史 2025 年[滚动备份记录](../archive/originals/docs/operations/daily_backfill_2025_validation_20261106.md)中的 WSL 路径仅属当时事实。[年度本地回填脚本](../../scripts/run_local_minute_overnight.py)的复制和核验顺序是特定流程，不能当通用日常备份命令。
 
-原手册要求数据库、冷文件及其清单、cutoff／View 的一致恢复点；冷热设计则将完整灾备另议。11-27 记载的旧原生库恢复点落后于冷修复，已删除的 D 冷副本与候选不可视为可用，staging 只处理操作恢复。当前没有已验证的完整冷热恢复步骤、通用日常备份 CLI 或异机演练；材料保留、恢复目标和验证须另定，不能以一条复制命令宣布门禁通过。历史演练或本页整理均不构成生产启用授权。
+2026-12-01 单次恢复点已配套保存数据库、3,338 个活动冷文件及 SHA-256 清单，并完成 D 盘冷副本临时 View 的逐日行数与样本只读验证。数据库内部仍保留原 WSL `cold_root`／View；实际恢复必须按 D 盘 `RESTORE-20261201T212654.md` 配套处理路径和文件集合，不能只打开副本原 View，也不能混入其他时点的冷文件。本次未做覆盖恢复生产、异机演练或恢复后新热数据处理，通用恢复与轮换能力仍待决；这些遗留不撤销本次已验证恢复材料对首次手动补窗的门禁闭合。
