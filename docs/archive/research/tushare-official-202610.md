@@ -2,6 +2,8 @@
 
 这些是不同日期和范围的历史观察；早期 Schema、Scope 和 Unit 建议不能替代后续正式契约。现行股票、日历与停复牌分别见 [stock_basic](../../contracts/datasets/stock_basic.md)、[trade_calendar](../../contracts/datasets/trade_calendar.md)、[suspend_daily](../../contracts/datasets/suspend_daily.md)。本轮只读正文、摘要结构与样本，没有重新请求供应商或检查原响应。
 
+后续 [2026-12-03 复权因子专项比较](adj-factor-galaxy-tushare-20261203.md)记录了当前源与库内旧值的真实修订差异及银河对照；不将本页早期修订推断当作该次比较的事实依据。
+
 ## 股票基础与停复牌：10-13
 
 已删除的正文可通过固定版本 `6c100266ad7ec932b5363465bd43ad9666a332a4` 的 `docs/research/tushare-official-stock-suspend-2026-10-13.md` 读取；[派生摘要](../originals/docs/research/tushare-official-probe-summary-2026-10-13.json)保留 56 次请求结构与文件身份，原响应属于当时本地证据，不因此保证仍存在。正文称 56 次真实请求 HTTP 200／code 0，五状态三交易所合计 5,921 股票；空状态片、UN 缺上市日和特殊标识不能被强制补齐。快照是获取时事实，不证明历史 PIT 或全历史证券无遗漏。

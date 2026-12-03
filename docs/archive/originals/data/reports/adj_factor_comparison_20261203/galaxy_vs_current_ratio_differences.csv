@@ -1,0 +1,2 @@
+ts_code,trade_date,prev_date,pre_close,prev_close,post_listing_pair,current_factor,current_prev_factor,current_rel_error,current_yuan_error,galaxy_factor,prev_galaxy_factor,galaxy_rel_error,galaxy_yuan_error,ratio_difference
+600610.SH,2015-11-10,2015-07-07,7.43,7.43,true,72.136,72.136,0.0,0.0,79.349554,72.135958,0.09090909320044815,0.67545456247933,0.10000000277254228

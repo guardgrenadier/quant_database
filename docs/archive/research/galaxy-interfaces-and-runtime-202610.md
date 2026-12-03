@@ -2,6 +2,8 @@
 
 本页整理 2026-10–11 的历史研究，不是当前运行政策、生产执行授权或对供应商能力的最新核验。原研究正文已归档，研究脚本和不在清单中的探针附件仍以原记录为准，本次未请求供应商、打开探针原响应或重新运行实验；当前机制见[源运行说明](../../specs/source-runtime.md)，分钟和权重分别见[银河源](../../contracts/sources/galaxy-minute.md)与[权重契约](../../contracts/datasets/index_weight.md)。
 
+后续 [2026-12-03 复权因子专项比较](adj-factor-galaxy-tushare-20261203.md)单独记录银河累计因子与 Tushare 当前源的真实对照、历史版本接缝及股改追送案例，不用本页早期日线结论代替该专项结果。
+
 ## 委托、接口和证据层
 
 [历史探查委托](../originals/docs/research/galaxy-interface-probe-agent-prompt.md)要求区分官方声明、SDK 静态行为、真实样本、推断与未知，禁止用调用成功证明完整性；它是历史证据，不是当前执行指令。[10-19 综合报告](../originals/docs/research/galaxy-amazingdata-interface-probe-2026-10-19.md)记载当时固定官方仓库提交、手册版本与 SDK 版本及证据索引；原文引用的本地探针和反汇编是否仍存在，本次未盘点。

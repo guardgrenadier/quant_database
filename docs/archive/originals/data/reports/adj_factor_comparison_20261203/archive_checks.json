@@ -1,0 +1,30 @@
+{
+  "archived_at": "2026-12-03T18:49:46.718481+08:00",
+  "status": "VERIFIED",
+  "scope": "archive organization only; no supplier requests, analysis rerun, or production database reads",
+  "inventory_files": 29,
+  "byte_identical_files": 27,
+  "path_only_changes": [
+    "report.html",
+    "docs/archive/originals/scripts/compare_adj_factor_galaxy_tushare.py"
+  ],
+  "raw_json_hashes_verified": 6686,
+  "python_files_ast_checked": 5,
+  "markdown_files_checked": 9,
+  "new_broken_links": 0,
+  "html_local_links": "PASS",
+  "path_change_reversal_hash_check": "PASS",
+  "statistics_csv_counts": {
+    "galaxy_response_status.csv": 6103,
+    "current_continuity_flags.csv": 7,
+    "galaxy_continuity_flags.csv": 8,
+    "galaxy_event_factor_inconsistencies.csv": 41,
+    "galaxy_event_duplicates.csv": 0,
+    "galaxy_vs_current_ratio_differences.csv": 1,
+    "event_checks.csv": 5
+  },
+  "preexisting_broken_links_in_touched_documents": {},
+  "credential_scan": "PASS",
+  "raw_evidence_version_control": "data/probes remains ignored; no raw response files added",
+  "historical_production_row_snapshot": "not included"
+}

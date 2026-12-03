@@ -20,6 +20,7 @@
 ## 研究与运维
 
 - [研究使用指南](guides/data-usage.md)：Coverage、缺失、分钟状态、未知聚合和非 PIT。
+- [2026-12-03 复权因子源比较](archive/research/adj-factor-galaxy-tushare-20261203.md)：银河与 Tushare 的倍率、覆盖及历史修订观察，含原报告与证据归档；研究建议未改变现行来源契约。
 - 操作手册：[日常增量](operations/daily-incremental.md)、[分钟存储](operations/minute-storage.md)。完整冷热恢复及日常启用门禁仍待设计，不表示自动调度已启用。
 - 有时点状态：[生产部署与风险](status/production.md)、[非分钟覆盖](status/daily-gaps.md)、[分钟覆盖](status/minute-gaps.md)。报告截至各页注明的快照，并非实时盘点。
 - 待评审／待决材料：[停复牌质量方案](proposals/suspend-daily-quality.md)（U4 未批准）、[冷热备份恢复](proposals/backup-recovery.md)（U3 未定）、[北交所分钟 11:30／15:00 边界槽位](proposals/bj-minute-boundary-bars.md)（未批准）。
@@ -28,4 +29,4 @@
 
 决策页整理可追溯的历史选择，不代替现行规范：[统一验收](decisions/0001-unified-validation-publication.md)、[Unit 粒度](decisions/0002-publication-unit-granularity.md)、[分钟网格](decisions/0003-minute-research-grid.md)、[物理键和参考价](decisions/0004-canonical-storage-and-reference-view.md)、[质量处置](decisions/0005-audited-quality-disposition.md)、[冷热存储](decisions/0006-minute-cold-hot-storage.md)。部分原始动机及批准链缺证（E1），不补造。
 
-[历史总导航](archive/README.md)涵盖回填、迁移、六组研究、实现验收、旧设计和报表；[报表资产](../data/reports/README.md)说明机器附件的时点和身份。旧原文及历史附件已归档，原路径与新路径见[映射](archive/relocation-map.csv)。两份删除的 Tushare 正文可从固定 Git 版本读取；停复牌独立验收及银河 authority 两份被引用正文在已查可达材料中仍未找到，详见历史导航。
+[历史总导航](archive/README.md)涵盖回填、迁移、各主题研究、实现验收、旧设计和报表；[报表资产](../data/reports/README.md)说明机器附件的时点和身份。旧原文及历史附件已归档，原路径与新路径见[映射](archive/relocation-map.csv)；新增 12-03 比较使用其专属归档清单。两份删除的 Tushare 正文可从固定 Git 版本读取；停复牌独立验收及银河 authority 两份被引用正文在已查可达材料中仍未找到，详见历史导航。

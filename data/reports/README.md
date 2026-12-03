@@ -1,6 +1,12 @@
 # 报表与机器附件目录
 
-本目录导航已有文件，不重生成或移动资产。状态解释见[日频缺口](../../docs/status/daily-gaps.md)、[分钟缺口](../../docs/status/minute-gaps.md)，历史报告见[报表历史](../../docs/archive/reports/README.md)。报告日期、只读快照和业务截止日不同；数字是各时点事实，不能将目录名当作现时状态。
+本目录导航现存报表及已归档资产，分别记录保存位置和时点。状态解释见[日频缺口](../../docs/status/daily-gaps.md)、[分钟缺口](../../docs/status/minute-gaps.md)，历史报告见[报表历史](../../docs/archive/reports/README.md)。报告日期、只读快照和业务截止日不同；数字是各时点事实，不能将目录名当作现时状态。
+
+## 2026-12-03 复权因子比较：已归档
+
+[研究正文](../../docs/archive/research/adj-factor-galaxy-tushare-20261203.md)记录业务截至 12-02 的跨源质量比较；[原 HTML 与 20 个机器附件](../../docs/archive/originals/data/reports/adj_factor_comparison_20261203/README.md)已成组移入原文归档。主探针、辅助脚本、计划及[搬迁哈希清单](../../docs/archive/research/adj-factor-galaxy-tushare-20261203-files.csv)从研究正文进入。原 `data/reports/adj_factor_comparison_20261203/` 为已移出的工作路径，不能再作为历史附件入口。
+
+供应商响应和大型逐行对账仍在被 Git 忽略的 `data/probes/adj_factor_comparison_20261203/`；归档清单不等于已将它们写入版本库或异机备份。
 
 ## 2026-11-27 日频：7 个附件
 
@@ -37,4 +43,4 @@
 
 [正文](../../docs/archive/originals/data/reports/storage_usage_20261113T185944+0800/README.md)对应 18:59:44 +08:00 的旧原生库布局；按持久化数据块去重统计，不包含独立备份，也不把未归属块全部称为索引。[逐表 CSV](../../docs/archive/originals/data/reports/storage_usage_20261113T185944+0800/table_sizes.csv) 为表粒度，[JSON](../../docs/archive/originals/data/reports/storage_usage_20261113T185944+0800/storage_usage.json) 保存方法、文件及表统计；不能用它估算当前冷热布局。
 
-本轮静态核读上述 29 个 CSV 表头或 JSON 顶层，逐项 SHA-256 与[原提炼索引](../../docs/archive/restructuring-202611/documentation_extraction_20261129/index.csv)一致；未逐行复算统计或打开生产数据。48 个固定测试夹具、供应商随包资料和原探针不属于本目录；未来物理迁移须先核对脚本及其他消费者的路径，不能只移动附件。
+2026-12-01 整理时静态核读了 11-12 至 11-27 各组的 29 个 CSV 表头或 JSON 顶层，逐项 SHA-256 与[原提炼索引](../../docs/archive/restructuring-202611/documentation_extraction_20261129/index.csv)一致；未逐行复算统计或打开生产数据。新增 12-03 比较不计入该历史验收数量，其核验见专属研究正文。48 个固定测试夹具、供应商随包资料和原探针不属于本目录；未来物理迁移须先核对脚本及其他消费者的路径，不能只移动附件。

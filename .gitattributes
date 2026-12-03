@@ -1,0 +1,4 @@
+# Preserve byte identity for the 2026-12-03 research archive and its hash map.
+docs/archive/originals/data/reports/adj_factor_comparison_20261203/*.csv -text whitespace=cr-at-eol
+docs/archive/originals/data/reports/adj_factor_comparison_20261203/*.json -text
+docs/archive/research/adj-factor-galaxy-tushare-20261203-files.csv -text whitespace=cr-at-eol

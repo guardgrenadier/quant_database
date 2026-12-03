@@ -1,0 +1,374 @@
+{
+  "as_of": "2026-12-03T18:26:53.884802+08:00",
+  "production_read_only": true,
+  "business_end": "2026-12-02",
+  "factor_table": [
+    {
+      "row_count": 13728090,
+      "codes": 5855,
+      "first_date": "2013-01-04",
+      "last_date": "2026-12-02",
+      "invalid": 0,
+      "min_factor": 0.645,
+      "max_factor": 10055.6401
+    }
+  ],
+  "by_market": [
+    {
+      "market": "BJ",
+      "daily_rows": 365338,
+      "missing": 1739,
+      "missing_on_after_listing": 0,
+      "missing_unknown_listing": 0,
+      "continuity_flags": 561,
+      "post_listing_flags": 201,
+      "nonaction_changes": 355
+    },
+    {
+      "market": "SH",
+      "daily_rows": 5427735,
+      "missing": 0,
+      "missing_on_after_listing": 0,
+      "missing_unknown_listing": 0,
+      "continuity_flags": 8,
+      "post_listing_flags": 8,
+      "nonaction_changes": 2963
+    },
+    {
+      "market": "SZ",
+      "daily_rows": 7358154,
+      "missing": 0,
+      "missing_on_after_listing": 0,
+      "missing_unknown_listing": 0,
+      "continuity_flags": 9,
+      "post_listing_flags": 9,
+      "nonaction_changes": 3881
+    }
+  ],
+  "major_shift_days": [
+    {
+      "trade_date": "2026-11-02",
+      "stocks": 4723,
+      "bj_stocks": 220,
+      "max_relative_factor_change": 0.9240287605406524
+    },
+    {
+      "trade_date": "2023-06-01",
+      "stocks": 756,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 0.02636016685896858
+    },
+    {
+      "trade_date": "2024-06-25",
+      "stocks": 710,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 0.007817650937176124
+    },
+    {
+      "trade_date": "2024-06-26",
+      "stocks": 253,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 0.0009980039920161055
+    },
+    {
+      "trade_date": "2021-01-07",
+      "stocks": 222,
+      "bj_stocks": 1,
+      "max_relative_factor_change": 0.567847882454624
+    },
+    {
+      "trade_date": "2022-05-30",
+      "stocks": 210,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 0.0646742937193554
+    },
+    {
+      "trade_date": "2020-01-02",
+      "stocks": 172,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 0.0009970089730808596
+    },
+    {
+      "trade_date": "2026-11-24",
+      "stocks": 2,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 0.00021101498206366198
+    },
+    {
+      "trade_date": "2026-11-26",
+      "stocks": 2,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 7.119464616267557e-05
+    },
+    {
+      "trade_date": "2026-11-16",
+      "stocks": 2,
+      "bj_stocks": 0,
+      "max_relative_factor_change": 7.449159486505597e-05
+    }
+  ],
+  "continuity_by_year": [
+    {
+      "calendar_year": 2013,
+      "flags": 4,
+      "post_listing_flags": 4
+    },
+    {
+      "calendar_year": 2014,
+      "flags": 3,
+      "post_listing_flags": 3
+    },
+    {
+      "calendar_year": 2015,
+      "flags": 1,
+      "post_listing_flags": 1
+    },
+    {
+      "calendar_year": 2016,
+      "flags": 6,
+      "post_listing_flags": 0
+    },
+    {
+      "calendar_year": 2017,
+      "flags": 3,
+      "post_listing_flags": 0
+    },
+    {
+      "calendar_year": 2018,
+      "flags": 1,
+      "post_listing_flags": 1
+    },
+    {
+      "calendar_year": 2019,
+      "flags": 2,
+      "post_listing_flags": 0
+    },
+    {
+      "calendar_year": 2020,
+      "flags": 83,
+      "post_listing_flags": 0
+    },
+    {
+      "calendar_year": 2021,
+      "flags": 82,
+      "post_listing_flags": 2
+    },
+    {
+      "calendar_year": 2022,
+      "flags": 113,
+      "post_listing_flags": 1
+    },
+    {
+      "calendar_year": 2023,
+      "flags": 69,
+      "post_listing_flags": 2
+    },
+    {
+      "calendar_year": 2024,
+      "flags": 9,
+      "post_listing_flags": 2
+    },
+    {
+      "calendar_year": 2025,
+      "flags": 2,
+      "post_listing_flags": 2
+    },
+    {
+      "calendar_year": 2026,
+      "flags": 200,
+      "post_listing_flags": 200
+    }
+  ],
+  "current_vs_stored": [
+    {
+      "market": "BJ",
+      "common_rows": 49799,
+      "changed_rows": 39223,
+      "codes": 362,
+      "max_relative_change": 0.9240306065870698
+    },
+    {
+      "market": "SH",
+      "common_rows": 117106,
+      "changed_rows": 86107,
+      "codes": 2428,
+      "max_relative_change": 0.09091367359798364
+    },
+    {
+      "market": "SZ",
+      "common_rows": 153753,
+      "changed_rows": 116984,
+      "codes": 3059,
+      "max_relative_change": 0.23091534008683068
+    }
+  ],
+  "current_continuity": [
+    {
+      "market": "BJ",
+      "comparable_pairs": 45124,
+      "stored_flags": 201,
+      "current_flags": 0,
+      "current_post_listing_flags": 0
+    },
+    {
+      "market": "SH",
+      "comparable_pairs": 60417,
+      "stored_flags": 8,
+      "current_flags": 4,
+      "current_post_listing_flags": 4
+    },
+    {
+      "market": "SZ",
+      "comparable_pairs": 77934,
+      "stored_flags": 9,
+      "current_flags": 3,
+      "current_post_listing_flags": 3
+    }
+  ],
+  "current_missing_covered": [
+    {
+      "original_missing": 1739,
+      "now_reported": 0
+    }
+  ],
+  "galaxy_responses": 6103,
+  "galaxy_status": {
+    "state": "COMPLETE",
+    "requested_codes": 6103
+  },
+  "galaxy_response_status": [
+    {
+      "market": "BJ",
+      "status": "-76",
+      "success": false,
+      "codes": 248,
+      "event_count": 0
+    },
+    {
+      "market": "BJ",
+      "status": "None",
+      "success": true,
+      "codes": 362,
+      "event_count": 1499
+    },
+    {
+      "market": "SH",
+      "status": "-76",
+      "success": false,
+      "codes": 3,
+      "event_count": 0
+    },
+    {
+      "market": "SH",
+      "status": "None",
+      "success": true,
+      "codes": 2428,
+      "event_count": 29860
+    },
+    {
+      "market": "SZ",
+      "status": "-76",
+      "success": false,
+      "codes": 3,
+      "event_count": 0
+    },
+    {
+      "market": "SZ",
+      "status": "None",
+      "success": true,
+      "codes": 3059,
+      "event_count": 34836
+    }
+  ],
+  "galaxy_event_integrity": [
+    {
+      "event_count": 66195,
+      "codes": 5849,
+      "identity_mismatches": 0,
+      "invalid_factors": 0,
+      "first_event": "1990-12-19",
+      "last_event": "2026-12-02"
+    }
+  ],
+  "galaxy_bse_history": [
+    {
+      "codes": 362,
+      "first_event_on_code_switch": 1,
+      "earliest_first_event": "2020-07-27",
+      "latest_first_event": "2026-11-23"
+    }
+  ],
+  "galaxy_coverage_and_continuity": [
+    {
+      "market": "BJ",
+      "daily_rows": 365338,
+      "galaxy_missing": 76307,
+      "galaxy_missing_on_after_listing": 0,
+      "galaxy_missing_unknown_listing": 0,
+      "galaxy_pairs": 288669,
+      "galaxy_flags": 0,
+      "galaxy_post_listing_flags": 0,
+      "ratio_diff_gt_1bp": 378,
+      "ratio_diff_gt_50bp": 201
+    },
+    {
+      "market": "SH",
+      "daily_rows": 5427735,
+      "galaxy_missing": 0,
+      "galaxy_missing_on_after_listing": 0,
+      "galaxy_missing_unknown_listing": 0,
+      "galaxy_pairs": 5425307,
+      "galaxy_flags": 5,
+      "galaxy_post_listing_flags": 5,
+      "ratio_diff_gt_1bp": 8391,
+      "ratio_diff_gt_50bp": 5
+    },
+    {
+      "market": "SZ",
+      "daily_rows": 7358154,
+      "galaxy_missing": 5640,
+      "galaxy_missing_on_after_listing": 0,
+      "galaxy_missing_unknown_listing": 5640,
+      "galaxy_pairs": 7349455,
+      "galaxy_flags": 3,
+      "galaxy_post_listing_flags": 3,
+      "ratio_diff_gt_1bp": 10174,
+      "ratio_diff_gt_50bp": 6
+    }
+  ],
+  "galaxy_vs_current": [
+    {
+      "market": "BJ",
+      "current_pairs": 45124,
+      "common_pairs": 45124,
+      "diff_gt_0_1bp": 126,
+      "diff_gt_1bp": 0,
+      "diff_gt_5bp": 0,
+      "diff_gt_50bp": 0,
+      "current_flags_common_post_listing": 0,
+      "galaxy_flags_common_post_listing": 0
+    },
+    {
+      "market": "SH",
+      "current_pairs": 60417,
+      "common_pairs": 60417,
+      "diff_gt_0_1bp": 78,
+      "diff_gt_1bp": 1,
+      "diff_gt_5bp": 1,
+      "diff_gt_50bp": 1,
+      "current_flags_common_post_listing": 4,
+      "galaxy_flags_common_post_listing": 5
+    },
+    {
+      "market": "SZ",
+      "current_pairs": 77934,
+      "common_pairs": 77934,
+      "diff_gt_0_1bp": 85,
+      "diff_gt_1bp": 0,
+      "diff_gt_5bp": 0,
+      "diff_gt_50bp": 0,
+      "current_flags_common_post_listing": 3,
+      "galaxy_flags_common_post_listing": 3
+    }
+  ]
+}
