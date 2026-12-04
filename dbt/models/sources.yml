@@ -5,6 +5,18 @@ sources:
     schema: canonical
     description: 已由 ingestion 验收及原子发布的当前业务事实；dbt 不负责获取或修订。
     tables:
+      - name: stock_basic
+        description: 当前完整证券快照，上市／退市边界不代表历史 PIT。
+      - name: bse_mapping
+        description: 北交所旧代码到统一新代码的已发布快照。
+      - name: trade_calendar
+        description: SSE 自然日事实，休市日也有显式记录。
+      - name: suspend_daily
+        description: 稀疏 S／R 停复牌事件，键为 ts_code、trade_date、suspend_type。
+      - name: stk_limit
+        description: 未复权的每日源限价，缺失或 NULL 不表示无限制。
+      - name: stock_st
+        description: 每日 ST 名单，未匹配的解释须有当日成功 Coverage。
       - name: stock_daily
         description: 全市场未复权股票日线，键为 ts_code、trade_date。
       - name: adj_factor

@@ -18,6 +18,20 @@ WHERE trade_date = DATE '2026-10-30';
 
 Unit 格式和粒度依 Dataset 而异；上例停复牌是全市场日期，分钟是股票日，指数日线是代码日。成功 Coverage 加完整交付且该 Dataset 允许零行时，空集合可代表成功发布；稀疏停复牌某证券无行仅表示供应商未报告事件，不证明可交易。未执行无 Coverage、UNKNOWN 无法确定范围、FAILED 本次失败、合法空发布是不同情形。失败的修订可保留旧成功 Coverage 和事实，需同时看本次 Run，不能只看旧指针。PUBLISHED 只表示满足约定交付和验收，不保证现实绝无遗漏或当日终态。
 
+## 日终交易状态
+
+[交易状态 Table](../contracts/serving/stock_trading_status.md)覆盖在市证券日网格，停牌无日线时也可直接查询。上游修订后须 `dbt build` 才刷新；这是日终研究结果，开盘／触板和限价有效性也可能使用全天行情，不能作为当日开盘时已知的输入。
+
+保留所有日线时使用 `LEFT JOIN`；只纳入状态网格时按需用 `INNER JOIN`。北交所开市前挂牌日线等网格外记录没有状态，三值状态的 NULL 保留未知：
+
+```sql
+SELECT p.ts_code, p.trade_date, p.close, s.trade_status, s.is_st,
+       s.is_suspended_20d, s.is_new_stock_60d
+FROM serving.stock_daily_panel AS p
+LEFT JOIN serving.stock_trading_status AS s USING (ts_code, trade_date)
+WHERE p.trade_date = DATE '2026-12-03';
+```
+
 ## 分钟和量额
 
 [分钟契约](../contracts/datasets/stock_1min.md)区分 `TRADED` 实际成交、`NO_TRADE` 构造的无成交槽位、`SUSPENDED` 已确定不可交易；NO_TRADE 不单独证明连续可撮合。09:25 是可选开盘竞价；银河 09:30 的 OHLC 可能包含竞价影响，量额为扣减竞价后的连续竞价净额，不能假定其与 OHLC 描述同一组成交。本地源不重复扣减；源文件未报告的行被补成 NO_TRADE 的剩余风险见[本地源契约](../contracts/sources/local-minute-parquet.md)。

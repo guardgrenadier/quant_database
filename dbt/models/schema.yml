@@ -39,3 +39,83 @@ models:
     columns:
       - name: reference_price
         description: 连续参考价；TRADED 等于 close，其他状态继承最近参考价，无可靠值时为 NULL。
+  - name: stock_trading_status
+    description: >-
+      按当前已发布事实全量重算的日终证券日状态表，完整覆盖在市股票与开市日网格。
+      北交所旧代码归一化；未知状态保留 NULL；标准 table 物化，重建后上游修订才生效。
+    columns:
+      - name: ts_code
+        data_type: VARCHAR
+        description: "stock_basic.ts_code（北交所统一为 920xxx.BJ 新代码）。"
+      - name: trade_date
+        data_type: DATE
+        description: "SSE 开市交易日。"
+      - name: exchange
+        data_type: VARCHAR
+        description: "原样取 stock_basic.exchange（'SSE'／'SZSE'／'BSE'）。"
+      - name: market
+        data_type: VARCHAR
+        description: "原样取 stock_basic.market（常见值为 '主板'／'创业板'／'科创板'／'北交所'，沿用上游开放字符串，不新增封闭枚举；当前快照属性，缺失保留 NULL，不补值）。"
+      - name: has_trade
+        data_type: BOOLEAN
+        description: "d.ts_code IS NOT NULL AND d.vol > 0。直接回答当日是否有日线成交。"
+      - name: trade_status
+        data_type: VARCHAR
+        description: "五态互斥枚举："
+      - name: is_suspended
+        data_type: BOOLEAN
+        description: "当日明确停牌标志（含全天或盘中）：trade_status IN ('SUSPENDED', 'INTRADAY_SUSPENDED') 为 TRUE；trade_status = 'TRADED' 为 FALSE；'UNTRADED_NO_SUSPEND' 与 'CONFLICT' 为 NULL（不把未报停牌的无成交或源冲突断言为确定布尔值）。"
+      - name: is_suspended_20d
+        data_type: BOOLEAN
+        description: "近 20 个在市开市日（含当日）三值逻辑停牌汇总："
+      - name: suspended_days_20d
+        data_type: UTINYINT
+        description: "窗口 w 内 trade_status IN ('SUSPENDED', 'INTRADAY_SUSPENDED') 的天数（0..20）；当 left_truncated AND count() OVER w < 20 时置 NULL。"
+      - name: untraded_days_20d
+        data_type: UTINYINT
+        description: "窗口 w 内 NOT has_trade（即 'SUSPENDED'＋'UNTRADED_NO_SUSPEND'）的无成交总天数（0..20）；当 left_truncated AND count() OVER w < 20 时置 NULL。因子计算需确保近 20 日均有日线行情时可直接筛选 untraded_days_20d = 0。"
+      - name: up_limit
+        data_type: DOUBLE
+        description: "valid_limit 为真时取 l.up_limit，否则为 NULL（供研究按日关联使用，无需消费端重复处理 bse_mapping 与冲突行；日终可用时间边界见“日终语义与使用边界”一节）。"
+      - name: down_limit
+        data_type: DOUBLE
+        description: "valid_limit 为真时取 l.down_limit，否则为 NULL。"
+      - name: is_up_limit
+        data_type: BOOLEAN
+        description: "收盘涨停： has_trade AND valid_limit 时为 abs(d.close - l.up_limit) <= 1e-6，否则为 NULL。"
+      - name: is_down_limit
+        data_type: BOOLEAN
+        description: "收盘跌停： has_trade AND valid_limit 时为 abs(d.close - l.down_limit) <= 1e-6，否则为 NULL。"
+      - name: is_one_word_up
+        data_type: BOOLEAN
+        description: "一字涨停： has_trade AND valid_limit 时为 abs(d.low - l.up_limit) <= 1e-6（在日线 low <= open, close, high <= up_limit 约束下等价于四价均等于涨停价），否则为 NULL。"
+      - name: is_one_word_down
+        data_type: BOOLEAN
+        description: "一字跌停： has_trade AND valid_limit 时为 abs(d.high - l.down_limit) <= 1e-6，否则为 NULL。"
+      - name: is_open_up_limit
+        data_type: BOOLEAN
+        description: "开盘涨停： has_trade AND valid_limit 时为 abs(d.open - l.up_limit) <= 1e-6（用于日终回看当日开盘买入受限），否则为 NULL。"
+      - name: is_open_down_limit
+        data_type: BOOLEAN
+        description: "开盘跌停： has_trade AND valid_limit 时为 abs(d.open - l.down_limit) <= 1e-6（用于日终回看当日开盘卖出受限），否则为 NULL。"
+      - name: is_touch_up_limit
+        data_type: BOOLEAN
+        description: "曾触及涨停： has_trade AND valid_limit 时为 abs(d.high - l.up_limit) <= 1e-6（结合 NOT is_up_limit 可直接得到炸板），否则为 NULL。"
+      - name: is_touch_down_limit
+        data_type: BOOLEAN
+        description: "曾触及跌停： has_trade AND valid_limit 时为 abs(d.low - l.down_limit) <= 1e-6，否则为 NULL。"
+      - name: list_date
+        data_type: DATE
+        description: "原样取 stock_basic.list_date。"
+      - name: days_since_list
+        data_type: INTEGER
+        description: "(trade_date - list_date)::INTEGER，上市自然日天数（上市首日为 0），全历史精确非空。"
+      - name: listed_trade_days
+        data_type: INTEGER
+        description: "list_date >= min_cal_date 时为 (cal_idx - list_cal_idx + 1)::INTEGER（上市首日为 1，含在市停牌开市日）；list_date < min_cal_date 时因早于同库日历起点置 NULL。消费方可按 listed_trade_days <= N 任取 5／20／60／120／250 交易日窗口。"
+      - name: is_new_stock_60d
+        data_type: BOOLEAN
+        description: "上市后的前 60 个交易日（第 1 至第 60 个交易日，含第 60 日），采用不硬编码年份的数据驱动公式："
+      - name: is_st
+        data_type: BOOLEAN
+        description: "当日证券是否出现在归一化后的 canonical.stock_st 中（门禁保证当日 stock_st 已 PUBLISHED，匹配为 TRUE，未匹配为 FALSE）。"

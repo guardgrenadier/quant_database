@@ -1,0 +1,614 @@
+{
+  "preview": {
+    "preview_started_at": "2026-12-04T12:39:05.811903+08:00",
+    "database": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+    "fingerprint_sql": "SELECT count(*),bit_xor(hash(t)),sum(hash(t)::HUGEINT) FROM warehouse.{table} AS t",
+    "before_fingerprints": {
+      "canonical.stock_basic": [
+        5932,
+        5172395039524046192,
+        54889095197686581189048
+      ],
+      "canonical.bse_mapping": [
+        248,
+        17908443359584817081,
+        2239830049551347014981
+      ],
+      "canonical.trade_calendar": [
+        6209,
+        12788673925285989004,
+        56838167797527496867772
+      ],
+      "canonical.stock_daily": [
+        13156803,
+        16355440592012989583,
+        121352910626276007275741587
+      ],
+      "canonical.adj_factor": [
+        13418605,
+        14696785143129352796,
+        123729406185806601887847896
+      ],
+      "canonical.suspend_daily": [
+        412268,
+        9498347014383931678,
+        3800502606846880311752482
+      ],
+      "canonical.stk_limit": [
+        13512195,
+        11600741395758470499,
+        124632787480883553030544021
+      ],
+      "canonical.stock_st": [
+        404080,
+        8030787084404935082,
+        3726278930975226547830786
+      ],
+      "canonical.index_member_all": [
+        7932,
+        8233923907713442130,
+        72853304478064559096342
+      ],
+      "meta.run": [
+        8169,
+        421155899205420494,
+        76070005188367764252092
+      ],
+      "meta.run_unit": [
+        17654683,
+        12010076203108309350,
+        162813541812109098487031788
+      ],
+      "meta.run_dependency": [
+        96466,
+        3421991098081565096,
+        890024471255888434000354
+      ],
+      "meta.request_attempt": [
+        1009555,
+        3792557520461321136,
+        9309580167130420242689218
+      ],
+      "meta.validation_check": [
+        763994,
+        6971661436822068972,
+        7042509726342801373616994
+      ],
+      "meta.publication": [
+        16131758,
+        16134075531424042375,
+        148806134449590489857026361
+      ],
+      "meta.coverage": [
+        16123066,
+        2921135719183487334,
+        148691753222329028560417270
+      ],
+      "storage.stock_1min_state": [
+        1,
+        17141686261217748018,
+        17141686261217748018
+      ]
+    },
+    "missing_dependencies": [],
+    "memory_model_seconds": 4.664,
+    "schema": [
+      [
+        "ts_code",
+        "VARCHAR"
+      ],
+      [
+        "trade_date",
+        "DATE"
+      ],
+      [
+        "exchange",
+        "VARCHAR"
+      ],
+      [
+        "market",
+        "VARCHAR"
+      ],
+      [
+        "has_trade",
+        "BOOLEAN"
+      ],
+      [
+        "trade_status",
+        "VARCHAR"
+      ],
+      [
+        "is_suspended",
+        "BOOLEAN"
+      ],
+      [
+        "is_suspended_20d",
+        "BOOLEAN"
+      ],
+      [
+        "suspended_days_20d",
+        "UTINYINT"
+      ],
+      [
+        "untraded_days_20d",
+        "UTINYINT"
+      ],
+      [
+        "up_limit",
+        "DOUBLE"
+      ],
+      [
+        "down_limit",
+        "DOUBLE"
+      ],
+      [
+        "is_up_limit",
+        "BOOLEAN"
+      ],
+      [
+        "is_down_limit",
+        "BOOLEAN"
+      ],
+      [
+        "is_one_word_up",
+        "BOOLEAN"
+      ],
+      [
+        "is_one_word_down",
+        "BOOLEAN"
+      ],
+      [
+        "is_open_up_limit",
+        "BOOLEAN"
+      ],
+      [
+        "is_open_down_limit",
+        "BOOLEAN"
+      ],
+      [
+        "is_touch_up_limit",
+        "BOOLEAN"
+      ],
+      [
+        "is_touch_down_limit",
+        "BOOLEAN"
+      ],
+      [
+        "list_date",
+        "DATE"
+      ],
+      [
+        "days_since_list",
+        "INTEGER"
+      ],
+      [
+        "listed_trade_days",
+        "INTEGER"
+      ],
+      [
+        "is_new_stock_60d",
+        "BOOLEAN"
+      ],
+      [
+        "is_st",
+        "BOOLEAN"
+      ]
+    ],
+    "rows": 13417027,
+    "status_counts": [
+      [
+        "CONFLICT",
+        40
+      ],
+      [
+        "INTRADAY_SUSPENDED",
+        2321
+      ],
+      [
+        "SUSPENDED",
+        345903
+      ],
+      [
+        "TRADED",
+        13057333
+      ],
+      [
+        "UNTRADED_NO_SUSPEND",
+        11430
+      ]
+    ],
+    "null_new_stock": 0,
+    "tests": {
+      "grain": 0,
+      "bse_mapping_collision": 0,
+      "suspend_conflict": 40,
+      "limit_breach_conflict": 88
+    },
+    "preview_finished_at": "2026-12-04T12:39:15.984543+08:00",
+    "code_sha256": {
+      "dbt/models/stock_trading_status.sql": "37ff1566ded995585de3ff2d8cd2742c156bf0d0d159f9569b292d401cfb5801",
+      "dbt/macros/require_published_serving_sources.sql": "55deb41abd48d6071ccd7fd94ac56b53898846e1908b5dc32389b90ebd964ad3",
+      "dbt/tests/stock_trading_status_bse_mapping_collision.sql": "58610ad0ce9f01342f721c197270c1fbd49add0ef20bfb44d207aed1327c92bc",
+      "dbt/tests/stock_trading_status_grain.sql": "ea71c5562444c9fb61feb2d5d9ecb62bf5799421b687a910dbb9bc7632d01bfc",
+      "dbt/tests/stock_trading_status_limit_breach_conflict.sql": "354ed56e9ca9a03d9d5a8f80463b5479bf3d3114c4e341a73dbb8caee02a3b51",
+      "dbt/tests/stock_trading_status_suspend_conflict.sql": "7ef7810c2ccba2b5e98b7351f9beb85b2a4a9f87e61b30006f38246524de80d1"
+    }
+  },
+  "production_command": {
+    "argv": [
+      "uv",
+      "run",
+      "--frozen",
+      "--no-sync",
+      "dbt",
+      "build",
+      "--project-dir",
+      "dbt",
+      "--profiles-dir",
+      "dbt",
+      "--no-use-colors",
+      "--vars",
+      "{\"trading_status_lookback_days\": 0}"
+    ],
+    "environment": {
+      "QUANT_DATA_DB": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+      "DBT_TARGET_PATH": "/home/xindingtian/code/quant_data/data/probes/stock_trading_status_20261204/production-target",
+      "DBT_LOG_PATH": "/home/xindingtian/code/quant_data/data/probes/stock_trading_status_20261204/production-logs"
+    },
+    "started_at": "2026-12-04T12:41:30.500621+08:00",
+    "returncode": 0,
+    "elapsed_seconds": 18.545,
+    "finished_at": "2026-12-04T12:41:49.046268+08:00"
+  },
+  "dbt_invocation_id": "1af2a163-a82f-40b3-9c26-f566502aca8f",
+  "dbt_results": [
+    {
+      "node": "operation.quant_data.quant_data-on-run-start-0",
+      "status": "success",
+      "failures": 0,
+      "seconds": 0.945325
+    },
+    {
+      "node": "model.quant_data.stock_1min_with_reference",
+      "status": "success",
+      "failures": null,
+      "seconds": 0.21339964866638184
+    },
+    {
+      "node": "model.quant_data.stock_daily_panel",
+      "status": "success",
+      "failures": null,
+      "seconds": 0.0489954948425293
+    },
+    {
+      "node": "model.quant_data.stock_trading_status",
+      "status": "success",
+      "failures": null,
+      "seconds": 5.437737464904785
+    },
+    {
+      "node": "test.quant_data.stock_daily_panel_adj_factor_continuity",
+      "status": "pass",
+      "failures": 0,
+      "seconds": 1.2001900672912598
+    },
+    {
+      "node": "test.quant_data.stock_daily_panel_adj_factor_market_shift",
+      "status": "pass",
+      "failures": 0,
+      "seconds": 0.9460856914520264
+    },
+    {
+      "node": "test.quant_data.stock_daily_panel_adj_factor_unmatched",
+      "status": "warn",
+      "failures": 81947,
+      "seconds": 0.3520810604095459
+    },
+    {
+      "node": "test.quant_data.stock_daily_panel_grain",
+      "status": "pass",
+      "failures": 0,
+      "seconds": 0.9283666610717773
+    },
+    {
+      "node": "test.quant_data.stock_daily_panel_industry_unmatched",
+      "status": "warn",
+      "failures": 234927,
+      "seconds": 0.43016695976257324
+    },
+    {
+      "node": "test.quant_data.stock_trading_status_bse_mapping_collision",
+      "status": "pass",
+      "failures": 0,
+      "seconds": 0.30050182342529297
+    },
+    {
+      "node": "test.quant_data.stock_trading_status_grain",
+      "status": "pass",
+      "failures": 0,
+      "seconds": 1.2625551223754883
+    },
+    {
+      "node": "test.quant_data.stock_trading_status_limit_breach_conflict",
+      "status": "warn",
+      "failures": 88,
+      "seconds": 0.577580451965332
+    },
+    {
+      "node": "test.quant_data.stock_trading_status_suspend_conflict",
+      "status": "warn",
+      "failures": 40,
+      "seconds": 0.021683931350708008
+    }
+  ],
+  "unit_tests": {
+    "command": ".venv/bin/python -m unittest discover -s tests -p test_dbt_serving.py -v",
+    "tests": 8,
+    "seconds": 113.532,
+    "status": "PASS",
+    "strengthened_core_recheck_seconds": 13.786
+  },
+  "environment": {
+    "python": "3.13.13",
+    "duckdb": "1.5.6",
+    "dbt_core": "1.12.5",
+    "dbt_duckdb": "1.11.0",
+    "dbt_profile_threads": 1,
+    "logical_cpus": 32,
+    "memory_gib": 15.5
+  },
+  "checked_at": "2026-12-04T12:43:17.672193+08:00",
+  "after_fingerprints": {
+    "canonical.stock_basic": [
+      5932,
+      5172395039524046192,
+      54889095197686581189048
+    ],
+    "canonical.bse_mapping": [
+      248,
+      17908443359584817081,
+      2239830049551347014981
+    ],
+    "canonical.trade_calendar": [
+      6209,
+      12788673925285989004,
+      56838167797527496867772
+    ],
+    "canonical.stock_daily": [
+      13156803,
+      16355440592012989583,
+      121352910626276007275741587
+    ],
+    "canonical.adj_factor": [
+      13418605,
+      14696785143129352796,
+      123729406185806601887847896
+    ],
+    "canonical.suspend_daily": [
+      412268,
+      9498347014383931678,
+      3800502606846880311752482
+    ],
+    "canonical.stk_limit": [
+      13512195,
+      11600741395758470499,
+      124632787480883553030544021
+    ],
+    "canonical.stock_st": [
+      404080,
+      8030787084404935082,
+      3726278930975226547830786
+    ],
+    "canonical.index_member_all": [
+      7932,
+      8233923907713442130,
+      72853304478064559096342
+    ],
+    "meta.run": [
+      8169,
+      421155899205420494,
+      76070005188367764252092
+    ],
+    "meta.run_unit": [
+      17654683,
+      12010076203108309350,
+      162813541812109098487031788
+    ],
+    "meta.run_dependency": [
+      96466,
+      3421991098081565096,
+      890024471255888434000354
+    ],
+    "meta.request_attempt": [
+      1009555,
+      3792557520461321136,
+      9309580167130420242689218
+    ],
+    "meta.validation_check": [
+      763994,
+      6971661436822068972,
+      7042509726342801373616994
+    ],
+    "meta.publication": [
+      16131758,
+      16134075531424042375,
+      148806134449590489857026361
+    ],
+    "meta.coverage": [
+      16123066,
+      2921135719183487334,
+      148691753222329028560417270
+    ],
+    "storage.stock_1min_state": [
+      1,
+      17141686261217748018,
+      17141686261217748018
+    ]
+  },
+  "schema": [
+    [
+      "ts_code",
+      "VARCHAR"
+    ],
+    [
+      "trade_date",
+      "DATE"
+    ],
+    [
+      "exchange",
+      "VARCHAR"
+    ],
+    [
+      "market",
+      "VARCHAR"
+    ],
+    [
+      "has_trade",
+      "BOOLEAN"
+    ],
+    [
+      "trade_status",
+      "VARCHAR"
+    ],
+    [
+      "is_suspended",
+      "BOOLEAN"
+    ],
+    [
+      "is_suspended_20d",
+      "BOOLEAN"
+    ],
+    [
+      "suspended_days_20d",
+      "UTINYINT"
+    ],
+    [
+      "untraded_days_20d",
+      "UTINYINT"
+    ],
+    [
+      "up_limit",
+      "DOUBLE"
+    ],
+    [
+      "down_limit",
+      "DOUBLE"
+    ],
+    [
+      "is_up_limit",
+      "BOOLEAN"
+    ],
+    [
+      "is_down_limit",
+      "BOOLEAN"
+    ],
+    [
+      "is_one_word_up",
+      "BOOLEAN"
+    ],
+    [
+      "is_one_word_down",
+      "BOOLEAN"
+    ],
+    [
+      "is_open_up_limit",
+      "BOOLEAN"
+    ],
+    [
+      "is_open_down_limit",
+      "BOOLEAN"
+    ],
+    [
+      "is_touch_up_limit",
+      "BOOLEAN"
+    ],
+    [
+      "is_touch_down_limit",
+      "BOOLEAN"
+    ],
+    [
+      "list_date",
+      "DATE"
+    ],
+    [
+      "days_since_list",
+      "INTEGER"
+    ],
+    [
+      "listed_trade_days",
+      "INTEGER"
+    ],
+    [
+      "is_new_stock_60d",
+      "BOOLEAN"
+    ],
+    [
+      "is_st",
+      "BOOLEAN"
+    ]
+  ],
+  "table_type": "BASE TABLE",
+  "rows_and_dates": [
+    13417027,
+    "2013-01-04",
+    "2026-12-03",
+    3379
+  ],
+  "status_counts": [
+    [
+      "CONFLICT",
+      40
+    ],
+    [
+      "INTRADAY_SUSPENDED",
+      2321
+    ],
+    [
+      "SUSPENDED",
+      345903
+    ],
+    [
+      "TRADED",
+      13057333
+    ],
+    [
+      "UNTRADED_NO_SUSPEND",
+      11430
+    ]
+  ],
+  "output_violations": {
+    "required_nulls": 0,
+    "mismatched_limit_nulls": 0,
+    "invalid_window_counts": 0,
+    "new_stock_nulls": 0,
+    "incorrect_price_nulls": 0
+  },
+  "null_counts": [
+    5513369,
+    11470,
+    57053,
+    1699
+  ],
+  "model_fingerprint": [
+    13417027,
+    3102281057198133215,
+    123753519954492227829406583
+  ],
+  "storage": {
+    "mode": "COLD_HOT",
+    "state": {
+      "cold_cutoff": "2026-09-30",
+      "cold_root": "/home/xindingtian/code/quant_data/data/stock_1min_cold",
+      "layout_version": "CANONICAL_DAILY_V1",
+      "updated_at": "2026-11-26T17:30:40.102583+08:00"
+    },
+    "pending_repairs": [],
+    "hot_rows": 55142576,
+    "daily_files": 3338,
+    "status": "OK"
+  },
+  "distinct_persistent_blocks": 867,
+  "block_size": 262144,
+  "referenced_block_bytes": 227278848,
+  "passed": true
+}

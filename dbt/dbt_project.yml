@@ -15,6 +15,8 @@ flags:
 vars:
   # 复权因子连续性与市场级同步微调检查的默认回看交易日数；<= 0 时审计全历史。
   adj_continuity_lookback_days: 5
+  # 交易状态冲突告警的默认回看交易日数；<= 0 时检查全历史，不改变模型计算范围。
+  trading_status_lookback_days: 5
 
 on-run-start:
   - '{{ require_published_serving_sources() }}'

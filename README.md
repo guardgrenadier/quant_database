@@ -1,8 +1,8 @@
 # quant_data
 
-个人量化研究数据库：将供应商交付转换为可审计、可修订的标准业务事实，经统一验收后发布 Canonical 与元数据，并通过 dbt View 提供研究查询。成功发布表示符合约定交付与验收，不保证供应商现实数据无遗漏或历史 PIT。
+个人量化研究数据库：将供应商交付转换为可审计、可修订的标准业务事实，经统一验收后发布 Canonical 与元数据，并通过 dbt Serving 提供研究查询。成功发布表示符合约定交付与验收，不保证供应商现实数据无遗漏或历史 PIT。
 
-当前实现涵盖十四个 Dataset：证券、指数和北交所映射快照（`stock_basic`、`index_basic`、`index_member_all`、`bse_mapping`）；日历和股票日集合（`trade_calendar`、`suspend_daily`、`stock_st`、`stock_daily`、`daily_basic`、`adj_factor`、`stk_limit`）；指数日线与权重（`index_daily`、`index_weight`）；以及银河或本地 Parquet 来源的完整分钟研究网格（`stock_1min`）。日频研究面板（后复权价格与申万行业）及分钟参考价由 Serving View 按需提供。
+当前实现涵盖十四个 Dataset：证券、指数和北交所映射快照（`stock_basic`、`index_basic`、`index_member_all`、`bse_mapping`）；日历和股票日集合（`trade_calendar`、`suspend_daily`、`stock_st`、`stock_daily`、`daily_basic`、`adj_factor`、`stk_limit`）；指数日线与权重（`index_daily`、`index_weight`）；以及银河或本地 Parquet 来源的完整分钟研究网格（`stock_1min`）。日频研究面板（后复权价格与申万行业）及分钟参考价由 Serving View 按需提供；[股票日频交易状态](docs/contracts/serving/stock_trading_status.md)采用全量刷新的 Serving Table。
 
 ## 准备与最小入口
 

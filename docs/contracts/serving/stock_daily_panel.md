@@ -17,7 +17,7 @@
 ## 构建门禁与数据测试
 
 1. **构建前 Coverage 门禁（[require_published_serving_sources.sql](../../../dbt/macros/require_published_serving_sources.sql)）**
-   - `on-run-start` 要求 `index_member_all / SNAPSHOT` 已 `PUBLISHED`，`canonical.stock_daily` 涉及的每个业务日期在 `stock_daily` 与 `adj_factor` 下均已 `PUBLISHED`，`canonical.adj_factor` 涉及的每个业务日期亦已 `PUBLISHED`，且 `stock_daily` 与 `adj_factor` 至少各有一个已发布日期。
+   - 共享 `on-run-start` 门禁已随交易状态表扩展，完整要求统一维护在[交易状态输出契约](stock_trading_status.md)：检查三份快照、前置自然日日历及网格区间内五张日频表的成功 Coverage；仍保留 `stock_daily` 与 `adj_factor` 至少各有一个成功日的要求。
    - 门禁在创建 View 前阻断，避免把未抓取的 `adj_factor` 交易日误渲染成合法 `NULL`；不自动触发上游抓取，也不构成每次查询的持续校验。
 
 2. **5 项 dbt 数据测试**

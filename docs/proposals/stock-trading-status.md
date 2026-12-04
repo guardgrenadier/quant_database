@@ -1,6 +1,6 @@
 # 股票交易状态表：设计背景与决议
 
-日期：2026-12-04。**地位：设计已确认，正式输出契约已形成，前置日历已补齐，dbt 实现待完成。** 字段、网格、计算规则、构建门禁、刷新和日终使用边界统一维护在[stock_trading_status 输出契约](../contracts/serving/stock_trading_status.md)，本文保留设计动机、历史探查与决议，不再重复维护字段规范。日历完成证据见[实施记录](../archive/backfills/trade-calendar-2010-2012-20261204.md)；下述旧探查保留原时点，不代表回填后重新运行。
+日期：2026-12-04。**地位：设计已确认，2026-12-04 完成日历补齐、dbt 实现及生产验收。** 字段、网格、计算规则、构建门禁、刷新和日终使用边界统一维护在[stock_trading_status 输出契约](../contracts/serving/stock_trading_status.md)，本文保留设计动机、历史探查与决议，不再重复维护字段规范。日历完成证据见[实施记录](../archive/backfills/trade-calendar-2010-2012-20261204.md)；下述旧探查保留原时点，不代表回填后重新运行。
 
 ## 1. 设计动机
 
@@ -61,6 +61,6 @@
 
 [正式输出契约](../contracts/serving/stock_trading_status.md)已整理字段、范围、NULL、状态规则、构建门禁及验证计划。两项 WARN 的回看参数属于内部实现细节，不构成业务契约待决或实施前的额外确认项。
 
-前置日历已于 2026-12-04 按 D5 完成生产回填及独立只读核查，见上述实施记录；其余模型、门禁及 dbt 验收待完成。
+前置日历已于 2026-12-04 按 D5 完成生产回填及独立只读核查，见上述实施记录；模型、共享门禁和 dbt 验收随后完成，见[交易状态实施记录](../archive/implementation-notes/stock-trading-status-20261204.md)。
 
-实施时同步[dbt 入口](../../dbt/README.md)、[日常增量运维](../operations/daily-incremental.md)、[日线研究面板共享门禁说明](../contracts/serving/stock_daily_panel.md)、[研究使用指南](../guides/data-usage.md)及架构／导航，不为本表单独新增运维手册。一次性日历回填和上线验收另存带日期的实施记录及证据附件，完成后再更新生产状态，不改写旧探查与历史验证结论。
+执行与故障处理见[dbt 入口](../../dbt/README.md)、[日常增量运维](../operations/daily-incremental.md)、[日线研究面板共享门禁说明](../contracts/serving/stock_daily_panel.md)、[研究使用指南](../guides/data-usage.md)及架构／导航，不为本表单独新增运维手册。日历回填和上线验收已分别保存带日期的实施记录与精简证据，并更新生产状态；历史决议和旧探查不改写为本次重跑。

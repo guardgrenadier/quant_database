@@ -15,6 +15,12 @@ from quant_data.datasets.adj_factor import AdjFactorDataset
 from quant_data.datasets.index_member_all import IndexMemberAllDataset
 from quant_data.datasets.stock_daily import StockDailyDataset
 from quant_data.datasets.stock_1min import Stock1MinDataset
+from quant_data.datasets.stock_basic import StockBasicDataset
+from quant_data.datasets.bse_mapping import BseMappingDataset
+from quant_data.datasets.trade_calendar import TradeCalendarDataset
+from quant_data.datasets.suspend_daily import SuspendDailyDataset
+from quant_data.datasets.stock_st import StockStDataset
+from quant_data.datasets.stk_limit import StkLimitDataset
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,7 +32,9 @@ class DbtServingTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.path = self.root / 'warehouse.duckdb'
         with duckdb.connect(str(self.path)) as con:
-            for dataset in (StockDailyDataset(), AdjFactorDataset(), IndexMemberAllDataset(), Stock1MinDataset()):
+            for dataset in (StockDailyDataset(), AdjFactorDataset(), IndexMemberAllDataset(), Stock1MinDataset(),
+                            StockBasicDataset(), BseMappingDataset(), TradeCalendarDataset(),
+                            SuspendDailyDataset(), StockStDataset(), StkLimitDataset()):
                 db.initialize(con, dataset)
             # 明确测试夹具：
             # - 000001.SZ 覆盖除权日（3-12 close=11, adj=2 -> 3-13 pre_close=5.5, adj=4，后复权衔接无偏差）
@@ -73,6 +81,35 @@ class DbtServingTest(unittest.TestCase):
                     ('index_member_all','SNAPSHOT',4,'fixture');
                 insert into meta.coverage
                 select dataset,unit_key,'PUBLISHED',publication_id,current_timestamp,NULL from meta.publication
+            """)
+            # 共享门禁的新增依赖同样使用明确的离线夹具；日历前置日不要求日频 Coverage。
+            con.execute("""
+                insert into canonical.stock_basic(ts_code,symbol,name,exchange,list_status,list_date,market)
+                select code,split_part(code,'.',1),code,'SZSE','L',DATE '2010-01-01','主板'
+                from (values ('000001.SZ'),('000002.SZ'),('000003.SZ')) as b(code);
+                insert into canonical.bse_mapping values ('fixture','830001.BJ','920001.BJ','2020-07-27');
+                insert into canonical.trade_calendar values
+                    ('SSE','2020-03-11',true,'2020-03-10'),
+                    ('SSE','2020-03-12',true,'2020-03-11'),
+                    ('SSE','2020-03-13',true,'2020-03-12');
+                insert into canonical.stk_limit
+                select ts_code,trade_date,pre_close,100,0,NULL,NULL from canonical.stock_daily;
+                insert into canonical.stock_st
+                select '000001.SZ',NULL,day,'ST',NULL
+                from (values (DATE '2020-03-12'),(DATE '2020-03-13')) as d(day);
+                insert into meta.publication(dataset,unit_key,row_count,run_id)
+                select dataset,unit_key,1,'fixture' from (values
+                    ('stock_basic','SNAPSHOT'),('bse_mapping','SNAPSHOT'),
+                    ('trade_calendar','SSE:2020-03-11'),('trade_calendar','SSE:2020-03-12'),
+                    ('trade_calendar','SSE:2020-03-13')) as s(dataset,unit_key)
+                union all
+                select dataset,day,0,'fixture'
+                from (values ('suspend_daily'),('stock_st'),('stk_limit')) as s(dataset)
+                cross join (values ('2020-03-12'),('2020-03-13')) as d(day);
+                insert into meta.coverage
+                select p.dataset,p.unit_key,'PUBLISHED',p.publication_id,current_timestamp,NULL
+                from meta.publication p
+                where not exists (select 1 from meta.coverage c where c.dataset=p.dataset and c.unit_key=p.unit_key);
             """)
 
     def build(self, *, vars_dict=None):
@@ -221,6 +258,24 @@ class DbtServingTest(unittest.TestCase):
 
         # 追加 5 个正常交易日将 2020-03-13 接缝推出默认 5 日回看窗口；验证默认 pass、vars=0 审计全历史捕获。
         with duckdb.connect(str(self.path)) as con:
+            # 明确的合成日历涵盖周末；新增开市日同时提供三张状态输入的成功指针。
+            con.execute("""
+                insert into canonical.trade_calendar
+                select 'SSE',day::date,isodow(day)<=5,NULL
+                from generate_series(DATE '2020-03-14',DATE '2020-03-20',INTERVAL 1 DAY) as d(day);
+                insert into meta.publication(dataset,unit_key,row_count,run_id)
+                select 'trade_calendar','SSE:'||strftime(cal_date,'%Y-%m-%d'),1,'fixture'
+                from canonical.trade_calendar where cal_date>DATE '2020-03-13'
+                union all
+                select dataset,strftime(c.cal_date,'%Y-%m-%d'),0,'fixture'
+                from canonical.trade_calendar c
+                cross join (values ('suspend_daily'),('stock_st'),('stk_limit')) as s(dataset)
+                where c.cal_date>DATE '2020-03-13' and c.is_open;
+                insert into meta.coverage
+                select p.dataset,p.unit_key,'PUBLISHED',p.publication_id,current_timestamp,NULL
+                from meta.publication p
+                where not exists (select 1 from meta.coverage c where c.dataset=p.dataset and c.unit_key=p.unit_key);
+            """)
             for day in ('2020-03-16', '2020-03-17', '2020-03-18', '2020-03-19', '2020-03-20'):
                 con.execute(
                     "insert into canonical.stock_daily values ('000001.SZ',?,11.2,11.5,11.0,11.2,11.2,0.0,0.0,1.0,1.0)",
@@ -262,6 +317,220 @@ class DbtServingTest(unittest.TestCase):
         results = self.run_results()
         self.assertEqual(results['stock_daily_panel_adj_factor_market_shift'], ('fail', 1))
         self.assertEqual(results['stock_daily_panel_adj_factor_continuity'], ('pass', 0))
+
+    def seed_trading_status(self):
+        """合成跨上市、北交所开市和 60 日边界的离线输入，不冒充真实供应商交付。"""
+        with duckdb.connect(str(self.path)) as con:
+            for name in ('stock_basic', 'trade_calendar', 'stock_daily', 'adj_factor',
+                         'suspend_daily', 'stk_limit', 'stock_st'):
+                con.execute(f'delete from canonical.{name}')
+            con.execute("""
+                insert into canonical.stock_basic(ts_code,symbol,name,exchange,list_status,list_date,delist_date,market)
+                select code,split_part(code,'.',1),code,exchange,status,listed::date,delisted::date,market
+                from (values
+                    ('000001.SZ','SZSE','L','2021-11-01',NULL,'主板'),
+                    ('000002.SZ','SZSE','L','2000-01-01',NULL,NULL),
+                    ('000003.SZ','SZSE','L','2021-08-31',NULL,'主板'),
+                    ('000004.SZ','SZSE','L','2021-09-15',NULL,'创业板'),
+                    ('000005.SZ','SZSE','D','2021-11-01','2021-11-03','主板'),
+                    ('000006.SZ','SZSE','L','2022-03-01',NULL,'主板'),
+                    ('920001.BJ','BSE','L','2021-09-01',NULL,'北交所')
+                ) as b(code,exchange,status,listed,delisted,market);
+                update canonical.bse_mapping set list_date=DATE '2021-09-01';
+                -- 明确的合成日历；工作日规则仅构造测试输入，不进入生产日历链路。
+                insert into canonical.trade_calendar
+                select 'SSE',day::date,isodow(day)<=5,NULL
+                from generate_series(DATE '2021-09-01',DATE '2022-03-01',INTERVAL 1 DAY) as d(day);
+                insert into canonical.stock_daily
+                select b.ts_code,c.cal_date,10,11,9,10,10,0,0,100,100
+                from canonical.stock_basic b cross join canonical.trade_calendar c
+                where c.is_open and c.cal_date between DATE '2021-11-01' and DATE '2022-02-28'
+                  and c.cal_date>=b.list_date and c.cal_date<=coalesce(b.delist_date,DATE 'infinity');
+                -- 保留早期北交所挂牌日线作为网格外事实；全天停牌和未知无成交日删除日线行。
+                delete from canonical.stock_daily where
+                    (ts_code='000001.SZ' and trade_date in ('2021-11-02','2021-11-03','2021-11-09','2021-11-10'))
+                    or (ts_code='920001.BJ' and trade_date='2021-11-16');
+                insert into canonical.suspend_daily values
+                    ('000001.SZ','2021-11-02','S',NULL),
+                    ('000001.SZ','2021-11-04','S','10:00-10:30'),
+                    ('000001.SZ','2021-11-05','S',NULL),
+                    ('000001.SZ','2021-11-08','S',NULL),('000001.SZ','2021-11-08','R',NULL),
+                    ('000001.SZ','2021-11-09','S',NULL),('000001.SZ','2021-11-09','R',NULL),
+                    ('000001.SZ','2021-11-10','S','10:00-10:30'),
+                    ('830001.BJ','2021-11-16','S',NULL);
+                insert into canonical.stk_limit
+                select case when b.ts_code='920001.BJ' then '830001.BJ' else b.ts_code end,
+                    c.cal_date,10,11,9,NULL,b.exchange
+                from canonical.stock_basic b cross join canonical.trade_calendar c
+                where c.is_open and c.cal_date between DATE '2021-11-01' and DATE '2022-02-28'
+                  and c.cal_date>=b.list_date and c.cal_date<=coalesce(b.delist_date,DATE 'infinity');
+                delete from canonical.stk_limit where ts_code='000001.SZ' and trade_date='2021-11-11';
+                update canonical.stk_limit set pre_close=NULL,up_limit=NULL,down_limit=NULL
+                where ts_code='000001.SZ' and trade_date='2021-11-24';
+                update canonical.stock_daily set high=12 where ts_code='000001.SZ' and trade_date='2021-11-12';
+                update canonical.stock_daily set low=8 where ts_code='000001.SZ' and trade_date='2021-12-02';
+                update canonical.stock_daily set open=11,high=11,low=11,close=11
+                where ts_code='000001.SZ' and trade_date='2021-11-15';
+                update canonical.stock_daily set open=9,high=9,low=9,close=9
+                where ts_code='000001.SZ' and trade_date='2021-11-16';
+                update canonical.stock_daily set close=11 where ts_code='000001.SZ' and trade_date='2021-11-17';
+                update canonical.stock_daily set close=9 where ts_code='000001.SZ' and trade_date='2021-11-18';
+                update canonical.stock_daily set open=11 where ts_code='000001.SZ' and trade_date='2021-11-19';
+                update canonical.stock_daily set open=9 where ts_code='000001.SZ' and trade_date='2021-11-22';
+                update canonical.stock_daily set open=11.0000005,high=11.0000005,low=11.0000005,close=11.0000005
+                where ts_code='000001.SZ' and trade_date='2021-11-23';
+                update canonical.stock_daily set high=10.5,low=9.5 where ts_code='000001.SZ' and trade_date='2021-11-25';
+                -- 日线 vol=0 合法；不借当前生产样本的 vol>0 观察修改 has_trade 公式。
+                update canonical.stock_daily set vol=0,high=12 where ts_code='000001.SZ' and trade_date='2021-11-26';
+                insert into canonical.adj_factor select ts_code,trade_date,1 from canonical.stock_daily;
+                insert into canonical.stock_st
+                select '000002.SZ',NULL,cal_date,'ST',NULL from canonical.trade_calendar
+                where is_open and cal_date between DATE '2021-11-01' and DATE '2022-02-28';
+                insert into canonical.stock_st values
+                    ('830001.BJ',NULL,'2021-11-15','ST',NULL),('000001.SZ',NULL,'2021-11-03','ST',NULL);
+                delete from meta.coverage;
+                delete from meta.publication;
+                insert into meta.publication(dataset,unit_key,row_count,run_id)
+                select 'trade_calendar','SSE:'||strftime(cal_date,'%Y-%m-%d'),1,'fixture'
+                from canonical.trade_calendar;
+            """)
+            # 控制元数据明确标记为夹具；按实际表内行数登记，不模拟 ingestion 成功结论。
+            for name in ('stock_basic', 'bse_mapping', 'index_member_all'):
+                con.execute(f"insert into meta.publication(dataset,unit_key,row_count,run_id) select ?, 'SNAPSHOT',count(*),'fixture' from canonical.{name}", [name])
+            for name in ('stock_daily', 'adj_factor', 'suspend_daily', 'stk_limit', 'stock_st'):
+                con.execute(f"""insert into meta.publication(dataset,unit_key,row_count,run_id)
+                    select ?,strftime(c.cal_date,'%Y-%m-%d'),
+                        (select count(*) from canonical.{name} d where d.trade_date=c.cal_date),'fixture'
+                    from canonical.trade_calendar c
+                    where c.is_open and c.cal_date between DATE '2021-11-01' and DATE '2022-02-28'""", [name])
+            con.execute("insert into meta.coverage select dataset,unit_key,'PUBLISHED',publication_id,current_timestamp,NULL from meta.publication")
+
+    def test_trading_status_fields_windows_prices_and_revision(self):
+        self.seed_trading_status()
+        before = self.snapshot()
+        result = self.build(vars_dict={'trading_status_lookback_days': 0})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(before, self.snapshot())
+        results = self.run_results()
+        self.assertEqual(results['stock_trading_status_grain'], ('pass', 0))
+        self.assertEqual(results['stock_trading_status_bse_mapping_collision'], ('pass', 0))
+        self.assertEqual(results['stock_trading_status_suspend_conflict'], ('warn', 1))
+        self.assertEqual(results['stock_trading_status_limit_breach_conflict'], ('warn', 2))
+        with duckdb.connect(str(self.path)) as con:
+            # 独立静态清单同时约束列顺序和类型，不从 SQL 实现反向生成预期。
+            expected = [('ts_code','VARCHAR'),('trade_date','DATE'),('exchange','VARCHAR'),('market','VARCHAR'),
+                ('has_trade','BOOLEAN'),('trade_status','VARCHAR'),('is_suspended','BOOLEAN'),
+                ('is_suspended_20d','BOOLEAN'),('suspended_days_20d','UTINYINT'),('untraded_days_20d','UTINYINT'),
+                ('up_limit','DOUBLE'),('down_limit','DOUBLE'),('is_up_limit','BOOLEAN'),('is_down_limit','BOOLEAN'),
+                ('is_one_word_up','BOOLEAN'),('is_one_word_down','BOOLEAN'),('is_open_up_limit','BOOLEAN'),
+                ('is_open_down_limit','BOOLEAN'),('is_touch_up_limit','BOOLEAN'),('is_touch_down_limit','BOOLEAN'),
+                ('list_date','DATE'),('days_since_list','INTEGER'),('listed_trade_days','INTEGER'),
+                ('is_new_stock_60d','BOOLEAN'),('is_st','BOOLEAN')]
+            self.assertEqual([(r[0],r[1]) for r in con.execute('describe serving.stock_trading_status').fetchall()], expected)
+            self.assertEqual(con.execute("select table_type from information_schema.tables where table_schema='serving' and table_name='stock_trading_status'").fetchone()[0], 'BASE TABLE')
+            self.assertEqual(con.execute("select count(*) from serving.stock_trading_status where ts_code='000006.SZ'").fetchone()[0], 0)
+            self.assertEqual(con.execute("select count(*) from serving.stock_trading_status where ts_code='000005.SZ'").fetchone()[0], 3)
+            self.assertEqual(con.execute("select min(trade_date)::varchar from serving.stock_trading_status where exchange='BSE'").fetchone()[0], '2021-11-15')
+            self.assertEqual(con.execute("select count(*) from serving.stock_daily_panel where ts_code='920001.BJ' and trade_date<DATE '2021-11-15'").fetchone()[0], 10)
+            self.assertEqual(con.execute("select listed_trade_days,is_st from serving.stock_trading_status where ts_code='920001.BJ' and trade_date='2021-11-15'").fetchone(), (54, True))
+            self.assertEqual(con.execute("select trade_status,is_suspended_20d,suspended_days_20d from serving.stock_trading_status where ts_code='920001.BJ' and trade_date='2021-11-16'").fetchone(), ('SUSPENDED',True,None))
+            self.assertEqual(con.execute("select is_new_stock_60d,listed_trade_days from serving.stock_trading_status where ts_code='000003.SZ' and trade_date='2021-11-01'").fetchone(), (None,None))
+            self.assertEqual(con.execute("select is_new_stock_60d from serving.stock_trading_status where ts_code='000003.SZ' and trade_date='2022-02-28'").fetchone(), (False,))
+            self.assertEqual(con.execute("select days_since_list,is_new_stock_60d from serving.stock_trading_status where ts_code='000003.SZ' and trade_date in ('2021-12-28','2021-12-29') order by trade_date").fetchall(), [(119,None),(120,False)])
+            self.assertEqual(con.execute("select listed_trade_days from serving.stock_trading_status where ts_code='000004.SZ' and trade_date='2021-11-01'").fetchone(), (34,))
+            self.assertEqual(con.execute("select market,listed_trade_days,is_new_stock_60d from serving.stock_trading_status where ts_code='000002.SZ' and trade_date='2021-11-01'").fetchone(), (None,None,False))
+            # 用固定事件清单作为独立窗口 oracle，覆盖 TRUE 优先、未知、滚出窗口和新股短窗口。
+            events = {'2021-11-02':'SUSPENDED','2021-11-03':'UNTRADED_NO_SUSPEND',
+                '2021-11-04':'INTRADAY_SUSPENDED','2021-11-05':'CONFLICT',
+                '2021-11-09':'SUSPENDED','2021-11-10':'UNTRADED_NO_SUSPEND','2021-11-26':'UNTRADED_NO_SUSPEND'}
+            rows = con.execute("select trade_date::varchar,trade_status,has_trade,is_suspended,is_suspended_20d,suspended_days_20d,untraded_days_20d,listed_trade_days,is_new_stock_60d,is_st from serving.stock_trading_status where ts_code='000001.SZ' order by trade_date").fetchall()
+            states = [events.get(r[0], 'TRADED') for r in rows]
+            for i,row in enumerate(rows):
+                day,status,has_trade,suspended,roll,sc,uc,listed,new,st = row
+                with self.subTest(day=day):
+                    self.assertEqual(status, states[i])
+                    self.assertEqual(has_trade, status not in ('SUSPENDED','UNTRADED_NO_SUSPEND'))
+                    self.assertIs(suspended, True if status in ('SUSPENDED','INTRADAY_SUSPENDED') else False if status=='TRADED' else None)
+                    window = states[max(0,i-19):i+1]
+                    observed = sum(s in ('SUSPENDED','INTRADAY_SUSPENDED') for s in window)
+                    unknown = any(s in ('UNTRADED_NO_SUSPEND','CONFLICT') for s in window)
+                    self.assertIs(roll, True if observed else None if unknown else False)
+                    self.assertEqual((sc,uc), (observed,sum(s in ('SUSPENDED','UNTRADED_NO_SUSPEND') for s in window)))
+                    self.assertEqual((listed,new,st),(i+1,i<60,day=='2021-11-03'))
+            old = con.execute("select is_suspended_20d,suspended_days_20d,untraded_days_20d from serving.stock_trading_status where ts_code='000002.SZ' order by trade_date").fetchall()
+            self.assertEqual(old[:19], [(None,None,None)]*19)
+            self.assertEqual(old[19:], [(False,0,0)]*(len(old)-19))
+            # 八项价格布尔顺序：收盘上/下、一字上/下、开盘上/下、触及上/下。
+            price_cases = {
+                '2021-11-01':(False,False,False,False,False,False,True,True),
+                '2021-11-15':(True,False,True,False,True,False,True,False),
+                '2021-11-16':(False,True,False,True,False,True,False,True),
+                '2021-11-17':(True,False,False,False,False,False,True,True),
+                '2021-11-18':(False,True,False,False,False,False,True,True),
+                '2021-11-19':(False,False,False,False,True,False,True,True),
+                '2021-11-22':(False,False,False,False,False,True,True,True),
+                '2021-11-23':(True,False,True,False,True,False,True,False),
+                '2021-11-25':(False,False,False,False,False,False,False,False),
+            }
+            for day,flags in price_cases.items():
+                row = con.execute("select is_up_limit,is_down_limit,is_one_word_up,is_one_word_down,is_open_up_limit,is_open_down_limit,is_touch_up_limit,is_touch_down_limit from serving.stock_trading_status where ts_code='000001.SZ' and trade_date=?",[day]).fetchone()
+                self.assertEqual(row,flags,day)
+            for day in ('2021-11-11','2021-11-12','2021-11-24','2021-12-02'):
+                self.assertEqual(con.execute("select up_limit,down_limit,is_up_limit,is_touch_down_limit from serving.stock_trading_status where ts_code='000001.SZ' and trade_date=?",[day]).fetchone(), (None,None,None,None))
+            self.assertEqual(con.execute("select up_limit,down_limit,is_up_limit from serving.stock_trading_status where ts_code='000001.SZ' and trade_date='2021-11-26'").fetchone(), (11,9,None))
+            con.execute("insert into canonical.suspend_daily values ('000001.SZ','2021-11-05','R',NULL)")
+            # Table 不随源修订立即变化；下一次标准物化才刷新。
+            self.assertEqual(con.execute("select trade_status from serving.stock_trading_status where ts_code='000001.SZ' and trade_date='2021-11-05'").fetchone()[0], 'CONFLICT')
+        result = self.build()
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertEqual(self.run_results()['stock_trading_status_limit_breach_conflict'],('pass',0))
+        with duckdb.connect(str(self.path),read_only=True) as con:
+            self.assertEqual(con.execute("select trade_status from serving.stock_trading_status where ts_code='000001.SZ' and trade_date='2021-11-05'").fetchone()[0], 'TRADED')
+
+    def test_trading_status_new_dependencies_block_and_protect_existing_table(self):
+        result = self.build()
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        with duckdb.connect(str(self.path),read_only=True) as con:
+            old = con.execute('select * from serving.stock_trading_status order by ts_code,trade_date').fetchall()
+        # 包含前置日历和全部五张日频表；缺旧成功指针必须在模型替换之前阻断。
+        for dataset,unit in [('stock_basic','SNAPSHOT'),('bse_mapping','SNAPSHOT'),
+                ('trade_calendar','SSE:2020-03-11')]+[(d,'2020-03-12') for d in ('stock_daily','adj_factor','suspend_daily','stk_limit','stock_st')]:
+            with self.subTest(dataset=dataset,unit=unit):
+                with duckdb.connect(str(self.path)) as con:
+                    con.execute('delete from meta.coverage where dataset=? and unit_key=?',[dataset,unit])
+                result = self.build()
+                self.assertNotEqual(result.returncode,0,result.stdout+result.stderr)
+                self.assertIn('Upstream data not published',result.stdout+result.stderr)
+                with duckdb.connect(str(self.path)) as con:
+                    self.assertEqual(con.execute('select * from serving.stock_trading_status order by ts_code,trade_date').fetchall(),old)
+                    con.execute("insert into meta.coverage select dataset,unit_key,'PUBLISHED',publication_id,current_timestamp,NULL from meta.publication where dataset=? and unit_key=?",[dataset,unit])
+        # 即便 Coverage 仍成功，缺日历事实也不能静默缩短网格。
+        with duckdb.connect(str(self.path)) as con:
+            con.execute("delete from canonical.trade_calendar where cal_date='2020-03-12'")
+        result = self.build()
+        self.assertNotEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertIn('Upstream data not published',result.stdout+result.stderr)
+
+    def test_trading_status_unregistered_dates_and_mapping_collisions(self):
+        self.seed_trading_status()
+        # 业务表中混入未登记日期，即使在网格外也阻断共享构建。
+        with duckdb.connect(str(self.path)) as con:
+            con.execute("insert into canonical.stock_st values ('000001.SZ',NULL,'2022-03-01','ST',NULL)")
+        result = self.build()
+        self.assertNotEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertIn('Upstream data not published',result.stdout+result.stderr)
+        with duckdb.connect(str(self.path)) as con:
+            con.execute("delete from canonical.stock_st where trade_date='2022-03-01'")
+            # 在三个原业务键上分别制造新旧码并存；不允许聚合或重复匹配掩盖碰撞。
+            con.execute("insert into canonical.suspend_daily values ('920001.BJ','2021-11-16','S',NULL)")
+            con.execute("insert into canonical.stk_limit select '920001.BJ',trade_date,pre_close,up_limit,down_limit,asset_type,exchange from canonical.stk_limit where ts_code='830001.BJ' and trade_date='2021-11-15'")
+            con.execute("insert into canonical.stock_st values ('920001.BJ',NULL,'2021-11-15','ST',NULL)")
+        result = self.build()
+        self.assertNotEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertEqual(self.run_results()['stock_trading_status_bse_mapping_collision'],('fail',3))
+        # ERROR 数据测试不保证恢复旧 Table，遵守标准物化已确认的失败边界。
+        with duckdb.connect(str(self.path),read_only=True) as con:
+            self.assertGreater(con.execute("select count(*) from serving.stock_trading_status where ts_code='920001.BJ' and trade_date='2021-11-15'").fetchone()[0],1)
 
 
 if __name__ == '__main__':

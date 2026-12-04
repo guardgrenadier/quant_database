@@ -1,6 +1,6 @@
 # stock_trading_status 输出契约
 
-日期：2026-12-04。**状态：业务设计已确认，前置日历已补齐；dbt 模型、门禁扩展及模型验收仍待实现。** 日历完成证据见[生产实施记录](../../archive/backfills/trade-calendar-2010-2012-20261204.md)。本文根据[已确认方案与决议](../../proposals/stock-trading-status.md)整理，作为 `serving.stock_trading_status` 字段、范围和计算规则的主要维护位置。历史探查和性能观察保留在方案中，不作为永久行数阈值或本轮模型验证结果。
+日期：2026-12-04。**状态：已实现，2026-12-04 完成独立库测试与生产构建验收。** 实现与验证见[实施记录](../../archive/implementation-notes/stock-trading-status-20261204.md)。日历完成证据见[生产实施记录](../../archive/backfills/trade-calendar-2010-2012-20261204.md)。本文根据[已确认方案与决议](../../proposals/stock-trading-status.md)整理，作为 `serving.stock_trading_status` 字段、范围和计算规则的主要维护位置。历史探查和性能观察保留在方案中，不作为永久行数阈值或本轮模型验证结果。
 
 ## 定位、物化与刷新
 
@@ -10,7 +10,7 @@
 
 采用 dbt-duckdb 标准 `table` 物化，构建时按 `ORDER BY trade_date, ts_code` 排序。随[日常增量主链](../../operations/daily-incremental.md)末尾的 `dbt build` 全量重建；上游历史重抓或修订后显式重跑构建才会更新本表。不引入 dbt `incremental` 或独立 Serving Publication／Coverage。
 
-原子性限定于标准物化中单个模型的表替换事务，不约定使用某条特定 `CREATE OR REPLACE TABLE` 语句。数据测试在模型提交后执行，ERROR 使构建验收失败，但不自动恢复旧表；整个 `dbt build` 不提供跨模型及测试的原子发布保证。执行环境与已有命令见[dbt 入口](../../../dbt/README.md)，本契约所述新增模型与扩展门禁尚未实现。
+原子性限定于标准物化中单个模型的表替换事务，不约定使用某条特定 `CREATE OR REPLACE TABLE` 语句。数据测试在模型提交后执行，ERROR 使构建验收失败，但不自动恢复旧表；整个 `dbt build` 不提供跨模型及测试的原子发布保证。执行环境与已有命令见[dbt 入口](../../../dbt/README.md)；模型与字段说明见 [SQL](../../../dbt/models/stock_trading_status.sql) 和 [schema.yml](../../../dbt/models/schema.yml)。
 
 ## 上游输入与实施前置条件
 
@@ -87,7 +87,7 @@
 | `list_date` | `DATE` | 是 | 原样取 `stock_basic.list_date`。 |
 | `days_since_list` | `INTEGER` | 是 | `(trade_date - list_date)::INTEGER`，上市自然日天数（上市首日为 `0`），全历史精确非空。 |
 | `listed_trade_days` | `INTEGER` | 否 | `list_date >= min_cal_date` 时为 `(cal_idx - list_cal_idx + 1)::INTEGER`（上市首日为 `1`，含在市停牌开市日）；`list_date < min_cal_date` 时因早于同库日历起点置 `NULL`。消费方可按 `listed_trade_days <= N` 任取 5／20／60／120／250 交易日窗口。 |
-| `is_new_stock_60d` | `BOOLEAN` | 否 | 上市后的前 60 个交易日（第 1 至第 60 个交易日，含第 60 日），采用不硬编码年份的数据驱动公式：<br>- `listed_trade_days IS NOT NULL` → `listed_trade_days <= 60`；<br>- `listed_trade_days IS NULL` 且 `days_since_list >= 120` → `FALSE`（沿用已确认的 120 自然日判定分支）；<br>- 其余跨日历左界且未满 120 自然日的情形 → `NULL`。<br>按方案探查范围，生产补齐 `2010–2012` 日历后预期全库所有行均命中前两支；前置日历现已补齐，是否 **100% 非空** 仍须在建表后实际验收。隔离单元测试夹具应验证全部三支。 |
+| `is_new_stock_60d` | `BOOLEAN` | 否 | 上市后的前 60 个交易日（第 1 至第 60 个交易日，含第 60 日），采用不硬编码年份的数据驱动公式：<br>- `listed_trade_days IS NOT NULL` → `listed_trade_days <= 60`；<br>- `listed_trade_days IS NULL` 且 `days_since_list >= 120` → `FALSE`（沿用已确认的 120 自然日判定分支）；<br>- 其余跨日历左界且未满 120 自然日的情形 → `NULL`。<br>2026-12-04 生产验收全库该列 **100% 非空**，见实施记录；契约仍保留跨日历左界的 NULL 分支，隔离测试覆盖全部三支。 |
 | `is_st` | `BOOLEAN` | 是 | 当日证券是否出现在归一化后的 `canonical.stock_st` 中（门禁保证当日 `stock_st` 已 `PUBLISHED`，匹配为 `TRUE`，未匹配为 `FALSE`）。 |
 
 ---
@@ -113,7 +113,7 @@
 | `stock_trading_status_suspend_conflict` | `warn` | 输出 `trade_status = 'CONFLICT'` 的证券日明细，可按近期回看范围输出，避免反复报告历史已知冲突。 |
 | `stock_trading_status_limit_breach_conflict` | `warn` | 输出 `has_trade` 且源 `stk_limit` 被当日 `high/low` 突破而置 `NULL` 的证券日明细（监控新增日期是否出现异常源限价）。 |
 
-两项 WARN 的回看变量、默认交易日数及是否复用已有配置属于内部实现细节，实施时记录其用法，并保留全历史核查方式。回看范围不改变字段计算或 ERROR／WARN 级别，生产验收仍检查全历史冲突明细。
+两项 WARN 共用 dbt 变量 `trading_status_lookback_days`，默认 `5`，只输出最新 5 个交易日的冲突；`<= 0` 检查全历史。回看范围不改变字段计算或 ERROR／WARN 级别，首次生产验收使用 `0` 检查全历史。用法见[dbt 入口](../../../dbt/README.md)。
 
 ---
 
@@ -156,7 +156,7 @@ WHERE trade_date = DATE '2026-12-03'
 
 ## 实施验证与文档维护
 
-实现时复用现有[dbt 集成测试](../../../tests/test_dbt_serving.py)，使用独立小型测试库验证以下边界，并区分合成夹具、真实来源重放和生产观察：
+回归验证使用[dbt 集成测试](../../../tests/test_dbt_serving.py)，使用独立小型测试库验证以下边界，并区分合成夹具、真实来源重放和生产观察：
 
 - 成交与 S／R、全天与盘中 timing 的组合、状态优先级，以及合法零事件日的解释。
 - 20 日窗口的第 19／20 日、历史网格左截断、新股短窗口、停牌 TRUE 优先与未知传播；两项计数的 NULL 边界及 `0..20` 范围。
@@ -167,4 +167,4 @@ WHERE trade_date = DATE '2026-12-03'
 
 生产验收独立比较期望网格与实际键集合、总行数、字段类型、状态分布、NULL 边界及全历史冲突明细；方案中的历史数量仅供对照，不设为固定通过阈值。实际日历回填、测试、生产构建与性能测量写入带日期的实施记录，保留 Run ID、Coverage 差集、SQL、dbt 结果与证据附件；未执行或缺失的验证不得记为通过。
 
-日常执行和故障处理补入现有[日常增量手册](../../operations/daily-incremental.md)与[dbt 入口](../../../dbt/README.md)，消费说明补入[使用指南](../../guides/data-usage.md)，不为本表单独新增运维手册。实现后同步共享门禁说明、架构／导航及有时点的生产状态；本文形成不代表上述运行文档和代码已同步上线。
+日常执行和故障处理见[日常增量手册](../../operations/daily-incremental.md)与[dbt 入口](../../../dbt/README.md)，消费说明见[使用指南](../../guides/data-usage.md)，不为本表单独新增运维手册。共享门禁说明、架构／导航及有时点的生产状态已同步；实际验收范围与残余边界以实施记录为准。
