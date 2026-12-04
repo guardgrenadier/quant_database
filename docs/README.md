@@ -22,7 +22,7 @@
 - [研究使用指南](guides/data-usage.md)：Coverage、缺失、分钟状态、未知聚合和非 PIT。
 - [2026-12-03 复权因子源比较](archive/research/adj-factor-galaxy-tushare-20261203.md)：银河与 Tushare 的倍率、覆盖及历史修订观察，含原报告与证据归档；研究建议未改变现行来源契约。
 - 操作手册：[日常增量](operations/daily-incremental.md)、[分钟存储](operations/minute-storage.md)。完整冷热恢复及日常启用门禁仍待设计，不表示自动调度已启用。
-- 有时点状态：[生产部署与风险](status/production.md)、[非分钟覆盖](status/daily-gaps.md)、[分钟覆盖](status/minute-gaps.md)。报告截至各页注明的快照，并非实时盘点。
+- 有时点状态：[生产部署与风险](status/production.md)、[非分钟覆盖](status/daily-gaps.md)、[分钟覆盖](status/minute-gaps.md)、[指数权重源可用性](status/index-weight-availability.md)。报告截至各页注明的快照，并非实时盘点。
 - 待评审／待决材料：[停复牌质量方案](proposals/suspend-daily-quality.md)（U4 未批准）、[冷热备份恢复](proposals/backup-recovery.md)（U3 未定）、[北交所分钟 11:30／15:00 边界槽位](proposals/bj-minute-boundary-bars.md)（未批准）。
 
 ## 决策与历史

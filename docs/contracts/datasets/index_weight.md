@@ -2,6 +2,8 @@
 
 依据[接入契约](../../archive/originals/docs/design/index_weight_ingestion_proposal.md)、[实现说明 §5.13](../../archive/originals/docs/design/ingestion_v3.2_implementation.md)和[银河历史探查](../../archive/originals/docs/research/galaxy-amazingdata-interface-probe-2026-10-19.md)，基线 `deacfbf965dc2a222804dc3e640c71013f3e486d`。[2026-11-02 验收摘要](../../archive/originals/docs/research/index-weight-ingestion-summary-2026-11-02.json)仅核查结构及样本，本轮未重跑。
 
+**源可用性更新（2026-12-04）：** 五指数最近已收盘日均返回 `-76 / 0 行`，最新确认可用日期仅至 `2026-09-10`／`09-11`，不能按约一个月延迟解释，详见[指数权重源可用性状态](../../status/index-weight-availability.md)。这是供应商覆盖的时点观察，不改变下述契约，也不证明永久不可取。
+
 ## 范围与获取
 
 保存银河 `tgw.QueryThirdInfo / A010200005` 的单指数单日成分权重，不是 Tushare 月度权重。首版仅支持 `000016.SH`、`000300.SH`、`000905.SH`、`000906.SH`、`000852.SH`；其他指数能取得成分不代表有此权重接口。输入为显式有效 ASCII `YYYYMMDD` 起止闭区间，可选择支持名单内的指数子集，拒绝未来日期；不选则五指数。所选代码还须存在于固定的 [index_basic](index_basic.md) 成功快照。
