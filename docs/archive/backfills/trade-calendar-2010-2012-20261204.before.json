@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-12-04T12:15:48.548331+08:00",
+  "phase": "before",
+  "database": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "active_runs": [],
+  "pending_units": 0,
+  "wal_exists": false,
+  "minute_storage": {
+    "mode": "COLD_HOT",
+    "state": {
+      "cold_cutoff": "2026-09-30",
+      "cold_root": "/home/xindingtian/code/quant_data/data/stock_1min_cold",
+      "layout_version": "CANONICAL_DAILY_V1",
+      "updated_at": "2026-11-26T17:30:40.102583+08:00"
+    },
+    "pending_repairs": [],
+    "hot_rows": 55142576,
+    "daily_files": 3338,
+    "status": "OK"
+  },
+  "snapshots": {
+    "existing_calendar": {
+      "rows": 5113,
+      "sha256": "4ad9db1ff6a6e0cefa36621f3f95ea972d1da3a8e271ff34b414e717686932b0"
+    },
+    "existing_calendar_coverage": {
+      "rows": 5113,
+      "sha256": "1e5c86ae54bc9fda12c8dac5794c5b634654fc8d09a272a227554e35964b0633"
+    },
+    "existing_calendar_publications": {
+      "rows": 5209,
+      "sha256": "7dadaa265d29a2a0963003bc49fba5de531f037d80b7c653d6e266b961cb32cf"
+    },
+    "other_coverage_fingerprints": {
+      "rows": 13,
+      "sha256": "9b45edaf7faaa4eebb535004385792558b8baca4eb674b57808fcbc777ca38a4"
+    },
+    "other_publication_fingerprints": {
+      "rows": 12,
+      "sha256": "ed9575b4cb9f6355a3a0f8a4132b8422006c9e92fdca7282b06786baf3637e89"
+    },
+    "storage_state": {
+      "rows": 1,
+      "sha256": "c5497cb7d8d6bf4f53a9b4804ba71f481a26934eec7b8e9602f9f25d48db0447"
+    },
+    "daily_range": {
+      "rows": 1,
+      "sha256": "a3f8bacc7f82f6f64c035a88441fbf13a80e1b513b8382206964e07ea864c7b4"
+    },
+    "serving_objects": {
+      "rows": 2,
+      "sha256": "7f43bbd18abb7958fa95061a14382c5531aa4202da7d776d57973f36306bb98d"
+    }
+  },
+  "calendar_summary": [
+    [
+      "SSE",
+      "2013-01-01",
+      "2026-12-31",
+      5113,
+      3399
+    ]
+  ],
+  "target_rows": 0,
+  "target_coverage": [],
+  "recovery": {
+    "manifest": "/mnt/d/quant_data_backups/recovery-20261201T212654.json",
+    "status": "VERIFIED",
+    "database_sha256": "e75bf621f36223667d9559b5025c55570c7473b198eaf5163622573002d9e01e",
+    "cold_files_rehashed_this_run": false
+  },
+  "checks": {
+    "no_active_runs": true,
+    "no_pending_units": true,
+    "storage_ok": true,
+    "no_wal": true,
+    "single_known_recovery_point": true,
+    "recovery_manifest_verified": true,
+    "backup_database_hash_matches_manifest": true,
+    "credential_present": true,
+    "target_has_no_existing_facts_or_coverage": true,
+    "old_calendar_fully_published": true
+  },
+  "passed": true
+}

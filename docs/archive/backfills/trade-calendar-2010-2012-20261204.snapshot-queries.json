@@ -1,0 +1,10 @@
+{
+  "existing_calendar": "SELECT * FROM canonical.trade_calendar WHERE NOT (cal_date BETWEEN DATE '2010-01-01' AND DATE '2012-12-31') ORDER BY exchange,cal_date",
+  "existing_calendar_coverage": "SELECT * FROM meta.coverage WHERE dataset='trade_calendar' AND NOT (unit_key BETWEEN 'SSE:2010-01-01' AND 'SSE:2012-12-31') ORDER BY unit_key",
+  "existing_calendar_publications": "SELECT * FROM meta.publication WHERE dataset='trade_calendar' AND NOT (unit_key BETWEEN 'SSE:2010-01-01' AND 'SSE:2012-12-31') ORDER BY publication_id",
+  "other_coverage_fingerprints": "SELECT dataset,count(*),bit_xor(hash(unit_key,status,publication_id,updated_at,note)),sum(hash(unit_key,status,publication_id,updated_at,note)::HUGEINT) FROM meta.coverage WHERE dataset<>'trade_calendar' GROUP BY dataset ORDER BY dataset",
+  "other_publication_fingerprints": "SELECT dataset,count(*),sum(row_count::HUGEINT),bit_xor(hash(publication_id,unit_key,row_count,run_id,published_at,dispositions)),sum(hash(publication_id,unit_key,row_count,run_id,published_at,dispositions)::HUGEINT) FROM meta.publication WHERE dataset<>'trade_calendar' GROUP BY dataset ORDER BY dataset",
+  "storage_state": "SELECT * FROM storage.stock_1min_state ORDER BY singleton",
+  "daily_range": "SELECT min(trade_date),max(trade_date),count(DISTINCT trade_date) FROM canonical.stock_daily",
+  "serving_objects": "SELECT table_name,table_type FROM information_schema.tables WHERE table_schema='serving' ORDER BY table_name"
+}

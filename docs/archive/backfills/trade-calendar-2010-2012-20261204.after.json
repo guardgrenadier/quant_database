@@ -1,0 +1,167 @@
+{
+  "checked_at": "2026-12-04T12:17:34.929319+08:00",
+  "phase": "after",
+  "database": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "active_runs": [],
+  "pending_units": 0,
+  "wal_exists": false,
+  "minute_storage": {
+    "mode": "COLD_HOT",
+    "state": {
+      "cold_cutoff": "2026-09-30",
+      "cold_root": "/home/xindingtian/code/quant_data/data/stock_1min_cold",
+      "layout_version": "CANONICAL_DAILY_V1",
+      "updated_at": "2026-11-26T17:30:40.102583+08:00"
+    },
+    "pending_repairs": [],
+    "hot_rows": 55142576,
+    "daily_files": 3338,
+    "status": "OK"
+  },
+  "snapshots": {
+    "existing_calendar": {
+      "rows": 5113,
+      "sha256": "4ad9db1ff6a6e0cefa36621f3f95ea972d1da3a8e271ff34b414e717686932b0"
+    },
+    "existing_calendar_coverage": {
+      "rows": 5113,
+      "sha256": "1e5c86ae54bc9fda12c8dac5794c5b634654fc8d09a272a227554e35964b0633"
+    },
+    "existing_calendar_publications": {
+      "rows": 5209,
+      "sha256": "7dadaa265d29a2a0963003bc49fba5de531f037d80b7c653d6e266b961cb32cf"
+    },
+    "other_coverage_fingerprints": {
+      "rows": 13,
+      "sha256": "9b45edaf7faaa4eebb535004385792558b8baca4eb674b57808fcbc777ca38a4"
+    },
+    "other_publication_fingerprints": {
+      "rows": 12,
+      "sha256": "ed9575b4cb9f6355a3a0f8a4132b8422006c9e92fdca7282b06786baf3637e89"
+    },
+    "storage_state": {
+      "rows": 1,
+      "sha256": "c5497cb7d8d6bf4f53a9b4804ba71f481a26934eec7b8e9602f9f25d48db0447"
+    },
+    "daily_range": {
+      "rows": 1,
+      "sha256": "a3f8bacc7f82f6f64c035a88441fbf13a80e1b513b8382206964e07ea864c7b4"
+    },
+    "serving_objects": {
+      "rows": 2,
+      "sha256": "7f43bbd18abb7958fa95061a14382c5531aa4202da7d776d57973f36306bb98d"
+    }
+  },
+  "calendar_summary": [
+    [
+      "SSE",
+      "2010-01-01",
+      "2026-12-31",
+      6209,
+      4128
+    ]
+  ],
+  "target_rows": 1096,
+  "target_coverage": [
+    [
+      "PUBLISHED",
+      1096
+    ]
+  ],
+  "run_id": "f6de8e28-6020-4a46-b9c9-738a3acdabde",
+  "target_daily_mismatches": 0,
+  "all_calendar_gaps": 0,
+  "by_year": [
+    [
+      2010,
+      365,
+      242,
+      "2010-01-04",
+      "2010-12-31"
+    ],
+    [
+      2011,
+      365,
+      244,
+      "2011-01-04",
+      "2011-12-30"
+    ],
+    [
+      2012,
+      366,
+      243,
+      "2012-01-04",
+      "2012-12-31"
+    ]
+  ],
+  "requests": [
+    [
+      "calendar-2010",
+      1,
+      "{\"exchange\": \"SSE\", \"start_date\": \"20100101\", \"end_date\": \"20101231\"}",
+      365,
+      false,
+      200,
+      0,
+      null
+    ],
+    [
+      "calendar-2011",
+      1,
+      "{\"exchange\": \"SSE\", \"start_date\": \"20110101\", \"end_date\": \"20111231\"}",
+      365,
+      false,
+      200,
+      0,
+      null
+    ],
+    [
+      "calendar-2012",
+      1,
+      "{\"exchange\": \"SSE\", \"start_date\": \"20120101\", \"end_date\": \"20121231\"}",
+      366,
+      false,
+      200,
+      0,
+      null
+    ]
+  ],
+  "unit_summary": [
+    [
+      "PUBLISHED",
+      "COMPLETE",
+      1096,
+      1096
+    ]
+  ],
+  "publication_summary": [
+    1096,
+    1096,
+    1096
+  ],
+  "validation_checks": [],
+  "pretrade_chain_differences": 0,
+  "artifacts": [
+    "/home/xindingtian/code/quant_data/data/landing/f6de8e28-6020-4a46-b9c9-738a3acdabde",
+    "CLEANED",
+    null,
+    "[]"
+  ],
+  "checks": {
+    "no_active_runs": true,
+    "no_pending_units": true,
+    "storage_ok": true,
+    "no_wal": true,
+    "baseline_passed": true,
+    "existing_scope_unchanged": true,
+    "run_success": true,
+    "target_1096_facts": true,
+    "each_target_day_has_matching_publication": true,
+    "full_calendar_contiguous_and_published": true,
+    "all_units_complete_and_published": true,
+    "exactly_1096_new_publications": true,
+    "no_validation_errors": true,
+    "successful_landing_cleaned": true
+  },
+  "passed": true
+}
