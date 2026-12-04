@@ -1,6 +1,6 @@
 # serving.stock_5min：面向 CNN 与多周期研究的五分钟行情表设计 Spec
 
-日期：2026-12-04。**地位：设计已确认（M1–M8），已实现并完成隔离测试，生产全量构建与容量验收尚未执行。** 正式消费边界见[五分钟输出契约](../contracts/serving/stock_5min.md)。本文基于[架构概览](../architecture/overview.md)、[Meta 审计规范](../specs/meta-audit.md)、[分钟 Dataset 契约](../contracts/datasets/stock_1min.md)及[分钟存储规范](../specs/minute-storage.md)定义 `serving.stock_5min` 的职责边界、Parquet 原生编码策略、18 列输出契约与按日增量同步协议。
+日期：2026-12-04。**地位：设计已确认（M1–M8），已完成隔离测试及 2026-12-05 全量生产验收。** 正式消费边界见[五分钟输出契约](../contracts/serving/stock_5min.md)，实测证据见[生产记录](../archive/implementation-notes/stock-5min-20261205.md)。本文基于[架构概览](../architecture/overview.md)、[Meta 审计规范](../specs/meta-audit.md)、[分钟 Dataset 契约](../contracts/datasets/stock_1min.md)及[分钟存储规范](../specs/minute-storage.md)定义 `serving.stock_5min` 的职责边界、Parquet 原生编码策略、18 列输出契约与按日增量同步协议。
 
 ## 1. 架构定位：Python CLI + `storage` 状态表 + `serving` 只读 View
 
@@ -12,7 +12,7 @@
 
 ---
 
-## 2. Parquet 原生列编码与实测容量（`14.52 GiB < 15 GiB`）
+## 2. Parquet 原生列编码、设计预算与生产实测容量
 
 采用 Apache Parquet 官方规范内置标准编码（已实测当前环境 `DuckDB`、`Polars`、`PyArrow` 原生透明无损读写，读取端无需任何特殊参数）：
 
@@ -21,9 +21,9 @@
 - **`DELTA_BINARY_PACKED`：** 用于非零连续大整数 `volume`（`INT64`）；
 - **View 动态列压缩：** `vwap` 不落盘 Parquet（由 View 按 `amount / volume` 实时导出，立省 `5.04 GiB`）；`reference_price` 物理仅在 `status <> 'TRADED'` 时写入 `non_traded_ref`（`0.01 GiB`，由 View 按 `coalesce(close, non_traded_ref)` 无损导出，立省 `1.06 GiB`）。
 
-截至 `2026-12-03` 全库 `13,403,813` 个已发布证券日（`643,383,024` 行 5min 数据），跨 2014–2026 五个年份真实样本实测全量总体积为 **`14.52 GiB`（`< 15 GiB`）**。
+设计阶段记录以跨 2014–2026 五个年份的真实样本估计：截至 `2026-12-03` 的 `13,403,813` 个已发布证券日（`643,383,024` 行 5min 数据）全量约为 **`14.52 GiB`**。下文逐列体积保留这份设计样本预算，不作为当前全量实测。
 
-以上数字沿用设计阶段样本容量结论，本轮未找到对应可复跑脚本或报告，不能视为本轮实现的全库实测。首次生产构建须统计全部最终文件，验收截至上述日期的数据是否满足 `<15 GiB`；超限应报告，不得自行删列或降低精度。后续新增日期不属于这个固定历史规模的容量结论。
+2026-12-05 [正式全量验收](../archive/implementation-notes/stock-5min-20261205.md)统计了全部 3,379 个最终 Parquet：**`15,679,242,328` 字节，即 `14.602432 GiB < 15 GiB`**，全文件 SHA-256、源指纹及输出不变量核查均通过。旧样本测量未在本轮重现，实际总量以上述全量记录为准；未为容量删列或降低精度。后续新增日期不属于这个固定历史规模的容量结论；超限应报告，不得自行改变输出契约。
 
 ---
 
@@ -46,7 +46,7 @@
 
 ### 3.2 物理 Parquet 列与 `serving.stock_5min` View 输出契约
 
-| 物理文件列 | 物理类型与 Parquet 编码 | 全历史实测体积 | `serving.stock_5min` View 输出列与语义 |
+| 物理文件列 | 物理类型与 Parquet 编码 | 设计样本估算体积 | `serving.stock_5min` View 输出列与语义 |
 |---|---|---:|---|
 | *(Hive 分区目录)* | `trade_date=YYYY-MM-DD` | `0.00 GiB` | `trade_date` (`DATE NOT NULL`) |
 | `ts_code` | `STRING` (`RLE_DICTIONARY`) | `0.04 GiB` | `ts_code` (`VARCHAR NOT NULL`，北交所为 `920xxx.BJ`) |
@@ -65,7 +65,7 @@
 | `rv_up_1m` | `FLOAT32` (`BYTE_STREAM_SPLIT`) | `1.80 GiB` | `rv_up_1m`（阶段一连续槽的上行半方差 $\sum_{r_{1\text{m}}>0} r_{1\text{m}}^2$；锚点与缺失条件同 `rv_1m`） |
 | `hl_order` | `INT8` (`RLE_DICTIONARY`) | `0.23 GiB` | `hl_order`（`high_offset - low_offset` $\in [-4, 4]$，并列极值均取最早出现的槽位 `slot_offset ASC`，一字平盘恒为 `0`；非 `'TRADED'` 为 `NULL`） |
 | `traded_bar_cnt` | `UINT8` (`RLE_DICTIONARY`) | `0.07 GiB` | `traded_bar_cnt`（`0..5`，桶内 5 个标准 1min 槽位中 `'TRADED'` 的个数，首桶第 `0` 槽含合并后的 `09:25`；严格满足 `status='TRADED' ⇔ traded_bar_cnt ∈ [1..5]`） |
-| **定稿总计** | **16 物理列 → View 18 列** | **`14.52 GiB`** | **满足 `< 15 GiB` 硬约束并覆盖六大正交微观维度** |
+| **定稿总计** | **16 物理列 → View 18 列** | **`14.52 GiB`（设计估算）** | **实际全量 `14.602432 GiB`，满足 `< 15 GiB` 硬约束** |
 
 `serving.stock_5min` View 固定输出列顺序（共 18 列）：
 `ts_code, trade_date, bar_time, status, open, high, low, close, reference_price, vwap, twap_1m, volume, signed_volume, amount, rv_1m, rv_up_1m, hl_order, traded_bar_cnt`。
@@ -103,7 +103,7 @@
 - **M1（已确认）：** 全周期统一按日 Parquet（不设 DuckDB 5min 热表）＋ `serving.stock_5min` 只读 View。
 - **M2（已确认）：** 三阶段分层聚合——北交所 `11:30 -> 11:29`、`15:00 -> 14:59` 前置对齐；合入 `09:25` 前计算连续时段 `rv_1m / rv_up_1m` 及逐槽独立定向的 `signed_volume`；`09:25` 合入第 `0` 槽后聚合固定 **48 根／股票日** 包络与计数。
 - **M3（已确认）：** 采用 `Python CLI (minute-5min) + storage.stock_5min_* + serving.stock_5min View` 架构，不写入 `meta.*` 七表、不绑定 `dbt build`。
-- **M4（已确认）：** 四列全上（`signed_volume`、`twap_1m`、`rv_up_1m`、`hl_order`），冻结为物理 16 列／View 18 列（全历史实测 `14.52 GiB < 15 GiB`）。
+- **M4（已确认）：** 四列全上（`signed_volume`、`twap_1m`、`rv_up_1m`、`hl_order`），冻结为物理 16 列／View 18 列及 `<15 GiB` 历史容量要求；设计样本估算 `14.52 GiB`，正式全量实测 `14.602432 GiB`。
 - **M5（已确认）：** 首桶 `09:25` 集合竞价成交量采纳全量归属口径 A——按相对 `pre_close` 涨跌计入首桶 `signed_volume`（缺 `pre_close` 时严格传播 `NULL`，不做静默回退）。
 - **M6（本轮确认）：** 保留收益公式，剥离 `09:25` 开盘竞价跳空；无竞价成交则以 `pre_close` 为连续时段初始锚点。
 - **M7（本轮确认）：** 三处状态聚合统一优先级；TWAP/RV 资格均在首槽合并前固定，竞价不能使停牌分钟进入统计。

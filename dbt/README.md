@@ -2,6 +2,8 @@
 
 本项目使用锁定的 dbt Core 和 dbt-duckdb，在已发布的 Canonical 上建立 `serving` View 与 Table。模型语义见[日线研究面板](../docs/contracts/serving/stock_daily_panel.md)、[分钟参考价](../docs/contracts/serving/stock_1min_with_reference.md)及[日终交易状态](../docs/contracts/serving/stock_trading_status.md)。
 
+[五分钟行情](../docs/contracts/serving/stock_5min.md)由独立 Python CLI `minute-5min sync/status/verify` 维护，2026-12-05 已完成全量生产验收；`dbt build` 不构建或刷新它。日常需在 dbt 完成后串行 sync／verify，见[日常增量手册](../docs/operations/daily-incremental.md)。
+
 ## 环境与执行
 
 从仓库根目录操作。依赖列于 `pyproject.toml` 和 `uv.lock`，新环境按项目入口使用 `uv sync --frozen`；已安装环境可用下列 `--no-sync` 命令。无需 `dbt deps`，未配置外部 dbt 包；dbt 不自动加载 `.env`，也不需要供应商凭据。

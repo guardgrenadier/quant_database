@@ -1,6 +1,6 @@
 # 五分钟行情与微观特征
 
-`serving.stock_5min` 是由 `minute-5min sync` 管理的只读 View，消费当前已发布的 [stock_1min](../datasets/stock_1min.md) 和当日已发布的 [stock_daily](../datasets/stock_daily.md)。业务计算、物理编码、状态表和同步协议见[五分钟设计 Spec](../../proposals/stock-5min.md)。实现已完成隔离测试；生产全量构建和 `<15 GiB` 历史容量验收尚未执行。
+`serving.stock_5min` 是由 `minute-5min sync` 管理的只读 View，消费当前已发布的 [stock_1min](../datasets/stock_1min.md) 和当日已发布的 [stock_daily](../datasets/stock_daily.md)。业务计算、物理编码、状态表和同步协议见[五分钟设计 Spec](../../proposals/stock-5min.md)。2026-12-05 已完成[生产全量构建及验收](../../archive/implementation-notes/stock-5min-20261205.md)：覆盖至 2026-12-03，共 643,383,024 行、3,379 个日文件，实测 14.6024 GiB，全文件哈希与当前上游指纹验证通过。该时点结论不代替后续 sync／verify。
 
 ## 输出与粒度
 

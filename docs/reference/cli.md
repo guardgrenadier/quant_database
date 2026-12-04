@@ -1,6 +1,6 @@
 # 正式 CLI 参考
 
-本文按 [CLI 源码](../../src/quant_data/__main__.py)整理；原有入口基线为 `deacfbf965dc2a222804dc3e640c71013f3e486d`，`minute-5min` 于 2026-12-04 新增并使用临时库验证，未执行生产构建或读取凭据。入口为 `uv run --frozen python -m quant_data`；各 Dataset 的语义、依赖与业务边界见对应契约，操作顺序见[日常运维](../operations/daily-incremental.md)和[分钟存储运维](../operations/minute-storage.md)。
+本文按 [CLI 源码](../../src/quant_data/__main__.py)整理；原有入口基线为 `deacfbf965dc2a222804dc3e640c71013f3e486d`，`minute-5min` 于 2026-12-04 新增，2026-12-05 已完成[生产全量验收](../archive/implementation-notes/stock-5min-20261205.md)，未使用供应商凭据。入口为 `uv run --frozen python -m quant_data`；各 Dataset 的语义、依赖与业务边界见对应契约，操作顺序见[日常运维](../operations/daily-incremental.md)和[分钟存储运维](../operations/minute-storage.md)。
 
 ## ingest
 

@@ -1,0 +1,956 @@
+{
+  "status": "ACCEPTED",
+  "started_at": "2026-12-04T22:43:02.326589+08:00",
+  "completed_at": "2026-12-05T01:01:30.744288+08:00",
+  "git_commit": "de603f4b05fe7c6e94c0145977e57a825dda9507",
+  "database": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "root": "/home/xindingtian/code/quant_data/data/stock_5min",
+  "versions": {
+    "duckdb": "1.5.6",
+    "pyarrow": "24.0.0",
+    "polars": "2.0.0",
+    "dbt-core": "1.12.5",
+    "dbt-duckdb": "1.11.0"
+  },
+  "authority_backup": "recovery-20261201T212654 VERIFIED; reused, not rotated",
+  "preflight_completed_at": "2026-12-04T22:43:28.985275+08:00",
+  "pilots_completed_at": "2026-12-04T22:43:51.003972+08:00",
+  "full_sync_completed_at": "2026-12-05T00:59:43.810534+08:00",
+  "verification_completed_at": "2026-12-05T01:00:48.173595+08:00",
+  "authority_unchanged": true,
+  "pilot_acceptance": {
+    "checked_at": "2026-12-04T22:45:08.407228+08:00",
+    "days": [
+      {
+        "trade_date": "2019-11-14",
+        "units": 3716,
+        "row_count": 178368,
+        "bytes": 4153960,
+        "file_sha256": "09ef0546bb3f6e69242bfa05bb4f5f221e050f95b38c415a588ce56ac222b6eb"
+      },
+      {
+        "trade_date": "2026-09-30",
+        "units": 5572,
+        "row_count": 267456,
+        "bytes": 6943629,
+        "file_sha256": "f46fc019f9bec53c68264de1ec3034924aae564705b12494ad12c117f2ed5599"
+      },
+      {
+        "trade_date": "2026-12-03",
+        "units": 5583,
+        "row_count": 267984,
+        "bytes": 6929086,
+        "file_sha256": "81c43e842e18f1902347323359eb07a94cc915c857224282d432c4bc0fc2c725"
+      }
+    ],
+    "samples": [
+      {
+        "trade_date": "2019-11-14",
+        "ts_code": "600747.SH",
+        "case": "known_unknown_amount",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "600747.SH",
+          "trade_date": "2019-11-14",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 0.25,
+          "high": 0.26,
+          "low": 0.25,
+          "close": 0.25,
+          "reference_price": 0.25,
+          "vwap": 0.2503071633413249,
+          "twap_1m": 0.25,
+          "volume": 718673,
+          "signed_volume": 0,
+          "amount": 179889.0,
+          "rv_1m": 0.0,
+          "rv_up_1m": 0.0,
+          "hl_order": 0,
+          "traded_bar_cnt": 5
+        }
+      },
+      {
+        "trade_date": "2019-11-14",
+        "ts_code": "002336.SZ",
+        "case": "auction_only_first_bucket",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "002336.SZ",
+          "trade_date": "2019-11-14",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 4.949999809265137,
+          "high": 4.949999809265137,
+          "low": 4.949999809265137,
+          "close": 4.949999809265137,
+          "reference_price": 4.949999809265137,
+          "vwap": 4.95,
+          "twap_1m": 4.949999809265137,
+          "volume": 2000,
+          "signed_volume": -2000,
+          "amount": 9900.0,
+          "rv_1m": 0.0,
+          "rv_up_1m": 0.0,
+          "hl_order": 0,
+          "traded_bar_cnt": 1
+        }
+      },
+      {
+        "trade_date": "2019-11-14",
+        "ts_code": "000018.SZ",
+        "case": "all_suspended",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "000018.SZ",
+          "trade_date": "2019-11-14",
+          "bar_time": "09:30:00",
+          "status": "SUSPENDED",
+          "open": null,
+          "high": null,
+          "low": null,
+          "close": null,
+          "reference_price": null,
+          "vwap": null,
+          "twap_1m": null,
+          "volume": 0,
+          "signed_volume": 0,
+          "amount": 0.0,
+          "rv_1m": null,
+          "rv_up_1m": null,
+          "hl_order": null,
+          "traded_bar_cnt": 0
+        }
+      },
+      {
+        "trade_date": "2019-11-14",
+        "ts_code": "000010.SZ",
+        "case": "without_auction",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "000010.SZ",
+          "trade_date": "2019-11-14",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 3.4100000858306885,
+          "high": 3.4200000762939453,
+          "low": 3.4100000858306885,
+          "close": 3.4100000858306885,
+          "reference_price": 3.4100000858306885,
+          "vwap": 3.419090909090909,
+          "twap_1m": 3.4119999408721924,
+          "volume": 5500,
+          "signed_volume": 5300,
+          "amount": 18805.0,
+          "rv_1m": 2.577467057562899e-05,
+          "rv_up_1m": 1.7199981812154874e-05,
+          "hl_order": 1,
+          "traded_bar_cnt": 3
+        }
+      },
+      {
+        "trade_date": "2026-09-30",
+        "ts_code": "000016.SZ",
+        "case": "all_suspended",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "000016.SZ",
+          "trade_date": "2026-09-30",
+          "bar_time": "09:30:00",
+          "status": "SUSPENDED",
+          "open": null,
+          "high": null,
+          "low": null,
+          "close": null,
+          "reference_price": null,
+          "vwap": null,
+          "twap_1m": null,
+          "volume": 0,
+          "signed_volume": 0,
+          "amount": 0.0,
+          "rv_1m": null,
+          "rv_up_1m": null,
+          "hl_order": null,
+          "traded_bar_cnt": 0
+        }
+      },
+      {
+        "trade_date": "2026-09-30",
+        "ts_code": "002571.SZ",
+        "case": "without_auction",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "002571.SZ",
+          "trade_date": "2026-09-30",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 10.68,
+          "high": 10.73,
+          "low": 10.54,
+          "close": 10.57,
+          "reference_price": 10.57,
+          "vwap": 10.621643579183827,
+          "twap_1m": 10.631999969482422,
+          "volume": 534200,
+          "signed_volume": -316400,
+          "amount": 5674082.0,
+          "rv_1m": 6.952380499569699e-05,
+          "rv_up_1m": 2.189740007452201e-05,
+          "hl_order": -4,
+          "traded_bar_cnt": 5
+        }
+      },
+      {
+        "trade_date": "2026-09-30",
+        "ts_code": "920000.BJ",
+        "case": "bj_boundary",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "920000.BJ",
+          "trade_date": "2026-09-30",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 14.21,
+          "high": 14.41,
+          "low": 14.21,
+          "close": 14.41,
+          "reference_price": 14.41,
+          "vwap": 14.296308957872368,
+          "twap_1m": 14.338000297546387,
+          "volume": 91294,
+          "signed_volume": 1570,
+          "amount": 1305167.23,
+          "rv_1m": 0.00013107094855513424,
+          "rv_up_1m": 0.00012663569941651076,
+          "hl_order": 3,
+          "traded_bar_cnt": 5
+        }
+      },
+      {
+        "trade_date": "2026-12-03",
+        "ts_code": "002932.SZ",
+        "case": "auction_only_first_bucket",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "002932.SZ",
+          "trade_date": "2026-12-03",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 14.77,
+          "high": 14.77,
+          "low": 14.77,
+          "close": 14.77,
+          "reference_price": 14.77,
+          "vwap": 14.77,
+          "twap_1m": 14.770000457763672,
+          "volume": 6200,
+          "signed_volume": 6200,
+          "amount": 91574.0,
+          "rv_1m": 0.0,
+          "rv_up_1m": 0.0,
+          "hl_order": 0,
+          "traded_bar_cnt": 1
+        }
+      },
+      {
+        "trade_date": "2026-12-03",
+        "ts_code": "000877.SZ",
+        "case": "all_suspended",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "000877.SZ",
+          "trade_date": "2026-12-03",
+          "bar_time": "09:30:00",
+          "status": "SUSPENDED",
+          "open": null,
+          "high": null,
+          "low": null,
+          "close": null,
+          "reference_price": null,
+          "vwap": null,
+          "twap_1m": null,
+          "volume": 0,
+          "signed_volume": 0,
+          "amount": 0.0,
+          "rv_1m": null,
+          "rv_up_1m": null,
+          "hl_order": null,
+          "traded_bar_cnt": 0
+        }
+      },
+      {
+        "trade_date": "2026-12-03",
+        "ts_code": "001226.SZ",
+        "case": "without_auction",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "001226.SZ",
+          "trade_date": "2026-12-03",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 41.34,
+          "high": 41.74,
+          "low": 40.91,
+          "close": 40.99,
+          "reference_price": 40.99,
+          "vwap": 41.16297018348624,
+          "twap_1m": 41.0620002746582,
+          "volume": 87200,
+          "signed_volume": -43700,
+          "amount": 3589411.0,
+          "rv_1m": 3.732084223884158e-05,
+          "rv_up_1m": 0.0,
+          "hl_order": -1,
+          "traded_bar_cnt": 5
+        }
+      },
+      {
+        "trade_date": "2026-12-03",
+        "ts_code": "920000.BJ",
+        "case": "bj_boundary",
+        "bars_checked": 48,
+        "first_bar": {
+          "ts_code": "920000.BJ",
+          "trade_date": "2026-12-03",
+          "bar_time": "09:30:00",
+          "status": "TRADED",
+          "open": 10.28,
+          "high": 10.28,
+          "low": 10.07,
+          "close": 10.16,
+          "reference_price": 10.16,
+          "vwap": 10.162897822445562,
+          "twap_1m": 10.144000053405762,
+          "volume": 15522,
+          "signed_volume": -2257,
+          "amount": 157748.5,
+          "rv_1m": 0.0004323579778429121,
+          "rv_up_1m": 7.916969479992986e-05,
+          "hl_order": -1,
+          "traded_bar_cnt": 5
+        }
+      }
+    ],
+    "status": "PASS"
+  },
+  "full_acceptance": {
+    "checked_at": "2026-12-05T01:00:54.337390+08:00",
+    "expected_units": 13403813,
+    "expected_days": 3379,
+    "expected_rows": 643383024,
+    "first_day": "2013-01-04",
+    "last_day": "2026-12-03",
+    "files": 3379,
+    "bytes": 15679242328,
+    "GiB": 14.602432332932949,
+    "capacity_limit_bytes": 16106127360,
+    "capacity_passed": true,
+    "schema": [
+      [
+        "ts_code",
+        "VARCHAR"
+      ],
+      [
+        "trade_date",
+        "DATE"
+      ],
+      [
+        "bar_time",
+        "TIME"
+      ],
+      [
+        "status",
+        "VARCHAR"
+      ],
+      [
+        "open",
+        "DOUBLE"
+      ],
+      [
+        "high",
+        "DOUBLE"
+      ],
+      [
+        "low",
+        "DOUBLE"
+      ],
+      [
+        "close",
+        "DOUBLE"
+      ],
+      [
+        "reference_price",
+        "DOUBLE"
+      ],
+      [
+        "vwap",
+        "DOUBLE"
+      ],
+      [
+        "twap_1m",
+        "FLOAT"
+      ],
+      [
+        "volume",
+        "BIGINT"
+      ],
+      [
+        "signed_volume",
+        "BIGINT"
+      ],
+      [
+        "amount",
+        "DOUBLE"
+      ],
+      [
+        "rv_1m",
+        "FLOAT"
+      ],
+      [
+        "rv_up_1m",
+        "FLOAT"
+      ],
+      [
+        "hl_order",
+        "TINYINT"
+      ],
+      [
+        "traded_bar_cnt",
+        "UTINYINT"
+      ]
+    ],
+    "state_totals": [
+      3379,
+      13403813,
+      643383024,
+      "2013-01-04",
+      "2026-12-03"
+    ],
+    "status_distribution": [
+      {
+        "status": "NO_TRADE",
+        "rows": 2982064,
+        "volume": 0,
+        "unknown_amount": 0,
+        "unknown_direction": 0,
+        "unknown_twap": 0,
+        "unknown_rv": 0
+      },
+      {
+        "status": "SUSPENDED",
+        "rows": 16620479,
+        "volume": 0,
+        "unknown_amount": 0,
+        "unknown_direction": 0,
+        "unknown_twap": 16620479,
+        "unknown_rv": 16620479
+      },
+      {
+        "status": "TRADED",
+        "rows": 623780481,
+        "volume": 221686915739297,
+        "unknown_amount": 36,
+        "unknown_direction": 0,
+        "unknown_twap": 204,
+        "unknown_rv": 204
+      }
+    ],
+    "global_summary_seconds": 9.958,
+    "invalid_rows": 0,
+    "trading_status": [
+      13417027,
+      "2013-01-04",
+      "2026-12-03"
+    ],
+    "active_runs": 0,
+    "pending_units": 0,
+    "wal_exists": false,
+    "status": "PASS"
+  },
+  "environment": {
+    "python": "3.13.13",
+    "logical_cpus": 32,
+    "memory_bytes": 16644239360
+  },
+  "fingerprint_sql": "SELECT count(*),bit_xor(hash(t)) FROM {table} AS t",
+  "source_cold_identity_check": "File paths, sizes and mtime_ns; source cold contents were not rehashed in this deployment.",
+  "before": {
+    "checked_at": "2026-12-04T22:43:09.353702+08:00",
+    "fingerprints": {
+      "canonical.adj_factor": [
+        13418605,
+        14696785143129352796
+      ],
+      "canonical.bse_mapping": [
+        248,
+        17908443359584817081
+      ],
+      "canonical.daily_basic": [
+        13066134,
+        4412213299202184061
+      ],
+      "canonical.index_basic": [
+        793,
+        8982570969334933989
+      ],
+      "canonical.index_daily": [
+        1782832,
+        10242241600125597008
+      ],
+      "canonical.index_member_all": [
+        7932,
+        8233923907713442130
+      ],
+      "canonical.index_weight": [
+        0,
+        null
+      ],
+      "canonical.stk_limit": [
+        13512195,
+        11600741395758470499
+      ],
+      "canonical.stock_1min_hot": [
+        55142576,
+        5679135352496641613
+      ],
+      "canonical.stock_basic": [
+        5932,
+        5172395039524046192
+      ],
+      "canonical.stock_daily": [
+        13156803,
+        16355440592012989583
+      ],
+      "canonical.stock_st": [
+        404080,
+        8030787084404935082
+      ],
+      "canonical.suspend_daily": [
+        412268,
+        9498347014383931678
+      ],
+      "canonical.trade_calendar": [
+        6209,
+        12788673925285989004
+      ],
+      "meta.coverage": [
+        16123066,
+        2921135719183487334
+      ],
+      "meta.publication": [
+        16131758,
+        16134075531424042375
+      ],
+      "meta.request_attempt": [
+        1009555,
+        3792557520461321136
+      ],
+      "meta.run": [
+        8169,
+        421155899205420494
+      ],
+      "meta.run_dependency": [
+        96466,
+        3421991098081565096
+      ],
+      "meta.run_unit": [
+        17654683,
+        12010076203108309350
+      ],
+      "meta.validation_check": [
+        763994,
+        6971661436822068972
+      ],
+      "serving.stock_trading_status": [
+        13417027,
+        3102281057198133215
+      ],
+      "storage.stock_1min_state": [
+        1,
+        17141686261217748018
+      ]
+    },
+    "minute_state": {
+      "cold_cutoff": "2026-09-30",
+      "cold_root": "/home/xindingtian/code/quant_data/data/stock_1min_cold",
+      "layout_version": "CANONICAL_DAILY_V1",
+      "updated_at": "2026-11-26T17:30:40.102583+08:00"
+    },
+    "published_minute_coverage": [
+      13403813,
+      3379,
+      "2013-01-04",
+      "2026-12-03"
+    ],
+    "cold_file_metadata_sha256": "a101c0de0c89adcd68571c664a29eb89b2002ffaaf21d619341ad4dc9487698b",
+    "wal_exists": false,
+    "cold_files": 3338
+  },
+  "after": {
+    "checked_at": "2026-12-05T01:00:48.170213+08:00",
+    "fingerprints": {
+      "canonical.adj_factor": [
+        13418605,
+        14696785143129352796
+      ],
+      "canonical.bse_mapping": [
+        248,
+        17908443359584817081
+      ],
+      "canonical.daily_basic": [
+        13066134,
+        4412213299202184061
+      ],
+      "canonical.index_basic": [
+        793,
+        8982570969334933989
+      ],
+      "canonical.index_daily": [
+        1782832,
+        10242241600125597008
+      ],
+      "canonical.index_member_all": [
+        7932,
+        8233923907713442130
+      ],
+      "canonical.index_weight": [
+        0,
+        null
+      ],
+      "canonical.stk_limit": [
+        13512195,
+        11600741395758470499
+      ],
+      "canonical.stock_1min_hot": [
+        55142576,
+        5679135352496641613
+      ],
+      "canonical.stock_basic": [
+        5932,
+        5172395039524046192
+      ],
+      "canonical.stock_daily": [
+        13156803,
+        16355440592012989583
+      ],
+      "canonical.stock_st": [
+        404080,
+        8030787084404935082
+      ],
+      "canonical.suspend_daily": [
+        412268,
+        9498347014383931678
+      ],
+      "canonical.trade_calendar": [
+        6209,
+        12788673925285989004
+      ],
+      "meta.coverage": [
+        16123066,
+        2921135719183487334
+      ],
+      "meta.publication": [
+        16131758,
+        16134075531424042375
+      ],
+      "meta.request_attempt": [
+        1009555,
+        3792557520461321136
+      ],
+      "meta.run": [
+        8169,
+        421155899205420494
+      ],
+      "meta.run_dependency": [
+        96466,
+        3421991098081565096
+      ],
+      "meta.run_unit": [
+        17654683,
+        12010076203108309350
+      ],
+      "meta.validation_check": [
+        763994,
+        6971661436822068972
+      ],
+      "serving.stock_trading_status": [
+        13417027,
+        3102281057198133215
+      ],
+      "storage.stock_1min_state": [
+        1,
+        17141686261217748018
+      ]
+    },
+    "minute_state": {
+      "cold_cutoff": "2026-09-30",
+      "cold_root": "/home/xindingtian/code/quant_data/data/stock_1min_cold",
+      "layout_version": "CANONICAL_DAILY_V1",
+      "updated_at": "2026-11-26T17:30:40.102583+08:00"
+    },
+    "published_minute_coverage": [
+      13403813,
+      3379,
+      "2013-01-04",
+      "2026-12-03"
+    ],
+    "cold_file_metadata_sha256": "a101c0de0c89adcd68571c664a29eb89b2002ffaaf21d619341ad4dc9487698b",
+    "wal_exists": false,
+    "cold_files": 3338
+  },
+  "commands": [
+    {
+      "name": "minute_storage_preflight",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "python",
+        "-m",
+        "quant_data",
+        "minute-storage",
+        "verify",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb"
+      ],
+      "started_at": "2026-12-04T22:43:09.362885+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-04T22:43:17.163064+08:00",
+      "seconds": 7.796,
+      "result": {
+        "status": "OK",
+        "mode": "COLD_HOT",
+        "state": {
+          "cold_cutoff": "2026-09-30",
+          "cold_root": "/home/xindingtian/code/quant_data/data/stock_1min_cold",
+          "layout_version": "CANONICAL_DAILY_V1",
+          "updated_at": "2026-11-26T17:30:40.102583+08:00"
+        },
+        "errors": [],
+        "pending_repairs": [],
+        "files_count": 3338
+      }
+    },
+    {
+      "name": "trading_status_revalidation",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "dbt",
+        "test",
+        "--project-dir",
+        "dbt",
+        "--profiles-dir",
+        "dbt",
+        "--select",
+        "stock_trading_status",
+        "--vars",
+        "{\"trading_status_lookback_days\":0}",
+        "--no-use-colors"
+      ],
+      "started_at": "2026-12-04T22:43:17.185220+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-04T22:43:28.975458+08:00",
+      "seconds": 11.775,
+      "invocation_id": "516fb533-17e6-44b1-9009-7815e62f019f",
+      "results": [
+        {
+          "id": "operation.quant_data.quant_data-on-run-start-0",
+          "status": "success",
+          "failures": 0
+        },
+        {
+          "id": "test.quant_data.stock_trading_status_bse_mapping_collision",
+          "status": "pass",
+          "failures": 0
+        },
+        {
+          "id": "test.quant_data.stock_trading_status_grain",
+          "status": "pass",
+          "failures": 0
+        },
+        {
+          "id": "test.quant_data.stock_trading_status_limit_breach_conflict",
+          "status": "warn",
+          "failures": 88
+        },
+        {
+          "id": "test.quant_data.stock_trading_status_suspend_conflict",
+          "status": "warn",
+          "failures": 40
+        }
+      ]
+    },
+    {
+      "name": "pilot_20191114",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "python",
+        "-m",
+        "quant_data",
+        "minute-5min",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--root",
+        "/home/xindingtian/code/quant_data/data/stock_5min",
+        "--start-date",
+        "20191114",
+        "--end-date",
+        "20191114"
+      ],
+      "started_at": "2026-12-04T22:43:37.509124+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-04T22:43:41.635722+08:00",
+      "seconds": 4.116,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/stock_5min",
+        "removed_days": [],
+        "row_count": 178368,
+        "updated_days_count": 1,
+        "skipped_days_count": 0
+      }
+    },
+    {
+      "name": "pilot_20260930",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "python",
+        "-m",
+        "quant_data",
+        "minute-5min",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--root",
+        "/home/xindingtian/code/quant_data/data/stock_5min",
+        "--start-date",
+        "20260930",
+        "--end-date",
+        "20260930"
+      ],
+      "started_at": "2026-12-04T22:43:41.645757+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-04T22:43:46.600599+08:00",
+      "seconds": 4.945,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/stock_5min",
+        "removed_days": [],
+        "row_count": 445824,
+        "updated_days_count": 1,
+        "skipped_days_count": 0
+      }
+    },
+    {
+      "name": "pilot_20261203",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "python",
+        "-m",
+        "quant_data",
+        "minute-5min",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--root",
+        "/home/xindingtian/code/quant_data/data/stock_5min",
+        "--start-date",
+        "20261203",
+        "--end-date",
+        "20261203"
+      ],
+      "started_at": "2026-12-04T22:43:46.610967+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-04T22:43:50.994265+08:00",
+      "seconds": 4.374,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/stock_5min",
+        "removed_days": [],
+        "row_count": 713808,
+        "updated_days_count": 1,
+        "skipped_days_count": 0
+      }
+    },
+    {
+      "name": "full_sync",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "python",
+        "-m",
+        "quant_data",
+        "minute-5min",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb"
+      ],
+      "started_at": "2026-12-04T22:45:41.097771+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-05T00:59:43.685705+08:00",
+      "seconds": 7849.974,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/stock_5min",
+        "removed_days": [],
+        "row_count": 643383024,
+        "updated_days_count": 3376,
+        "skipped_days_count": 3
+      }
+    },
+    {
+      "name": "five_minute_verify",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "python",
+        "-m",
+        "quant_data",
+        "minute-5min",
+        "verify",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--with-hashes"
+      ],
+      "started_at": "2026-12-05T00:59:58.716760+08:00",
+      "returncode": 0,
+      "finished_at": "2026-12-05T01:00:42.400801+08:00",
+      "seconds": 43.666,
+      "result": {
+        "status": "OK",
+        "config": {
+          "root_path": "/home/xindingtian/code/quant_data/data/stock_5min",
+          "layout_version": "SERVING_5MIN_DAILY_V1",
+          "updated_at": "2026-12-04T22:43:38.577548+08:00"
+        },
+        "registered_days": 3379,
+        "daily_files": 3379,
+        "row_count": 643383024,
+        "view_exists": true,
+        "synchronization": "UP_TO_DATE",
+        "stale_or_missing_days": [],
+        "orphan_files": [],
+        "errors": []
+      }
+    }
+  ],
+  "local_evidence_directory": "/home/xindingtian/code/quant_data/data/probes/stock_5min_deploy_20261204"
+}
