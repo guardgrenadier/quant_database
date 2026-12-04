@@ -13,7 +13,7 @@
 - 完整快照：[stock_basic](contracts/datasets/stock_basic.md)、[index_basic](contracts/datasets/index_basic.md)、[index_member_all](contracts/datasets/index_member_all.md)、[bse_mapping](contracts/datasets/bse_mapping.md)。
 - 日期与股票日集合：[trade_calendar](contracts/datasets/trade_calendar.md)、[suspend_daily](contracts/datasets/suspend_daily.md)、[stock_st](contracts/datasets/stock_st.md)、[stock_daily](contracts/datasets/stock_daily.md)、[daily_basic](contracts/datasets/daily_basic.md)、[adj_factor](contracts/datasets/adj_factor.md)、[stk_limit](contracts/datasets/stk_limit.md)。
 - 指数与分钟：[index_daily](contracts/datasets/index_daily.md)、[index_weight](contracts/datasets/index_weight.md)、[stock_1min](contracts/datasets/stock_1min.md)；来源转换：[银河分钟](contracts/sources/galaxy-minute.md)、[本地分钟 Parquet](contracts/sources/local-minute-parquet.md)。
-- 输出契约：[日线研究面板](contracts/serving/stock_daily_panel.md)、[分钟参考价](contracts/serving/stock_1min_with_reference.md)、[股票日频交易状态](contracts/serving/stock_trading_status.md)。
+- 输出契约：[日线研究面板](contracts/serving/stock_daily_panel.md)、[分钟参考价](contracts/serving/stock_1min_with_reference.md)、[五分钟行情](contracts/serving/stock_5min.md)、[股票日频交易状态](contracts/serving/stock_trading_status.md)。
 
 `stk_limit` 的源 NULL／部分零值政策（U1）及分钟无须扣减的 09:30 零额范围（U2）在各契约中有据待决，不妨碍其他规则阅读。
 
@@ -23,7 +23,7 @@
 - [2026-12-03 复权因子源比较](archive/research/adj-factor-galaxy-tushare-20261203.md)：银河与 Tushare 的倍率、覆盖及历史修订观察，含原报告与证据归档；研究建议未改变现行来源契约。
 - 操作手册：[日常增量](operations/daily-incremental.md)、[分钟存储](operations/minute-storage.md)。完整冷热恢复及日常启用门禁仍待设计，不表示自动调度已启用。
 - 有时点状态：[生产部署与风险](status/production.md)、[非分钟覆盖](status/daily-gaps.md)、[分钟覆盖](status/minute-gaps.md)、[指数权重源可用性](status/index-weight-availability.md)。报告截至各页注明的快照，并非实时盘点。
-- 待评审／待决材料：[停复牌质量方案](proposals/suspend-daily-quality.md)（U4 未批准）、[冷热备份恢复](proposals/backup-recovery.md)（U3 未定）、[北交所分钟 11:30／15:00 边界槽位](proposals/bj-minute-boundary-bars.md)（未批准）。
+- 待评审／待决材料：[停复牌质量方案](proposals/suspend-daily-quality.md)（U4 未批准）、[冷热备份恢复](proposals/backup-recovery.md)（U3 未定）、[北交所分钟 11:30／15:00 边界槽位](proposals/bj-minute-boundary-bars.md)（Canonical 改造未批准）。[五分钟行情表设计](proposals/stock-5min.md)已确认并实现，生产全量构建与容量待验收。
 
 ## 决策与历史
 

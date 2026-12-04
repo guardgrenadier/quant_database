@@ -26,6 +26,7 @@ from quant_data.datasets.bse_mapping import BseMappingDataset
 from quant_data.datasets.index_member_all import IndexMemberAllDataset
 from quant_data.datasets.stock_1min import Stock1MinDataset
 from quant_data.datasets import stock_1min_storage
+from quant_data.datasets import stock_5min
 from quant_data.datasets.index_weight import IndexWeightDataset
 from quant_data.sources.tushare.client import TushareClient
 from quant_data.sources.tushare.stock_basic import TushareStockBasicAdapter
@@ -154,6 +155,28 @@ def _minute_storage(args):
         return 1
 
 
+def _minute_5min(args):
+    """派生维护只写 storage/serving；只读命令不初始化，也不加载来源凭据。"""
+    try:
+        if not args.db.is_file():
+            raise ValueError(f"Database does not exist: {args.db}")
+        with duckdb.connect(str(args.db), read_only=args.five_command != "sync") as con:
+            if not db.check_meta(con):
+                raise ValueError("Database has no Meta schema")
+            con.execute("SET TimeZone = 'Asia/Shanghai'")
+            if args.five_command == "sync":
+                result = stock_5min.sync(con, root=args.root, start_date=args.start_date, end_date=args.end_date)
+            elif args.five_command == "status":
+                result = stock_5min.status(con)
+            else:
+                result = stock_5min.verify(con, with_hashes=args.with_hashes)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if result["status"] == "OK" else 1
+    except (ValueError, OSError, duckdb.Error) as exc:
+        print(json.dumps({"status": "FAILED", "error": str(exc)}, ensure_ascii=False))
+        return 1
+
+
 def main():
     """装配 ingestion、分钟存储维护或独立 Meta 维护；失败返回非零。"""
     parser = argparse.ArgumentParser(description="Personal quantitative database ingestion")
@@ -200,9 +223,24 @@ def main():
     repair.add_argument("--source-parquet", type=Path)
     recover = minute_commands.add_parser("recover", help="只闭合上次冷修复，不获取新数据")
     recover.add_argument("--db", type=Path, required=True)
+    five = commands.add_parser("minute-5min", help="已发布分钟行情的五分钟派生维护")
+    five_commands = five.add_subparsers(dest="five_command", required=True)
+    five_sync = five_commands.add_parser("sync", help="按源版本及文件状态逐日重算派生")
+    five_sync.add_argument("--db", type=Path, required=True)
+    five_sync.add_argument("--root", type=Path)
+    five_sync.add_argument("--start-date")
+    five_sync.add_argument("--end-date")
+    for name in ("status", "verify"):
+        command = five_commands.add_parser(name)
+        command.add_argument("--db", type=Path, required=True)
+        if name == "verify":
+            command.add_argument("--with-hashes", action="store_true")
+
     args = parser.parse_args()
     if args.command == "meta":
         return _maintain(args)
+    if args.command == "minute-5min":
+        return _minute_5min(args)
     if args.command == "minute-storage":
         return _minute_storage(args)
     # CLI 边界：按日期发布的数据必须显式给出完整区间，完整快照不能接受子集日期。

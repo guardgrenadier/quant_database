@@ -4,6 +4,8 @@
 
 当前实现涵盖十四个 Dataset：证券、指数和北交所映射快照（`stock_basic`、`index_basic`、`index_member_all`、`bse_mapping`）；日历和股票日集合（`trade_calendar`、`suspend_daily`、`stock_st`、`stock_daily`、`daily_basic`、`adj_factor`、`stk_limit`）；指数日线与权重（`index_daily`、`index_weight`）；以及银河或本地 Parquet 来源的完整分钟研究网格（`stock_1min`）。日频研究面板（后复权价格与申万行业）及分钟参考价由 Serving View 按需提供；[股票日频交易状态](docs/contracts/serving/stock_trading_status.md)采用全量刷新的 Serving Table。
 
+[五分钟行情](docs/contracts/serving/stock_5min.md)由独立 `minute-5min sync/status/verify` 命令维护按日派生 Parquet 与只读 View，已完成隔离测试，生产全量构建与容量尚待验收。
+
 ## 准备与最小入口
 
 项目声明 Python 3.13 和 uv 锁定依赖；银河 SDK 使用仓库 `vendor/galaxy/` 中的 wheel。按需准备供应商凭据，勿提交或打印凭据。下面以独立路径示意，不代表该库已经存在或授权操作生产：

@@ -1,6 +1,6 @@
 # 正式 CLI 参考
 
-本文按 [CLI 源码](../../src/quant_data/__main__.py)静态整理基线 `deacfbf965dc2a222804dc3e640c71013f3e486d`，没有运行命令或读取凭据。入口为 `uv run --frozen python -m quant_data`；各 Dataset 的语义、依赖与业务边界见对应契约，操作顺序见[日常运维](../operations/daily-incremental.md)和[分钟存储运维](../operations/minute-storage.md)。
+本文按 [CLI 源码](../../src/quant_data/__main__.py)整理；原有入口基线为 `deacfbf965dc2a222804dc3e640c71013f3e486d`，`minute-5min` 于 2026-12-04 新增并使用临时库验证，未执行生产构建或读取凭据。入口为 `uv run --frozen python -m quant_data`；各 Dataset 的语义、依赖与业务边界见对应契约，操作顺序见[日常运维](../operations/daily-incremental.md)和[分钟存储运维](../operations/minute-storage.md)。
 
 ## ingest
 
@@ -37,6 +37,20 @@ Tushare Dataset 使用 `TUSHARE_TOKEN`；银河分钟及权重使用 `AD_USERNAM
 | `recover` | 闭合上次冷修复，不获取新数据；恢复前后条件见运维手册。 |
 
 冷热文件和 DuckDB 不在同一事务，冷修复须停读写；上述入口不是完整冷热灾备。生产 DuckDB 全文件备份及临时文件路径和顺序受 [AGENTS](../../AGENTS.md) 约束，CLI 没有通用完整备份／恢复子命令。
+
+## minute-5min
+
+从已发布分钟事实生成[五分钟 Serving](../contracts/serving/stock_5min.md)，不请求供应商、不新增采集 Publication，也不随 `dbt build` 运行。以下命令均须 `--db PATH` 指向已有兼容库：
+
+| 子命令 | 参数与用途 |
+|---|---|
+| `sync` | 可选 `--root DIR`，首次默认 `data/stock_5min`，之后省略沿用登记目录、显式指定必须一致。可选成对的 `--start-date YYYYMMDD --end-date YYYYMMDD` 闭区间；省略则包含所有已发布日、登记日及合法磁盘孤儿日。 |
+| `status` | 只读报告配置、文件/登记天数、行数、View、`stale_or_missing_days` 和 `orphan_files`。 |
+| `verify` | 只读校验当前源指纹、文件集合/Schema/编码/行数及完整 View 定义；`--with-hashes` 另核对全部文件 SHA-256。 |
+
+`sync` 先拒绝活动分钟 Run 与未闭合冷修复，清空派生 staging，遇到 files 中未知路径立即停止。缺失/过期/元数据异常及有上游的孤儿日从已发布输入重算，无上游的旧日或合法孤儿删除；不直接补登文件。重算按日提交，后续日期失败不撤销此前已完成日期。只读命令不初始化、不清理暂存；未初始化或有差异的 `status` 为 `ATTENTION_REQUIRED`，`verify` 为 `FAILED`，均返回 1。
+
+未变日期的 `sync/status` 不扫描全文件哈希，同行数的内容差异须使用 `verify --with-hashes` 检测；确认损坏后移走该派生文件再 sync 重建。命令与其他同库写操作错开运行，生产全量构建仍需独立验收，不因代码已就绪而自动执行。
 
 ## 输出和退出
 

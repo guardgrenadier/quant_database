@@ -54,6 +54,8 @@ FROM daily;
 
 普通 `sum(amount)` 会忽略 NULL，得到的部分和不能称完整日金额；对缺失或失败 Unit，聚合也不能凭已有行证明完整。参考价 View 原样保留 amount，使用当前日线初值和当日已发生的成交价，不固定历史版本。
 
+[五分钟行情](../contracts/serving/stock_5min.md)提供每个已发布分钟证券日固定 48 根的包络与特征，由 `minute-5min sync` 按日维护。读取前用 `minute-5min verify` 确认与当前上游版本同步；它不随普通 View 查询或 `dbt build` 自动刷新。直接扫描 Parquet 时，目录恢复 `trade_date`，并按契约派生 `reference_price/vwap`。需要固定训练样本时，在同步完成后读取，单日原子替换不等于多日快照。
+
 ## 修订、身份与字段
 
 日线和分钟价格未复权。[原始复权因子](../contracts/datasets/adj_factor.md)按源值保存；采用基准 b 的前复权可表达为 `P(t) * A(t) / A(b)`，基准变化会改变结果，即使旧日期原始因子未改；缺因子不能默认为 1。显式重跑会修订目标范围，Publication 是成功版本和范围的记录，不是可恢复的历史行镜像。行业 View 使用当前归属历史，缺归属保留 NULL；当前股票快照的名称、属性和上市日期不构成历史 PIT，北交所代码统一规则也不等于永久证券 ID。

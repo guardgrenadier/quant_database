@@ -22,3 +22,5 @@ dbt/logs/
 # Canonical 冷文件及安装临时目录是生产数据，不纳入 Git。
 data/stock_1min_cold/
 data/stock_1min_cold-installing-*/
+# 五分钟派生文件可由已发布事实重建，不纳入 Git。
+data/stock_5min/

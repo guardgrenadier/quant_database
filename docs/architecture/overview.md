@@ -85,6 +85,8 @@ Runner 管机制，Dataset 管业务语义，Adapter 管供应商交付与准备
 
 `stock_1min` 的 Canonical 十列语义不变，但 `canonical.stock_1min` 是下游只读逻辑 View：近期事实在 `canonical.stock_1min_hot`，晋级历史在按日 Canonical Parquet。普通 Publisher 只写热表；冷晋级不改变 Publication/Coverage，冷修复在停读写窗口通过日志、旧文件副本和 recover 闭合外部文件与 DuckDB 提交点。其他 Dataset 不使用这一物理布局。详见[冷热存储 Spec](../specs/minute-storage.md)。
 
+按已确认的[五分钟设计](../proposals/stock-5min.md)，`serving.stock_5min` 由 Python `minute-5min sync/status/verify` 维护按日派生 Parquet、`storage.stock_5min_*` 状态表及只读 View，不放入 dbt 构建，也不写采集 Meta。它只消费已发布分钟和当日日线，保持上述 Canonical 布局及核心 invariant；北交所边界对齐只发生在此 Serving 转换。输出与同步边界见[五分钟契约](../contracts/serving/stock_5min.md)，生产全量构建与容量仍待验收。
+
 逻辑职责不要求各自对应独立文件、表、类或进程。准备入口集中源数据处理，Dataset 入口集中标准业务规则；具体接口、暂存形态与批次组织由实施方案确定，不能削弱统一验收与发布职责。
 
 ## 六、可靠性保证
