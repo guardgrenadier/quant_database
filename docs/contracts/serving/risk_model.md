@@ -1,6 +1,6 @@
 # 日频风险模型输出契约
 
-日期：2026-12-05。**状态：实现及隔离验证已完成，生产全量构建尚未执行。** 数学定义和已确认的决策见[设计方案](../../proposals/risk-model.md)，实现与验证范围见[实施记录](../../archive/implementation-notes/risk-model-20261205.md)。
+日期：2026-12-05。**状态：已实现，2026-12-05 生产全量构建及验收通过。** 数学定义和已确认的决策见[设计方案](../../proposals/risk-model.md)，初始验证见[实施记录](../../archive/implementation-notes/risk-model-20261205.md)，正式范围与全历史统计见[生产验收](../../archive/implementation-notes/risk-model-production-20261205.md)。
 
 ## 定位与输入
 

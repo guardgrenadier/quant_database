@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "scope": "isolated one-year sync; production read-only",
+  "first_output": "2025-11-20",
+  "last_output": "2026-12-03",
+  "output_days": 252,
+  "warmup_start": "2024-10-08",
+  "input_days": 526,
+  "sync_seconds": 199.06390156600173,
+  "verify_seconds": 0.9085029750021931,
+  "resources": {
+    "VmHWM_kib": 3441156,
+    "VmRSS_kib": 786624,
+    "ru_maxrss_kib": 3441156
+  },
+  "phase_timings": {
+    "load_panel": {
+      "calls": 1,
+      "seconds": 2.5200806249995367
+    },
+    "describe": {
+      "calls": 1,
+      "seconds": 76.64622424999834
+    },
+    "daily_exposures": {
+      "calls": 253,
+      "seconds": 40.87642940398291
+    },
+    "daily_returns": {
+      "calls": 252,
+      "seconds": 30.99451073401724
+    },
+    "_stage": {
+      "calls": 252,
+      "seconds": 26.96716381197257
+    },
+    "_ensure_views": {
+      "calls": 253,
+      "seconds": 9.323652341990964
+    }
+  },
+  "rows": {
+    "exposures": 1307754,
+    "factor_returns": 10332,
+    "specific_returns": 1307118,
+    "daily_diagnostics": 252
+  },
+  "parquet_files": 1008,
+  "parquet_bytes": 141026023,
+  "global_verify_status": "FAILED",
+  "expected_unbuilt_historical_days": 2853,
+  "year_scope_verified": true,
+  "diagnostics": {
+    "r2_min": 0.07217553147992495,
+    "r2_median": 0.21400720302319254,
+    "r2_mean": 0.25478045840469377,
+    "r2_max": 0.8058238458136955,
+    "vif_min": 3.307104641515949,
+    "vif_median": 3.7738954431570955,
+    "vif_max": 5.649998581454936
+  },
+  "production_identity": {
+    "bytes": 5327826944,
+    "mtime_ns": 1796403574362804450,
+    "inode": 266275
+  },
+  "production_unchanged": true,
+  "environment": {
+    "python": "3.13.13",
+    "duckdb": "1.5.6",
+    "numpy": "2.5.4",
+    "polars": "2.0.0",
+    "pyarrow": "24.0.0"
+  },
+  "source_commit": "122b7e60cde7775e3c3183e1a438e3ddcbe86c40",
+  "input_rows": 2712300,
+  "command_wall_seconds": 209.4,
+  "command_exit_status": 0,
+  "peak_rss_gib": 3.2817420959472656,
+  "parquet_mib": 134.4928960800171,
+  "swap_count": 0,
+  "production_build_executed": false,
+  "global_verify_explanation": "Full-history verify intentionally reports 2853 unbuilt days before the tested year; all target-year dates passed schema, row-count, view, SHA-256 and source-fingerprint checks."
+}

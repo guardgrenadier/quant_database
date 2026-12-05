@@ -1,8 +1,8 @@
 # serving.risk_*：面向因子研究的 A 股日频结构化风险模型设计 Spec
 
-日期：2026-12-05。**地位：已确认并实现 V1，已完成隔离与真实样本验证，尚未生产全量上线。** 本文基于[架构概览](../architecture/overview.md)、[Meta 审计规范](../specs/meta-audit.md)、[日线研究面板契约](../contracts/serving/stock_daily_panel.md)、[股票日频交易状态契约](../contracts/serving/stock_trading_status.md)、[每日指标契约](../contracts/datasets/daily_basic.md)、[申万归属契约](../contracts/datasets/index_member_all.md)及[五分钟行情设计 Spec](stock-5min.md)，定义日频多因子风险模型（V1 · 因子研究版）的架构定位、生产数据边界、数学计算规格、按日 Parquet 存储、275 日滑窗指纹同步协议与通用截面中性化接口。
+日期：2026-12-05。**地位：已确认并实现 V1，2026-12-05 已完成逐年全历史生产验收。** 本文基于[架构概览](../architecture/overview.md)、[Meta 审计规范](../specs/meta-audit.md)、[日线研究面板契约](../contracts/serving/stock_daily_panel.md)、[股票日频交易状态契约](../contracts/serving/stock_trading_status.md)、[每日指标契约](../contracts/datasets/daily_basic.md)、[申万归属契约](../contracts/datasets/index_member_all.md)及[五分钟行情设计 Spec](stock-5min.md)，定义日频多因子风险模型（V1 · 因子研究版）的架构定位、生产数据边界、数学计算规格、按日 Parquet 存储、275 日滑窗指纹同步协议与通用截面中性化接口。
 
-输出字段和运行协议维护于[风险模型契约](../contracts/serving/risk_model.md)，本轮验证范围和性能事实见[实施记录](../archive/implementation-notes/risk-model-20261205.md)。本文保留已确认数学规格及设计依据，样本通过不代表生产全量验收。
+输出字段和运行协议维护于[风险模型契约](../contracts/serving/risk_model.md)，本轮验证范围和性能事实见[实施记录](../archive/implementation-notes/risk-model-20261205.md)。本文保留已确认数学规格及设计依据，初始样本验证与后续[正式生产验收](../archive/implementation-notes/risk-model-production-20261205.md)分别留证。
 
 ---
 

@@ -58,7 +58,7 @@ FROM daily;
 
 ## 日频风险与因子中性化
 
-[风险模型](../contracts/serving/risk_model.md)已完成实现与样本验证，生产全量输出尚未构建。部署并 `risk verify` 通过后，可查询 `serving.risk_exposures/risk_factor_returns/risk_specific_returns/risk_daily_diagnostics`，或在维护窗口之外直读分区 Parquet。dbt 不自动刷新这些文件。
+[风险模型](../contracts/serving/risk_model.md)已完成[生产全量验收](../archive/implementation-notes/risk-model-production-20261205.md)，覆盖 2014-02-28 至 2026-12-03 的 3,105 个交易日。读取前用 `risk verify` 确认同步状态，可查询 `serving.risk_exposures/risk_factor_returns/risk_specific_returns/risk_daily_diagnostics`，或在维护窗口之外直读分区 Parquet。dbt 不自动刷新这些文件。
 
 同日收盘 Alpha 可与同日收盘暴露做截面中性化。下例中 `factor_df` 包含唯一 `(ts_code, trade_date)` 和数值列 `alpha`，`exposures_df` 为同日风险暴露：
 

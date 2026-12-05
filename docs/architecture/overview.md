@@ -87,7 +87,7 @@ Runner 管机制，Dataset 管业务语义，Adapter 管供应商交付与准备
 
 按已确认的[五分钟设计](../proposals/stock-5min.md)，`serving.stock_5min` 由 Python `minute-5min sync/status/verify` 维护按日派生 Parquet、`storage.stock_5min_*` 状态表及只读 View，不放入 dbt 构建，也不写采集 Meta。它只消费已发布分钟和当日日线，保持上述 Canonical 布局及核心 invariant；北交所边界对齐只发生在此 Serving 转换。输出与同步边界见[五分钟契约](../contracts/serving/stock_5min.md)，全量生产及容量已于 2026-12-05 [验收通过](../archive/implementation-notes/stock-5min-20261205.md)。
 
-[日频风险模型](../contracts/serving/risk_model.md)沿用独立 Python CLI、`storage` 状态、按日派生 Parquet 与只读 View 的维护边界；不修改采集 Meta 或 Canonical，不将矩阵计算放入 dbt。dbt 仅提供其上游过期巡检。已完成隔离及真实样本验证，尚未生产全量上线，范围见[实施记录](../archive/implementation-notes/risk-model-20261205.md)。
+[日频风险模型](../contracts/serving/risk_model.md)沿用独立 Python CLI、`storage` 状态、按日派生 Parquet 与只读 View 的维护边界；不修改采集 Meta 或 Canonical，不将矩阵计算放入 dbt。dbt 仅提供其上游过期巡检。已于 2026-12-05 [生产全量验收](../archive/implementation-notes/risk-model-production-20261205.md)，核心 invariant 不变。
 
 逻辑职责不要求各自对应独立文件、表、类或进程。准备入口集中源数据处理，Dataset 入口集中标准业务规则；具体接口、暂存形态与批次组织由实施方案确定，不能削弱统一验收与发布职责。
 

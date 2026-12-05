@@ -17,7 +17,7 @@
 
 `stk_limit` 的源 NULL／部分零值政策（U1）及分钟无须扣减的 09:30 零额范围（U2）在各契约中有据待决，不妨碍其他规则阅读。
 
-[日频风险模型输出契约](contracts/serving/risk_model.md)及[设计方案](proposals/risk-model.md)：已实现并完成隔离和真实样本验证，尚未生产全量上线。
+[日频风险模型输出契约](contracts/serving/risk_model.md)及[设计方案](proposals/risk-model.md)：已于 2026-12-05 完成[逐年全历史上线验收](archive/implementation-notes/risk-model-production-20261205.md)。
 
 ## 研究与运维
 

@@ -6,7 +6,7 @@
 
 [五分钟行情](docs/contracts/serving/stock_5min.md)由独立 `minute-5min sync/status/verify` 命令维护按日派生 Parquet 与只读 View，已于 2026-12-05 完成[生产全量验收](docs/archive/implementation-notes/stock-5min-20261205.md)：643,383,024 行、3,379 个日文件，实测 14.6024 GiB。
 
-[日频风险模型](docs/contracts/serving/risk_model.md)提供 41 维暴露、因子收益、特质收益及诊断，由独立 `risk sync/status/verify` 维护，另提供纯函数截面中性化接口。已完成隔离及真实样本验证，尚未生产全量上线；见[实施记录](docs/archive/implementation-notes/risk-model-20261205.md)及[上线步骤](docs/operations/risk-model.md)。
+[日频风险模型](docs/contracts/serving/risk_model.md)提供 41 维暴露、因子收益、特质收益及诊断，由独立 `risk sync/status/verify` 维护，另提供纯函数截面中性化接口。已于 2026-12-05 [生产全量验收](docs/archive/implementation-notes/risk-model-production-20261205.md)：3,105 个交易日、12,420 个文件、1.2185 GiB；维护见[运维手册](docs/operations/risk-model.md)。
 
 ## 准备与最小入口
 

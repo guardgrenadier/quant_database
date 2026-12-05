@@ -2,3 +2,6 @@
 docs/archive/originals/data/reports/adj_factor_comparison_20261203/*.csv -text whitespace=cr-at-eol
 docs/archive/originals/data/reports/adj_factor_comparison_20261203/*.json -text
 docs/archive/research/adj-factor-galaxy-tushare-20261203-files.csv -text whitespace=cr-at-eol
+# Preserve exported risk-curve CSV bytes and their recorded SHA-256 identities.
+docs/archive/implementation-notes/risk-model-production-20261205/*.csv -text whitespace=cr-at-eol
+docs/archive/implementation-notes/risk-model-production-20261205/*.svg -text -whitespace

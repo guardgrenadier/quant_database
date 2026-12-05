@@ -1,0 +1,1308 @@
+{
+  "status": "ACCEPTED",
+  "started_at": "2026-12-05T22:54:12.470933+08:00",
+  "build_finished_at": "2026-12-05T23:37:57.211206+08:00",
+  "verified_at": "2026-12-05T23:38:48.119120+08:00",
+  "accepted_at": "2026-12-05T23:41:02.346474+08:00",
+  "source_commit": "122b7e60cde7775e3c3183e1a438e3ddcbe86c40",
+  "database": "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+  "root": "/home/xindingtian/code/quant_data/data/risk_model",
+  "first": "2014-02-28",
+  "last": "2026-12-03",
+  "days": 3105,
+  "counts": {
+    "days": 3105,
+    "cov_rows": 12005056,
+    "est_rows": 11302071,
+    "reg_rows": 11287596,
+    "specific_rows": 11988023
+  },
+  "factor_rows": 127305,
+  "files": {
+    "count": 12420,
+    "bytes": 1308387487
+  },
+  "parquet_gib": 1.218530802987516,
+  "build_cli_seconds": 2493.94360507901,
+  "peak_year_rss_gib": 3.235004425048828,
+  "commands": [
+    {
+      "name": "pilot",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--root",
+        "/home/xindingtian/code/quant_data/data/risk_model",
+        "--start-date",
+        "20140228",
+        "--end-date",
+        "20140228"
+      ],
+      "started_at": "2026-12-05T22:54:41.150055+08:00",
+      "returncode": 0,
+      "seconds": 39.017827975003456,
+      "finished_at": "2026-12-05T22:55:22.489898+08:00",
+      "max_rss_kib": 1265568,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 1,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2014",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20140228",
+        "--end-date",
+        "20141231"
+      ],
+      "started_at": "2026-12-05T22:55:22.765200+08:00",
+      "returncode": 0,
+      "seconds": 113.04146984899853,
+      "finished_at": "2026-12-05T22:57:18.558084+08:00",
+      "max_rss_kib": 1618320,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 208,
+      "skipped_days_count": 1,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2015",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20150105",
+        "--end-date",
+        "20151231"
+      ],
+      "started_at": "2026-12-05T22:57:18.794128+08:00",
+      "returncode": 0,
+      "seconds": 130.17901646300015,
+      "finished_at": "2026-12-05T22:59:35.618666+08:00",
+      "max_rss_kib": 1696188,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 244,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2016",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20160104",
+        "--end-date",
+        "20161230"
+      ],
+      "started_at": "2026-12-05T22:59:35.833583+08:00",
+      "returncode": 0,
+      "seconds": 141.16100741500122,
+      "finished_at": "2026-12-05T23:02:05.024263+08:00",
+      "max_rss_kib": 1774336,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 244,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2017",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20170103",
+        "--end-date",
+        "20171229"
+      ],
+      "started_at": "2026-12-05T23:02:05.249787+08:00",
+      "returncode": 0,
+      "seconds": 157.29701699400175,
+      "finished_at": "2026-12-05T23:04:49.563457+08:00",
+      "max_rss_kib": 1974952,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 244,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2018",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20180102",
+        "--end-date",
+        "20181228"
+      ],
+      "started_at": "2026-12-05T23:04:49.775615+08:00",
+      "returncode": 0,
+      "seconds": 171.39941041299608,
+      "finished_at": "2026-12-05T23:07:46.386087+08:00",
+      "max_rss_kib": 2160528,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 243,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2019",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20190102",
+        "--end-date",
+        "20191231"
+      ],
+      "started_at": "2026-12-05T23:07:46.658523+08:00",
+      "returncode": 0,
+      "seconds": 173.4873053150004,
+      "finished_at": "2026-12-05T23:10:46.532916+08:00",
+      "max_rss_kib": 2330692,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 244,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2020",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20200102",
+        "--end-date",
+        "20201231"
+      ],
+      "started_at": "2026-12-05T23:10:46.758556+08:00",
+      "returncode": 0,
+      "seconds": 193.60586278799747,
+      "finished_at": "2026-12-05T23:14:09.450898+08:00",
+      "max_rss_kib": 2730140,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 243,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2021",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20210104",
+        "--end-date",
+        "20211231"
+      ],
+      "started_at": "2026-12-05T23:14:09.711379+08:00",
+      "returncode": 0,
+      "seconds": 205.70564533400466,
+      "finished_at": "2026-12-05T23:17:43.990383+08:00",
+      "max_rss_kib": 2897968,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 243,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2022",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20220104",
+        "--end-date",
+        "20221230"
+      ],
+      "started_at": "2026-12-05T23:17:44.273964+08:00",
+      "returncode": 0,
+      "seconds": 226.02294103800523,
+      "finished_at": "2026-12-05T23:21:36.171681+08:00",
+      "max_rss_kib": 3076772,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 242,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2023",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20230103",
+        "--end-date",
+        "20231229"
+      ],
+      "started_at": "2026-12-05T23:21:36.450164+08:00",
+      "returncode": 0,
+      "seconds": 240.11421674399753,
+      "finished_at": "2026-12-05T23:25:43.805537+08:00",
+      "max_rss_kib": 3244800,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 242,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2024",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20240102",
+        "--end-date",
+        "20241231"
+      ],
+      "started_at": "2026-12-05T23:25:44.079690+08:00",
+      "returncode": 0,
+      "seconds": 233.20447552100086,
+      "finished_at": "2026-12-05T23:29:45.833457+08:00",
+      "max_rss_kib": 3349176,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 242,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2025",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20250102",
+        "--end-date",
+        "20251231"
+      ],
+      "started_at": "2026-12-05T23:29:46.094131+08:00",
+      "returncode": 0,
+      "seconds": 240.32664294999995,
+      "finished_at": "2026-12-05T23:33:56.383064+08:00",
+      "max_rss_kib": 3392148,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 243,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "year_2026",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--start-date",
+        "20260105",
+        "--end-date",
+        "20261203"
+      ],
+      "started_at": "2026-12-05T23:33:56.651501+08:00",
+      "returncode": 0,
+      "seconds": 229.38076628000272,
+      "finished_at": "2026-12-05T23:37:57.133220+08:00",
+      "max_rss_kib": 3269636,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 222,
+      "skipped_days_count": 0,
+      "removed_days_count": 0
+    },
+    {
+      "name": "risk_verify",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "verify",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb",
+        "--with-hashes"
+      ],
+      "started_at": "2026-12-05T23:38:05.404459+08:00",
+      "returncode": 0,
+      "seconds": 15.005109094003274,
+      "finished_at": "2026-12-05T23:38:22.087203+08:00",
+      "max_rss_kib": 318836,
+      "result": {
+        "status": "OK",
+        "config": {
+          "root_path": "/home/xindingtian/code/quant_data/data/risk_model",
+          "layout_version": "RISK_CNE5_SW1_V1"
+        },
+        "registered_days": 3105,
+        "first_day": "2014-02-28",
+        "last_day": "2026-12-03",
+        "stale_historical_days": [],
+        "upstream_unavailable_days": [],
+        "pending_tail_days": [],
+        "orphan_days": [],
+        "synchronization": "UP_TO_DATE",
+        "stale_or_missing_days": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "risk_sync_noop",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/python3",
+        "-m",
+        "quant_data",
+        "risk",
+        "sync",
+        "--db",
+        "/home/xindingtian/code/quant_data/data/warehouse.duckdb"
+      ],
+      "started_at": "2026-12-05T23:38:22.098829+08:00",
+      "returncode": 0,
+      "seconds": 5.002324680004676,
+      "finished_at": "2026-12-05T23:38:27.108714+08:00",
+      "max_rss_kib": 322148,
+      "result": {
+        "status": "OK",
+        "root_path": "/home/xindingtian/code/quant_data/data/risk_model"
+      },
+      "updated_days_count": 0,
+      "skipped_days_count": 3105,
+      "removed_days_count": 0
+    },
+    {
+      "name": "dbt_risk",
+      "argv": [
+        "/home/xindingtian/code/quant_data/.venv/bin/dbt",
+        "test",
+        "--project-dir",
+        "dbt",
+        "--profiles-dir",
+        "dbt",
+        "--select",
+        "risk_model_sync_staleness",
+        "--vars",
+        "{\"risk_sync_tail_grace_days\":0}",
+        "--no-use-colors"
+      ],
+      "started_at": "2026-12-05T23:38:27.118525+08:00",
+      "returncode": 0,
+      "seconds": 9.002844785005436,
+      "finished_at": "2026-12-05T23:38:36.130881+08:00",
+      "max_rss_kib": 1879904,
+      "invocation_id": "55a197a6-4b8e-42cc-9d89-40700fdbc0a3",
+      "test_results": [
+        {
+          "id": "test.quant_data.risk_model_sync_staleness",
+          "status": "pass",
+          "failures": 0
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "status": "PASS",
+    "checks": {
+      "coverage_counts_vs_canonical": 0,
+      "exposure_keys_vs_canonical": 0,
+      "specific_counts_vs_canonical": 0,
+      "specific_keys_vs_canonical": 0,
+      "specific_raw_returns": 0,
+      "daily_counts": 0,
+      "exposure_values": 0,
+      "standardization": 0,
+      "orthogonal_nl_size_size": 0,
+      "orthogonal_res_vol_beta": 0,
+      "orthogonal_res_vol_size": 0,
+      "factor_constraints": 0,
+      "diagnostic_values": 0
+    },
+    "counts": {
+      "days": 3105,
+      "cov_rows": 12005056,
+      "est_rows": 11302071,
+      "reg_rows": 11287596,
+      "specific_rows": 11988023
+    },
+    "reference_samples": [
+      {
+        "trade_date": "2014-02-28",
+        "all_four_tables_exact": true
+      },
+      {
+        "trade_date": "2015-07-08",
+        "all_four_tables_exact": true
+      },
+      {
+        "trade_date": "2021-07-30",
+        "all_four_tables_exact": true
+      },
+      {
+        "trade_date": "2026-12-03",
+        "all_four_tables_exact": true
+      }
+    ],
+    "diagnostic_distribution": {
+      "r2_wls": {
+        "min": 0.020695147927858426,
+        "p01": 0.05341870302386538,
+        "p05": 0.07641592888431813,
+        "median": 0.18228470165780386,
+        "mean": 0.20165358357372584,
+        "p95": 0.3948901540055254,
+        "p99": 0.562629275271281,
+        "max": 0.8129992262382205
+      },
+      "adj_r2_wls": {
+        "min": 0.005622973803622533,
+        "p01": 0.03901701476137516,
+        "p05": 0.06303704114583109,
+        "median": 0.1727107308876611,
+        "mean": 0.19207857790619837,
+        "p95": 0.3897962391801678,
+        "p99": 0.5563409040623043,
+        "max": 0.8063206271752998
+      },
+      "rmse_wls": {
+        "min": 0.010325656509955011,
+        "p01": 0.014060827970438693,
+        "p05": 0.015437775039531532,
+        "median": 0.021029689748842246,
+        "mean": 0.021546638773807525,
+        "p95": 0.029884921671442684,
+        "p99": 0.03612117490846892,
+        "max": 0.05064910841191342
+      },
+      "max_style_vif": {
+        "min": 2.496583543006465,
+        "p01": 2.638530367271434,
+        "p05": 2.8502141223483477,
+        "median": 3.406426913215469,
+        "mean": 3.4055266892846867,
+        "p95": 3.9557645557029772,
+        "p99": 4.442999141622656,
+        "max": 5.649998581454936
+      }
+    },
+    "yearly_statistics": [
+      {
+        "year": 2014,
+        "days": 209,
+        "exposure_rows": 469700,
+        "specific_rows": 467841,
+        "mean_r2": 0.16812154036285662,
+        "max_vif": 3.5451492958417408
+      },
+      {
+        "year": 2015,
+        "days": 244,
+        "exposure_rows": 554101,
+        "specific_rows": 550224,
+        "mean_r2": 0.2275237119214753,
+        "max_vif": 3.3889534665182444
+      },
+      {
+        "year": 2016,
+        "days": 244,
+        "exposure_rows": 624056,
+        "specific_rows": 621825,
+        "mean_r2": 0.15451834403711315,
+        "max_vif": 3.9794291645275597
+      },
+      {
+        "year": 2017,
+        "days": 244,
+        "exposure_rows": 724832,
+        "specific_rows": 722790,
+        "mean_r2": 0.16648392556255934,
+        "max_vif": 3.8721138770477745
+      },
+      {
+        "year": 2018,
+        "days": 243,
+        "exposure_rows": 800102,
+        "specific_rows": 798729,
+        "mean_r2": 0.18457486198066053,
+        "max_vif": 3.7320125196798473
+      },
+      {
+        "year": 2019,
+        "days": 244,
+        "exposure_rows": 868903,
+        "specific_rows": 868146,
+        "mean_r2": 0.15985368210506304,
+        "max_vif": 3.8150847328156083
+      },
+      {
+        "year": 2020,
+        "days": 243,
+        "exposure_rows": 931212,
+        "specific_rows": 930298,
+        "mean_r2": 0.18467134304266136,
+        "max_vif": 3.9585534885473774
+      },
+      {
+        "year": 2021,
+        "days": 243,
+        "exposure_rows": 1048230,
+        "specific_rows": 1047193,
+        "mean_r2": 0.2046142053902511,
+        "max_vif": 3.993186904244492
+      },
+      {
+        "year": 2022,
+        "days": 242,
+        "exposure_rows": 1143298,
+        "specific_rows": 1142488,
+        "mean_r2": 0.23868774171252552,
+        "max_vif": 3.5194104784257854
+      },
+      {
+        "year": 2023,
+        "days": 242,
+        "exposure_rows": 1208034,
+        "specific_rows": 1207494,
+        "mean_r2": 0.22654830057963374,
+        "max_vif": 4.119490577177067
+      },
+      {
+        "year": 2024,
+        "days": 242,
+        "exposure_rows": 1232098,
+        "specific_rows": 1231704,
+        "mean_r2": 0.2584612167954143,
+        "max_vif": 4.084293660724606
+      },
+      {
+        "year": 2025,
+        "days": 243,
+        "exposure_rows": 1247459,
+        "specific_rows": 1246807,
+        "mean_r2": 0.18144702990235778,
+        "max_vif": 4.297183181250766
+      },
+      {
+        "year": 2026,
+        "days": 222,
+        "exposure_rows": 1153031,
+        "specific_rows": 1152484,
+        "mean_r2": 0.2679184344136134,
+        "max_vif": 5.649998581454936
+      }
+    ],
+    "largest_vif_days": [
+      {
+        "trade_date": "2026-07-22",
+        "max_style_vif": 5.649998581454936,
+        "r2_wls": 0.1950545136338776
+      },
+      {
+        "trade_date": "2026-08-10",
+        "max_style_vif": 5.5515872043057986,
+        "r2_wls": 0.19284825066488132
+      },
+      {
+        "trade_date": "2026-07-24",
+        "max_style_vif": 5.511481323995205,
+        "r2_wls": 0.20415307346162348
+      },
+      {
+        "trade_date": "2026-08-06",
+        "max_style_vif": 5.486206747171476,
+        "r2_wls": 0.31652174465408467
+      },
+      {
+        "trade_date": "2026-08-05",
+        "max_style_vif": 5.4645049283958835,
+        "r2_wls": 0.5787060022225788
+      },
+      {
+        "trade_date": "2026-08-11",
+        "max_style_vif": 5.411851872176149,
+        "r2_wls": 0.12973339444102439
+      },
+      {
+        "trade_date": "2026-07-23",
+        "max_style_vif": 5.411755556280963,
+        "r2_wls": 0.3645900097929179
+      },
+      {
+        "trade_date": "2026-07-20",
+        "max_style_vif": 5.408894174202192,
+        "r2_wls": 0.5408124709736968
+      },
+      {
+        "trade_date": "2026-07-21",
+        "max_style_vif": 5.408818350376107,
+        "r2_wls": 0.6595633276261272
+      },
+      {
+        "trade_date": "2026-08-04",
+        "max_style_vif": 5.401809402109808,
+        "r2_wls": 0.6997250204522782
+      }
+    ],
+    "style_statistics": [
+      {
+        "factor": "size",
+        "min_daily": -0.02852236190753943,
+        "max_daily": 0.024961725003394355,
+        "mean_daily": -0.0003458656124138118,
+        "std_daily": 0.003244872813699684,
+        "cumulative_sum": -1.0739127265448858,
+        "mean_abs_t": 4.647109716251128,
+        "max_vif": 2.7763786919836417
+      },
+      {
+        "factor": "nl_size",
+        "min_daily": -0.014119866142112294,
+        "max_daily": 0.029310311116081757,
+        "mean_daily": -0.0002572220257400625,
+        "std_daily": 0.0018360742262898107,
+        "cumulative_sum": -0.7986743899228942,
+        "mean_abs_t": 2.6358096505468405,
+        "max_vif": 1.3792496640462164
+      },
+      {
+        "factor": "beta",
+        "min_daily": -0.0309980169345248,
+        "max_daily": 0.04562679502727898,
+        "mean_daily": 0.000350544963142291,
+        "std_daily": 0.00372064463819391,
+        "cumulative_sum": 1.0884421105568136,
+        "mean_abs_t": 4.624960282816583,
+        "max_vif": 5.649998581454936
+      },
+      {
+        "factor": "momentum",
+        "min_daily": -0.018862589189321474,
+        "max_daily": 0.01613311899929422,
+        "mean_daily": 5.928495963777167e-05,
+        "std_daily": 0.002669289131061791,
+        "cumulative_sum": 0.18407979967528104,
+        "mean_abs_t": 3.8467952537642662,
+        "max_vif": 3.7464951488109937
+      },
+      {
+        "factor": "res_vol",
+        "min_daily": -0.019015929775911704,
+        "max_daily": 0.016143843365678708,
+        "mean_daily": -0.00010191186168881269,
+        "std_daily": 0.0027406360299526604,
+        "cumulative_sum": -0.3164363305437634,
+        "mean_abs_t": 3.1912217461359704,
+        "max_vif": 3.5133708434064603
+      },
+      {
+        "factor": "liquidity",
+        "min_daily": -0.011872259830509092,
+        "max_daily": 0.007719861293714905,
+        "mean_daily": -0.0004323424079633735,
+        "std_daily": 0.001862833235106643,
+        "cumulative_sum": -1.3424231767262746,
+        "mean_abs_t": 2.3500535795251105,
+        "max_vif": 4.119490577177067
+      },
+      {
+        "factor": "btop",
+        "min_daily": -0.008371741629674963,
+        "max_daily": 0.010373399262950734,
+        "mean_daily": 7.220920968714848e-05,
+        "std_daily": 0.0017976358653397982,
+        "cumulative_sum": 0.224209596078596,
+        "mean_abs_t": 2.5709402578354363,
+        "max_vif": 2.6048482971793745
+      },
+      {
+        "factor": "ep_ttm",
+        "min_daily": -0.007322882368178947,
+        "max_daily": 0.015937199898033,
+        "mean_daily": 0.0001301368852037692,
+        "std_daily": 0.0015387517240596127,
+        "cumulative_sum": 0.40407502855770333,
+        "mean_abs_t": 1.9738189369763943,
+        "max_vif": 3.937251473986044
+      },
+      {
+        "factor": "div_yield",
+        "min_daily": -0.003557261757090164,
+        "max_daily": 0.004386017743271969,
+        "mean_daily": -1.0258657472132703e-05,
+        "std_daily": 0.0008203642860344041,
+        "cumulative_sum": -0.031853131450972044,
+        "mean_abs_t": 1.2074963025993661,
+        "max_vif": 3.631402881772737
+      }
+    ],
+    "curve_semantics": "cumulative arithmetic sum of daily style coefficients; not an investable portfolio NAV",
+    "files": {
+      "count": 12420,
+      "bytes": 1308387487
+    },
+    "seconds": 23.86872356099775
+  },
+  "schemas": {
+    "exposures": [
+      {
+        "name": "ts_code",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "in_est_universe",
+        "type": "BOOLEAN"
+      },
+      {
+        "name": "sw_l1_code",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "circ_mv",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "wls_weight",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "size",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "nl_size",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "beta",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "momentum",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "res_vol",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "liquidity",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "btop",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "ep_ttm",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "div_yield",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "trade_date",
+        "type": "DATE"
+      }
+    ],
+    "factor_returns": [
+      {
+        "name": "factor_name",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "factor_group",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "factor_return",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "t_stat",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "vif",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "industry_cap_share",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "trade_date",
+        "type": "DATE"
+      }
+    ],
+    "specific_returns": [
+      {
+        "name": "ts_code",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "in_est_universe_prev",
+        "type": "BOOLEAN"
+      },
+      {
+        "name": "raw_return",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "factor_predicted_return",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "specific_return",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "trade_date",
+        "type": "DATE"
+      }
+    ],
+    "daily_diagnostics": [
+      {
+        "name": "sse_szse_traded_rows",
+        "type": "BIGINT"
+      },
+      {
+        "name": "cov_count",
+        "type": "BIGINT"
+      },
+      {
+        "name": "est_count",
+        "type": "BIGINT"
+      },
+      {
+        "name": "reg_sample_count",
+        "type": "BIGINT"
+      },
+      {
+        "name": "specific_count",
+        "type": "BIGINT"
+      },
+      {
+        "name": "excluded_no_industry",
+        "type": "BIGINT"
+      },
+      {
+        "name": "excluded_invalid_mv_or_price",
+        "type": "BIGINT"
+      },
+      {
+        "name": "r2_wls",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "adj_r2_wls",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "rmse_wls",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "max_style_vif",
+        "type": "DOUBLE"
+      },
+      {
+        "name": "trade_date",
+        "type": "DATE"
+      }
+    ]
+  },
+  "authority_unchanged": true,
+  "authority_before": {
+    "canonical.adj_factor": {
+      "rows": 13418605,
+      "row_hash_xor": "14696785143129352796"
+    },
+    "canonical.bse_mapping": {
+      "rows": 248,
+      "row_hash_xor": "17908443359584817081"
+    },
+    "canonical.daily_basic": {
+      "rows": 13066134,
+      "row_hash_xor": "4412213299202184061"
+    },
+    "canonical.index_basic": {
+      "rows": 793,
+      "row_hash_xor": "8982570969334933989"
+    },
+    "canonical.index_daily": {
+      "rows": 1782832,
+      "row_hash_xor": "10242241600125597008"
+    },
+    "canonical.index_member_all": {
+      "rows": 7932,
+      "row_hash_xor": "8233923907713442130"
+    },
+    "canonical.index_weight": {
+      "rows": 0,
+      "row_hash_xor": "None"
+    },
+    "canonical.stk_limit": {
+      "rows": 13512195,
+      "row_hash_xor": "11600741395758470499"
+    },
+    "canonical.stock_1min_hot": {
+      "rows": 55142576,
+      "row_hash_xor": "5679135352496641613"
+    },
+    "canonical.stock_basic": {
+      "rows": 5932,
+      "row_hash_xor": "5172395039524046192"
+    },
+    "canonical.stock_daily": {
+      "rows": 13156803,
+      "row_hash_xor": "16355440592012989583"
+    },
+    "canonical.stock_st": {
+      "rows": 404080,
+      "row_hash_xor": "8030787084404935082"
+    },
+    "canonical.suspend_daily": {
+      "rows": 412268,
+      "row_hash_xor": "9498347014383931678"
+    },
+    "canonical.trade_calendar": {
+      "rows": 6209,
+      "row_hash_xor": "12788673925285989004"
+    },
+    "meta.coverage": {
+      "rows": 16123066,
+      "row_hash_xor": "2921135719183487334"
+    },
+    "meta.publication": {
+      "rows": 16131758,
+      "row_hash_xor": "16134075531424042375"
+    },
+    "meta.request_attempt": {
+      "rows": 1009555,
+      "row_hash_xor": "3792557520461321136"
+    },
+    "meta.run": {
+      "rows": 8169,
+      "row_hash_xor": "421155899205420494"
+    },
+    "meta.run_dependency": {
+      "rows": 96466,
+      "row_hash_xor": "3421991098081565096"
+    },
+    "meta.run_unit": {
+      "rows": 17654683,
+      "row_hash_xor": "12010076203108309350"
+    },
+    "meta.validation_check": {
+      "rows": 763994,
+      "row_hash_xor": "6971661436822068972"
+    },
+    "serving.stock_trading_status": {
+      "rows": 13417027,
+      "row_hash_xor": "3102281057198133215"
+    },
+    "storage.stock_1min_state": {
+      "rows": 1,
+      "row_hash_xor": "17141686261217748018"
+    },
+    "storage.stock_5min_config": {
+      "rows": 1,
+      "row_hash_xor": "12442650564372202433"
+    },
+    "storage.stock_5min_day": {
+      "rows": 3379,
+      "row_hash_xor": "8348550734463061595"
+    }
+  },
+  "authority_after": {
+    "canonical.adj_factor": {
+      "rows": 13418605,
+      "row_hash_xor": "14696785143129352796"
+    },
+    "canonical.bse_mapping": {
+      "rows": 248,
+      "row_hash_xor": "17908443359584817081"
+    },
+    "canonical.daily_basic": {
+      "rows": 13066134,
+      "row_hash_xor": "4412213299202184061"
+    },
+    "canonical.index_basic": {
+      "rows": 793,
+      "row_hash_xor": "8982570969334933989"
+    },
+    "canonical.index_daily": {
+      "rows": 1782832,
+      "row_hash_xor": "10242241600125597008"
+    },
+    "canonical.index_member_all": {
+      "rows": 7932,
+      "row_hash_xor": "8233923907713442130"
+    },
+    "canonical.index_weight": {
+      "rows": 0,
+      "row_hash_xor": "None"
+    },
+    "canonical.stk_limit": {
+      "rows": 13512195,
+      "row_hash_xor": "11600741395758470499"
+    },
+    "canonical.stock_1min_hot": {
+      "rows": 55142576,
+      "row_hash_xor": "5679135352496641613"
+    },
+    "canonical.stock_basic": {
+      "rows": 5932,
+      "row_hash_xor": "5172395039524046192"
+    },
+    "canonical.stock_daily": {
+      "rows": 13156803,
+      "row_hash_xor": "16355440592012989583"
+    },
+    "canonical.stock_st": {
+      "rows": 404080,
+      "row_hash_xor": "8030787084404935082"
+    },
+    "canonical.suspend_daily": {
+      "rows": 412268,
+      "row_hash_xor": "9498347014383931678"
+    },
+    "canonical.trade_calendar": {
+      "rows": 6209,
+      "row_hash_xor": "12788673925285989004"
+    },
+    "meta.coverage": {
+      "rows": 16123066,
+      "row_hash_xor": "2921135719183487334"
+    },
+    "meta.publication": {
+      "rows": 16131758,
+      "row_hash_xor": "16134075531424042375"
+    },
+    "meta.request_attempt": {
+      "rows": 1009555,
+      "row_hash_xor": "3792557520461321136"
+    },
+    "meta.run": {
+      "rows": 8169,
+      "row_hash_xor": "421155899205420494"
+    },
+    "meta.run_dependency": {
+      "rows": 96466,
+      "row_hash_xor": "3421991098081565096"
+    },
+    "meta.run_unit": {
+      "rows": 17654683,
+      "row_hash_xor": "12010076203108309350"
+    },
+    "meta.validation_check": {
+      "rows": 763994,
+      "row_hash_xor": "6971661436822068972"
+    },
+    "serving.stock_trading_status": {
+      "rows": 13417027,
+      "row_hash_xor": "3102281057198133215"
+    },
+    "storage.stock_1min_state": {
+      "rows": 1,
+      "row_hash_xor": "17141686261217748018"
+    },
+    "storage.stock_5min_config": {
+      "rows": 1,
+      "row_hash_xor": "12442650564372202433"
+    },
+    "storage.stock_5min_day": {
+      "rows": 3379,
+      "row_hash_xor": "8348550734463061595"
+    }
+  },
+  "external_file_metadata_before": {
+    "minute_cold": {
+      "count": 3338,
+      "bytes": 34731107983,
+      "metadata_sha256": "8723128c14de6a7a45611790a47b69189b526ae43d0ac9fce585f7c5963eff2a"
+    },
+    "five_minute": {
+      "count": 3379,
+      "bytes": 15679242328,
+      "metadata_sha256": "dc219e472811c68c4b1c8c1a9b47bec96227dc34b161271a7376240d166ed4f9"
+    }
+  },
+  "external_file_metadata_after": {
+    "minute_cold": {
+      "count": 3338,
+      "bytes": 34731107983,
+      "metadata_sha256": "8723128c14de6a7a45611790a47b69189b526ae43d0ac9fce585f7c5963eff2a"
+    },
+    "five_minute": {
+      "count": 3379,
+      "bytes": 15679242328,
+      "metadata_sha256": "dc219e472811c68c4b1c8c1a9b47bec96227dc34b161271a7376240d166ed4f9"
+    }
+  },
+  "recovery": {
+    "manifest": "/mnt/d/quant_data_backups/recovery-20261201T212654.json",
+    "status": "VERIFIED",
+    "rotated": false,
+    "new_backup_created": false
+  },
+  "end_gate": {
+    "running": 0,
+    "pending_units": 0,
+    "wal_exists": false,
+    "staging_exists": false
+  },
+  "environment": {
+    "duckdb": "1.5.6",
+    "numpy": "2.5.4",
+    "polars": "2.0.0",
+    "pyarrow": "24.0.0",
+    "dbt-core": "1.12.5",
+    "dbt-duckdb": "1.11.0"
+  },
+  "plotting_tool": {
+    "matplotlib": "3.11.2",
+    "isolated_environment": true,
+    "project_dependencies_changed": false
+  },
+  "daily_automation_added": false,
+  "risk_source_before": {
+    "days": 3379,
+    "sha256": "be3158e8acac5bb3bb635c4ba1a000b268b72ea2dd321e41fd0b255c186dcd88"
+  },
+  "risk_source_after": {
+    "days": 3379,
+    "sha256": "be3158e8acac5bb3bb635c4ba1a000b268b72ea2dd321e41fd0b255c186dcd88"
+  },
+  "risk_day_manifest": {
+    "local_path": "data/probes/risk_model_deploy_20261205/risk_day_manifest.csv",
+    "sha256": "185aaffc92fc88d3871075ee3079ef61fab802199b5f45ce02e782f34ac95dfd"
+  },
+  "artifacts": {
+    "docs/archive/implementation-notes/risk-model-production-20261205/style_cumulative_sum.csv": {
+      "bytes": 599830,
+      "sha256": "5ba0ae0d6cf2709a50070d26dfe4513d7a223633b993d7b421b73e2fd1bc593e"
+    },
+    "docs/archive/implementation-notes/risk-model-production-20261205/style_cumulative_sum.png": {
+      "bytes": 413878,
+      "sha256": "610bc696ea3bf911a3ca964408c77e1b08cb3be0b2971559f13eb0ccb0d53a3f"
+    },
+    "docs/archive/implementation-notes/risk-model-production-20261205/style_cumulative_sum.svg": {
+      "bytes": 483491,
+      "sha256": "bcc1770747cf35669859cbc7cc0b65fdf4d8e789bf7627f1ace64b6d70b441c4"
+    },
+    "docs/archive/implementation-notes/risk-model-production-20261205/style_daily_returns.csv": {
+      "bytes": 662436,
+      "sha256": "3e85af4164824dfecd2905cc5b281bc7e07f6fb1c6329e89da4d1741ecc8f263"
+    }
+  }
+}
