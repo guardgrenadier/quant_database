@@ -177,6 +177,31 @@ def _minute_5min(args):
         return 1
 
 
+def _risk(args):
+    """风险派生维护独立于 ingestion；只读检查不创建数据库或加载供应商凭据。"""
+    from quant_data.risk import storage
+    import pyarrow as pa
+    try:
+        if not args.db.is_file():
+            raise ValueError(f'Database does not exist: {args.db}')
+        with duckdb.connect(str(args.db),read_only=args.risk_command!='sync') as con:
+            if not db.check_meta(con):
+                raise ValueError('Database has no Meta schema')
+            con.execute("SET TimeZone = 'Asia/Shanghai'")
+            if args.risk_command=='sync':
+                result=storage.sync(con,root=args.root,start_date=args.start_date,end_date=args.end_date,
+                                    with_hashes=args.with_hashes)
+            elif args.risk_command=='verify':
+                result=storage.verify(con,with_hashes=args.with_hashes)
+            else:
+                result=storage.status(con)
+        print(json.dumps(result,ensure_ascii=False))
+        return 0 if result['status']=='OK' else 1
+    except (ValueError,OSError,duckdb.Error,pa.ArrowException) as exc:
+        print(json.dumps({'status':'FAILED','error':str(exc)},ensure_ascii=False))
+        return 1
+
+
 def main():
     """装配 ingestion、分钟存储维护或独立 Meta 维护；失败返回非零。"""
     parser = argparse.ArgumentParser(description="Personal quantitative database ingestion")
@@ -236,7 +261,21 @@ def main():
         if name == "verify":
             command.add_argument("--with-hashes", action="store_true")
 
+    risk = commands.add_parser('risk',help='已发布日频事实的风险模型派生维护')
+    risk_commands = risk.add_subparsers(dest='risk_command',required=True)
+    for name in ('sync','status','verify'):
+        command=risk_commands.add_parser(name)
+        command.add_argument('--db',type=Path,required=True)
+        if name=='sync':
+            command.add_argument('--root',type=Path)
+            command.add_argument('--start-date')
+            command.add_argument('--end-date')
+        if name in ('sync','verify'):
+            command.add_argument('--with-hashes',action='store_true')
+
     args = parser.parse_args()
+    if args.command=='risk':
+        return _risk(args)
     if args.command == "meta":
         return _maintain(args)
     if args.command == "minute-5min":

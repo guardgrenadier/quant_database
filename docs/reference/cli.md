@@ -52,6 +52,18 @@ Tushare Dataset 使用 `TUSHARE_TOKEN`；银河分钟及权重使用 `AD_USERNAM
 
 未变日期的 `sync/status` 不扫描全文件哈希，同行数的内容差异须使用 `verify --with-hashes` 检测；确认损坏后移走该派生文件再 sync 重建。命令与其他同库写操作错开运行，生产全量构建仍需独立验收，不因代码已就绪而自动执行。
 
+## risk
+
+从七项已发布输入生成[日频风险模型](../contracts/serving/risk_model.md)，不请求供应商，也不写采集 Meta。均要求 `--db PATH` 指向已有兼容库。
+
+| 子命令 | 参数与用途 |
+|---|---|
+| `sync` | 可选 `--root DIR`，首次默认 `data/risk_model`，之后沿用登记目录；可选成对 `--start-date YYYYMMDD --end-date YYYYMMDD` 闭区间，省略时扫描全部可算日、登记日与合法残留。普通模式检查指纹、Schema、行数；`--with-hashes` 另核对内容 SHA-256，并整日修复失配文件。 |
+| `status` | 只读报告配置、已同步区间、历史过期、尾部待追新、上游不可用、孤儿日期、文件和 View 异常。未初始化或有差异返回 `ATTENTION_REQUIRED`。 |
+| `verify` | 始终检查全库四表文件、行数、源指纹和 View 定义；`--with-hashes` 另核对文件内容。失败返回 `FAILED`。 |
+
+任一文件缺失或异常都从已发布上游重建整日四份文件。Coverage 缺失或已登记日失去完整窗口时保护旧文件与状态，未知路径／链接硬阻断；四文件及数据库提交不构成单点原子发布，同步及中断修复期间必须停读写，包括直接 Parquet 扫描。只读检查不初始化、不清理 staging。故障处理与生产授权边界见[风险模型运维](../operations/risk-model.md)。
+
 ## 输出和退出
 
 正常 ingest 与 repair 输出 RunResult JSON；业务 `SUCCESS` 返回 0，`FAILED`／`PARTIAL` 返回 1，诊断产物不完整独立表达，可能业务成功但诊断不完整。维护入口输出 JSON，成功返回 0，失败或非 OK 状态返回 1；参数解析错误由 argparse 返回 2。具体字段和状态语义见[接口参考](ingestion-interfaces.md)及[Meta 审计](../specs/meta-audit.md)。此处列出能力不构成生产执行授权或状态验收。

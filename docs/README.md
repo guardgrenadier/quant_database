@@ -17,11 +17,14 @@
 
 `stk_limit` 的源 NULL／部分零值政策（U1）及分钟无须扣减的 09:30 零额范围（U2）在各契约中有据待决，不妨碍其他规则阅读。
 
+[日频风险模型输出契约](contracts/serving/risk_model.md)及[设计方案](proposals/risk-model.md)：已实现并完成隔离和真实样本验证，尚未生产全量上线。
+
 ## 研究与运维
 
 - [研究使用指南](guides/data-usage.md)：Coverage、缺失、分钟状态、未知聚合和非 PIT。
 - [2026-12-03 复权因子源比较](archive/research/adj-factor-galaxy-tushare-20261203.md)：银河与 Tushare 的倍率、覆盖及历史修订观察，含原报告与证据归档；研究建议未改变现行来源契约。
 - 操作手册：[日常增量](operations/daily-incremental.md)、[分钟存储](operations/minute-storage.md)。完整冷热恢复及日常启用门禁仍待设计，不表示自动调度已启用。
+- [风险模型维护与上线](operations/risk-model.md)：独立派生同步、哈希修复、dbt 告警与首次全量验收。
 - 有时点状态：[生产部署与风险](status/production.md)、[非分钟覆盖](status/daily-gaps.md)、[分钟覆盖](status/minute-gaps.md)、[指数权重源可用性](status/index-weight-availability.md)。报告截至各页注明的快照，并非实时盘点。
 - 待评审／待决材料：[停复牌质量方案](proposals/suspend-daily-quality.md)（U4 未批准）、[冷热备份恢复](proposals/backup-recovery.md)（U3 未定）、[北交所分钟 11:30／15:00 边界槽位](proposals/bj-minute-boundary-bars.md)（Canonical 改造未批准）。[五分钟行情表设计](proposals/stock-5min.md)已确认，2026-12-05 完成[全量生产及容量验收](archive/implementation-notes/stock-5min-20261205.md)。
 

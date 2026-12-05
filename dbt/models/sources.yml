@@ -19,6 +19,8 @@ sources:
         description: 每日 ST 名单，未匹配的解释须有当日成功 Coverage。
       - name: stock_daily
         description: 全市场未复权股票日线，键为 ts_code、trade_date。
+      - name: daily_basic
+        description: 已发布每日估值、市值及换手；风险模型直接消费原始业务事实。
       - name: adj_factor
         description: 全市场原始无量纲复权因子，键为 ts_code、trade_date；未按基准日归一化。
       - name: stock_1min

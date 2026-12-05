@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Personal quantitative research database"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "numpy>=2,<3",
     "duckdb>=1.4,<2",
     "pyarrow>=21,<25",
     "dbt-duckdb>=1.9,<2",
@@ -21,7 +22,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-quant_data = ["core/*.sql", "datasets/*.sql"]
+quant_data = ["core/*.sql", "datasets/*.sql", "risk/*.sql"]
 
 [tool.uv.sources]
 tgw = { path = "vendor/galaxy/tgw-1.0.9.2-py3-none-any.whl" }

@@ -4,6 +4,8 @@
 
 [五分钟行情](../docs/contracts/serving/stock_5min.md)由独立 Python CLI `minute-5min sync/status/verify` 维护，2026-12-05 已完成全量生产验收；`dbt build` 不构建或刷新它。日常需在 dbt 完成后串行 sync／verify，见[日常增量手册](../docs/operations/daily-incremental.md)。
 
+[日频风险模型](../docs/contracts/serving/risk_model.md)同样由独立 `risk sync` 计算，尚未生产全量上线。新增 `risk_model_sync_staleness` 仅检测上游指纹过期、内部缺日、尾部滞后与已登记日失去上游窗口，严重级别为 WARN；未初始化风险状态表时返回空集。尾部默认宽限 `risk_sync_tail_grace_days: 2` 个开市日，传 `0` 严格核查至最新日；历史异常不宽限。全局 Hook 仍照常执行，不因只选择风险测试而跳过其他 Serving 依赖。
+
 ## 环境与执行
 
 从仓库根目录操作。依赖列于 `pyproject.toml` 和 `uv.lock`，新环境按项目入口使用 `uv sync --frozen`；已安装环境可用下列 `--no-sync` 命令。无需 `dbt deps`，未配置外部 dbt 包；dbt 不自动加载 `.env`，也不需要供应商凭据。

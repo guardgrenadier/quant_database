@@ -56,6 +56,27 @@ FROM daily;
 
 [五分钟行情](../contracts/serving/stock_5min.md)提供每个已发布分钟证券日固定 48 根的包络与特征，由 `minute-5min sync` 按日维护。读取前用 `minute-5min verify` 确认与当前上游版本同步；它不随普通 View 查询或 `dbt build` 自动刷新。直接扫描 Parquet 时，目录恢复 `trade_date`，并按契约派生 `reference_price/vwap`。需要固定训练样本时，在同步完成后读取，单日原子替换不等于多日快照。
 
+## 日频风险与因子中性化
+
+[风险模型](../contracts/serving/risk_model.md)已完成实现与样本验证，生产全量输出尚未构建。部署并 `risk verify` 通过后，可查询 `serving.risk_exposures/risk_factor_returns/risk_specific_returns/risk_daily_diagnostics`，或在维护窗口之外直读分区 Parquet。dbt 不自动刷新这些文件。
+
+同日收盘 Alpha 可与同日收盘暴露做截面中性化。下例中 `factor_df` 包含唯一 `(ts_code, trade_date)` 和数值列 `alpha`，`exposures_df` 为同日风险暴露：
+
+```python
+from quant_data.risk.neutralize import neutralize_factor
+
+result = neutralize_factor(
+    factor_df, exposures_df, factor_col="alpha",
+    continuous_cols=["size"], category_col="sw_l1_code",
+)
+neutral = result.data          # 保留原行序，追加 alpha_neutral；未参与行置 null
+diagnostics = result.diagnostics
+```
+
+省略 `continuous_cols` 默认剥离全部九个风格，传 `[]` 只控制分类与截距；分类可替换为调用方自备的其他列。默认使用全部有效对齐行，`est_only=True` 才限估计池。输出标准化保留回归权重下的正交性；无法标准化的零残差、秩亏或输入异常显式报错，详见契约。
+
+解释 t 日已实现收益必须关联 **前一开市日** 的 `X_{t-1}`，不能按自然日减一，也不能用收盘后才得到的 `X_t` 解释当日交易决策。四张风险表按当日暴露／当日归因分别标日期；它们消费当前可修订的事实，不构成 PIT 或冻结研究样本。
+
 ## 修订、身份与字段
 
 日线和分钟价格未复权。[原始复权因子](../contracts/datasets/adj_factor.md)按源值保存；采用基准 b 的前复权可表达为 `P(t) * A(t) / A(b)`，基准变化会改变结果，即使旧日期原始因子未改；缺因子不能默认为 1。显式重跑会修订目标范围，Publication 是成功版本和范围的记录，不是可恢复的历史行镜像。行业 View 使用当前归属历史，缺归属保留 NULL；当前股票快照的名称、属性和上市日期不构成历史 PIT，北交所代码统一规则也不等于永久证券 ID。

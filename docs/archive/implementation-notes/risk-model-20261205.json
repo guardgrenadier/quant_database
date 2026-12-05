@@ -1,0 +1,184 @@
+{
+  "status": "PASS",
+  "mode": "readonly production input; isolated staging only",
+  "fingerprint_seconds": 0.20388172900129575,
+  "valid_windows": 3105,
+  "results": [
+    {
+      "trade_date": "2014-02-28",
+      "warmup_start": "2013-01-04",
+      "panel_rows": 651641,
+      "counts": {
+        "sse_szse_traded_rows": 2379,
+        "cov_count": 2305,
+        "est_count": 2218,
+        "excluded_no_industry": 74,
+        "excluded_invalid_mv_or_price": 0,
+        "reg_sample_count": 2209,
+        "specific_count": 2292,
+        "r2_wls": 0.11409003125169748,
+        "adj_r2_wls": 0.09816080636410696,
+        "rmse_wls": 0.022891025425675785,
+        "max_style_vif": 3.3355133839193303
+      },
+      "source_fingerprint": "8D339F3078EC57085C585EF46D579E077BE2664C7D08A1DF66058B8909E6D49B",
+      "elapsed_seconds": 35.45734889199957,
+      "files": {
+        "exposures": {
+          "sha256": "fbd68af171fa2cc1faab39041c40de19f110bce5da34958cdb12c6cbfd1433c7",
+          "bytes": 193310
+        },
+        "factor_returns": {
+          "sha256": "27fef2453925b63a2a4ecb423f41847647617a6063386cf3f0fd6748bd0ece34",
+          "bytes": 2990
+        },
+        "specific_returns": {
+          "sha256": "c8ee813eb2d74385bc62dab5a67f8225af96b79db287895f783d0148aacac017",
+          "bytes": 56566
+        },
+        "daily_diagnostics": {
+          "sha256": "4647902e7fcbc4a9adb775da2d48854af9aadeec51d829105d61342d19f3042d",
+          "bytes": 3550
+        }
+      }
+    },
+    {
+      "trade_date": "2015-07-08",
+      "warmup_start": "2014-05-27",
+      "panel_rows": 638349,
+      "counts": {
+        "sse_szse_traded_rows": 1465,
+        "cov_count": 1429,
+        "est_count": 1223,
+        "excluded_no_industry": 36,
+        "excluded_invalid_mv_or_price": 0,
+        "reg_sample_count": 1246,
+        "specific_count": 1424,
+        "r2_wls": 0.16513369334243877,
+        "adj_r2_wls": 0.13813552919679617,
+        "rmse_wls": 0.04380667999046909,
+        "max_style_vif": 3.162647830424142
+      },
+      "source_fingerprint": "BB4554826BE23D3D3B305952D00941E0D8C6F95B466E80D82342B6C48B3450BC",
+      "elapsed_seconds": 37.11846478799998,
+      "files": {
+        "exposures": {
+          "sha256": "6e8386e0cb4ad61d8fadfb848b71f6ba58fee1247b767d7986141eb504e2869a",
+          "bytes": 120059
+        },
+        "factor_returns": {
+          "sha256": "c005e30e947ee768909ca6594af62fdf05cd2b50fbd0d93d39fc917156afa973",
+          "bytes": 2984
+        },
+        "specific_returns": {
+          "sha256": "99a6a06280ed5a1e264a574e8e387bd44ea3abee9c71b2cc7a95cd40ff122c61",
+          "bytes": 35114
+        },
+        "daily_diagnostics": {
+          "sha256": "4eddce638952d91080210de3764dd0aba28cf33c37137b4758194a8eb196fb25",
+          "bytes": 3550
+        }
+      }
+    },
+    {
+      "trade_date": "2021-07-30",
+      "warmup_start": "2020-06-16",
+      "panel_rows": 1132238,
+      "counts": {
+        "sse_szse_traded_rows": 4406,
+        "cov_count": 4390,
+        "est_count": 3950,
+        "excluded_no_industry": 16,
+        "excluded_invalid_mv_or_price": 0,
+        "reg_sample_count": 3905,
+        "specific_count": 4338,
+        "r2_wls": 0.20737396404808095,
+        "adj_r2_wls": 0.1993759264278675,
+        "rmse_wls": 0.03278734724298583,
+        "max_style_vif": 3.902126223837185
+      },
+      "source_fingerprint": "1DEAD604655D8704E6A465D26FF2B86E419D993A626C6F9277C5C79964E1B377",
+      "elapsed_seconds": 60.97647925400088,
+      "files": {
+        "exposures": {
+          "sha256": "83cdbda2600408c592c61e69c767dd0d2058d182e6770f0492f149e8c9c94138",
+          "bytes": 366130
+        },
+        "factor_returns": {
+          "sha256": "5a2eace73c7ac5a2c92efeba793b27b480a48f6d0076739d92405db9f9954998",
+          "bytes": 2989
+        },
+        "specific_returns": {
+          "sha256": "ef7caced88f95775a7f098679c05fd6873b16e8868873ed83108fd7f6e6eda17",
+          "bytes": 106733
+        },
+        "daily_diagnostics": {
+          "sha256": "34fb9a120e78eece42e2368ef03001e05b5ad87eaedd56d476650d156a26d226",
+          "bytes": 3550
+        }
+      }
+    },
+    {
+      "trade_date": "2026-12-03",
+      "warmup_start": "2025-10-20",
+      "panel_rows": 1426462,
+      "counts": {
+        "sse_szse_traded_rows": 5218,
+        "cov_count": 5218,
+        "est_count": 4996,
+        "excluded_no_industry": 0,
+        "excluded_invalid_mv_or_price": 0,
+        "reg_sample_count": 4994,
+        "specific_count": 5217,
+        "r2_wls": 0.1643069763213053,
+        "adj_r2_wls": 0.15772804456444844,
+        "rmse_wls": 0.024194669431386043,
+        "max_style_vif": 3.4155798751268045
+      },
+      "source_fingerprint": "A4D798B1F52449EEF172D80E2BE6DAC5B726DA160125F6887F70424FA2FAF1EE",
+      "elapsed_seconds": 70.40713552899979,
+      "files": {
+        "exposures": {
+          "sha256": "35f125a1f95254ddfcdbeacfd4416ad513c07ff9cbb95d4747774bbefc66789f",
+          "bytes": 428904
+        },
+        "factor_returns": {
+          "sha256": "2a686b3d3c6b99d4b999c552c7f832833353099e0fe85fc72d1c38b4da611fc1",
+          "bytes": 2987
+        },
+        "specific_returns": {
+          "sha256": "014e7eca70785efea106dc9566b21bf8c2534fddc04309e958129f7e10019eca",
+          "bytes": 126777
+        },
+        "daily_diagnostics": {
+          "sha256": "806e9b082264e94a6b13afc54d79dd0e079b36ca650a9ae4a37573ab83b8d836",
+          "bytes": 3550
+        }
+      }
+    }
+  ],
+  "production_build_executed": false,
+  "production_database_open_mode": "read_only",
+  "production_state_or_views_created": false,
+  "source_revision": "ce0045312d1fbcc67bb76f9265e25fe81b24708b + uncommitted risk implementation",
+  "environment": {
+    "python": "3.13.13",
+    "duckdb": "1.5.6",
+    "numpy": "2.5.4",
+    "polars": "2.0.0",
+    "pyarrow": "24.0.0"
+  },
+  "fingerprint_benchmark_seconds": [
+    0.2532289030023094,
+    0.10602242100139847,
+    0.09489377599675208
+  ],
+  "sample_totals": {
+    "exposure_rows": 13342,
+    "factor_rows": 164,
+    "specific_rows": 13271,
+    "diagnostic_rows": 4,
+    "parquet_files": 16,
+    "parquet_bytes": 1459743
+  }
+}
