@@ -63,14 +63,18 @@ class IndexWeightDataset:
         table, key = relation(candidate_relation), self.unit_key_sql("c")
         checks = []
         for rule, where in (
-            # 业务必填：自由流通比例是已确认的合法 NULL，其余键和数值不得以空值放行。
+            # 业务必填：自由流通比例、权重因子和收盘价允许合法 NULL，其余键和数值不得为空。
             ("required", "c.index_code IS NULL OR length(trim(c.index_code))=0 "
              "OR c.con_code IS NULL OR length(trim(c.con_code))=0 OR c.trade_date IS NULL OR "
-             + " OR ".join(f"c.{c} IS NULL" for c in NUMERIC if c != "free_share_ratio")),
+             + " OR ".join(f"c.{c} IS NULL" for c in NUMERIC
+                           if c not in ("free_share_ratio", "weight_factor", "close"))),
             # 业务检查：所有非空数值必须有限，不能用 NaN/Inf 参与权重和或价格事实。
             ("finite", " OR ".join(f"NOT isfinite(c.{c})" for c in NUMERIC)),
-            # 业务检查：零权重允许；总股本和收盘价为正，其余计算数值不得为负。
-            ("sign", "c.total_share<=0 OR c.calc_share<0 OR c.weight_factor<0 OR c.weight<0 OR c.close<=0"),
+            # 业务检查：零权重允许；总股本不得为负，非空收盘价为正，其余计算数值不得为负。
+            ("sign", "c.total_share<0 OR c.calc_share<0 OR c.weight_factor<0 OR c.weight<0 OR c.close<=0"),
+            # 零总股本只用于完整零权重占位，不允许借此放行其他异常股本记录。
+            ("zero_share_placeholder", "c.total_share=0 AND NOT (c.calc_share=0 AND c.weight=0 "
+             "AND c.weight_factor IS NULL AND c.close IS NULL)"),
             ("free_share_ratio", "c.free_share_ratio<0 OR c.free_share_ratio>100"),
         ):
             rows = con.execute(f"SELECT {key},count(*) FROM {table} c WHERE {where} GROUP BY 1").fetchall()
@@ -89,17 +93,20 @@ class IndexWeightDataset:
                             f"ON s.unit_key={key} GROUP BY s.unit_key HAVING count(c.trade_date)=0").fetchall()
         if empty:
             checks.append(Check("ERROR", "index_weight.nonempty", "validation", tuple(r[0] for r in empty)))
-        # 集合检查：容差覆盖千只成分的四位小数舍入并留有余量，但不据权重和单独放行。
+        # 集合检查：用户确认下限放宽至99.5，上限保持100.1；不据权重和单独证明完整性。
         sums = con.execute(f"SELECT s.unit_key,sum(c.weight) FROM _scope_units s JOIN {table} c "
                            f"ON s.unit_key={key} GROUP BY s.unit_key "
-                           "HAVING sum(c.weight)<99.9 OR sum(c.weight)>100.1").fetchall()
+                           "HAVING sum(c.weight)<99.5 OR sum(c.weight)>100.1").fetchall()
         if sums:
             checks.append(Check("ERROR", "index_weight.weight_sum", "validation",
                                 tuple(r[0] for r in sums), {"weight_sums": dict(sums)}))
         for rule, where in (
             # 业务告警：合法缺失和特殊源值原样保留，按 Unit 汇总而不逐行制造诊断。
             ("free_share_ratio_null", "c.free_share_ratio IS NULL"),
+            ("weight_factor_null", "c.weight_factor IS NULL"),
+            ("close_null", "c.close IS NULL"),
             ("zero_weight", "c.weight=0"),
+            ("zero_share_placeholder", "c.total_share=0"),
             ("calc_share_above_total", "c.calc_share>c.total_share"),
         ):
             rows = con.execute(f"SELECT {key},count(*) FROM {table} c WHERE {where} GROUP BY 1").fetchall()

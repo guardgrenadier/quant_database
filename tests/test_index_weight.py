@@ -115,8 +115,10 @@ class IndexWeightDatasetTest(unittest.TestCase):
             ({"weight": None}, "index_weight.required"),
             ({"close": float("inf")}, "index_weight.finite"),
             ({"weight": -1.0}, "index_weight.sign"),
+            ({"total_share": -1.0}, "index_weight.sign"),
+            ({"close": 0.0}, "index_weight.sign"),
             ({"free_share_ratio": 101.0}, "index_weight.free_share_ratio"),
-            ({"weight": 59.8}, "index_weight.weight_sum"),
+            ({"weight": 59.49}, "index_weight.weight_sum"),
         )
         for changes, expected in cases:
             with self.subTest(changes=changes):
@@ -126,8 +128,29 @@ class IndexWeightDatasetTest(unittest.TestCase):
         self.assertFalse([c for c in checks if c.level == "ERROR"])
         self.assertIn("index_weight.zero_weight", {c.rule for c in checks})
         self.assertIn("index_weight.calc_share_above_total", {c.rule for c in checks})
-        checks = self.checks([row(weight=59.9), row("600000.SH", weight=40.0)])
+        checks = self.checks([row(weight=59.5), row("600000.SH", weight=40.0)])
         self.assertNotIn("index_weight.weight_sum", {c.rule for c in checks})
+
+    def test_nullable_auxiliary_fields_and_exact_zero_share_placeholder(self):
+        checks = self.checks([row(weight_factor=None, close=None), row("600000.SH", weight=40.0)])
+        self.assertFalse([c for c in checks if c.level == "ERROR"])
+        rules = {c.rule for c in checks if c.level == "WARNING"}
+        self.assertTrue({"index_weight.weight_factor_null", "index_weight.close_null"} <= rules)
+
+        placeholder = row(total_share=0.0, calc_share=0.0, weight=0.0, weight_factor=None, close=None)
+        checks = self.checks([placeholder, row("600000.SH", weight=100.0)])
+        self.assertFalse([c for c in checks if c.level == "ERROR"])
+        rules = {c.rule for c in checks if c.level == "WARNING"}
+        self.assertIn("index_weight.zero_share_placeholder", rules)
+        self.assertIn("index_weight.zero_weight", rules)
+
+        for changes in ({"total_share": 0.0},
+                        {"total_share": 0.0, "calc_share": 0.0, "weight": 0.0,
+                         "weight_factor": None, "close": 10.0}):
+            with self.subTest(changes=changes):
+                checks = self.checks([row(**changes), row("600000.SH", weight=40.0)])
+                self.assertIn("index_weight.zero_share_placeholder",
+                              {c.rule for c in checks if c.level == "ERROR"})
 
     def test_ddl_schema_and_final_constraints(self):
         columns = self.con.execute(
@@ -136,9 +159,22 @@ class IndexWeightDatasetTest(unittest.TestCase):
         ).fetchall()
         self.assertEqual([r[0] for r in columns], list(self.dataset.schema.names()))
         self.assertEqual(set(NUMERIC), set(self.dataset.schema.names()) - {"index_code", "con_code", "trade_date"})
+        nullable = dict(self.con.execute(
+            "SELECT column_name,is_nullable FROM information_schema.columns "
+            "WHERE table_schema='canonical' AND table_name='index_weight'").fetchall())
+        self.assertEqual(nullable["weight_factor"], "YES")
+        self.assertEqual(nullable["close"], "YES")
+        self.assertEqual(nullable["total_share"], "NO")
         with self.assertRaises(duckdb.ConstraintException):
             self.con.execute("INSERT INTO canonical.index_weight VALUES "
                              "('000300.SH','000001.SZ','2026-09-07',1000,NULL,500,1,-1,10)")
+        self.con.execute("INSERT INTO canonical.index_weight VALUES "
+                         "('000300.SH','000001.SZ','2026-09-07',1000,NULL,500,NULL,60,NULL)")
+        self.con.execute("INSERT INTO canonical.index_weight VALUES "
+                         "('000300.SH','600270.SH','2019-01-02',0,0,0,NULL,0,NULL)")
+        with self.assertRaises(duckdb.ConstraintException):
+            self.con.execute("INSERT INTO canonical.index_weight VALUES "
+                             "('000300.SH','600270.SH','2019-01-03',0,0,0,NULL,60,NULL)")
 
 
 def source_row(index_code="000300.SH", con_code="000001.SZ", day="20260907", weight=60.0):
