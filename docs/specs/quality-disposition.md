@@ -4,7 +4,7 @@
 
 ## 前提与流程
 
-交付失败、截断或完整性未知不能以质量处置绕过；数据库、事务、证据写入或进程中断也不是供应商质量问题。只有交付 COMPLETE、请求与记录身份可信、业务日期和 Unit 归属明确，且原值在转换前被发现并精确匹配已批准问题签名时，才可在 prepare 中受控接受或置 NULL。Raw 保持不变，每条受影响记录及字段都要可解释；其他规则继续执行，任何残余 ERROR 都阻断该 Unit。
+交付失败、截断或完整性未知不能以质量处置绕过；数据库、事务、证据写入或进程中断也不是供应商质量问题。只有交付 COMPLETE、请求与记录身份可信、业务日期和 Unit 归属明确，且原值在转换前被发现并精确匹配已批准问题签名时，才可在 prepare 中受控接受、置 NULL，或按明确批准的源转换政策排除汇总行。Raw 保持不变，每条受影响记录及字段都要可解释；其他规则继续执行，任何残余 ERROR 都阻断该 Unit。
 
 签名至少结合 Dataset、原规则、Unit 和记录键、字段、源值条件与政策前提，宽泛规则名不足以授权处置。Dataset 定义政策和最终值域，Adapter 执行确定性转换并记录发现与动作；Validator 对最终 Candidate 执行完整验收，仍是唯一发布许可来源。不得先验收、再修改 Candidate 而直接发布。
 
@@ -13,6 +13,8 @@
 ## 动作与 NULL
 
 `ACCEPT_NULL` 接受政策内的源缺失，不改变该值；`NULLIFY_INVALID_GROUP` 将精确匹配的一组不可用值置为未知，保留 before／after；分钟专属政策使用 `NULLIFY_INVALID_AMOUNT`。原始 NULL 和政策生成 NULL 必须在转换前区分；置 NULL 不表示零、无交易或其他推断出的业务状态。下游须显式处理未知值，Coverage 成功不保证每个字段可用。
+
+2026-12-07 批准的 `EXCLUDE_DAILY_SUMMARY` 仅用于[银河沪深 15:00 全天汇总签名](../contracts/sources/galaxy-minute.md#沪深-1500-全天汇总行排除2026-12-07-确认)：六字段在原始整数上与其余合法分钟精确匹配后，整行不进入 Candidate，`after=NULL` 表示记录不存在；before、原始值及匹配聚合使用源整数单位保存。该动作不授权其他删行、去重或异常忽略，审计和成功版本档案沿用现有机制。
 
 具体政策见 [stock_daily](../contracts/datasets/stock_daily.md)、[daily_basic](../contracts/datasets/daily_basic.md)、[stk_limit](../contracts/datasets/stk_limit.md) 和 [stock_1min](../contracts/datasets/stock_1min.md)。涨跌停源值规则存在 U1 文字冲突，分钟无需竞价扣减的 09:30 范围存在 U2 未决；上述专页保留对应证据，本机制不裁决或扩大政策。
 

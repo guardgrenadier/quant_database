@@ -290,6 +290,8 @@ class GalaxyStock1MinAdapter:
             con.execute(f"CREATE OR REPLACE TEMP TABLE _minute_kline AS SELECT * FROM {kline_relation}")
             con.execute(f"CREATE OR REPLACE TEMP TABLE _minute_auction AS SELECT * FROM {auction_relation}")
             con.execute(f"CREATE OR REPLACE TEMP TABLE _minute_intervals AS SELECT * FROM {interval_relation}")
+        # 汇总签名必须基于原始整数核对，先留痕排除，再执行竞价扣减和完整 Candidate 验收。
+        checks.extend(self._exclude_daily_summaries(con, ready["kline"], delivery))
         checks.extend(self._source_checks(con, scope, daily_map, ready, delivery))
         candidate = self._candidate(con, full_suspended)
         return candidate, tuple(checks)
@@ -385,6 +387,69 @@ class GalaxyStock1MinAdapter:
                                     "volume_trade": volume, "value_trade": amount})
         auction = pl.DataFrame(anchors, schema=empty_auction.schema) if anchors else empty_auction
         return kline, auction, tuple(checks)
+
+    def _exclude_daily_summaries(self, con, kline_ready, delivery):
+        """只排除完整沪深股票日中与其余合法分钟六字段精确相等的唯一 15:00 行。"""
+        # 获取失败或 K 线解析失败不能靠排除异常行取得处置资格。
+        eligible = sorted(kline_ready & {u.unit_key for u in delivery.units if u.state == "COMPLETE"})
+        matches = con.execute("""
+            WITH totals AS (
+                SELECT unit_key,
+                    first(open_price ORDER BY kline_time) FILTER (WHERE kline_time%10000<>1500) AS open_price,
+                    max(high_price) FILTER (WHERE kline_time%10000<>1500) AS high_price,
+                    min(low_price) FILTER (WHERE kline_time%10000<>1500) AS low_price,
+                    last(close_price ORDER BY kline_time) FILTER (WHERE kline_time%10000<>1500) AS close_price,
+                    sum(volume_trade) FILTER (WHERE kline_time%10000<>1500) AS volume_trade,
+                    sum(value_trade) FILTER (WHERE kline_time%10000<>1500) AS value_trade,
+                    count(*)-1 AS minute_rows
+                FROM _minute_kline
+                WHERE unit_key IN (SELECT unnest(?::VARCHAR[]))
+                  AND (unit_key LIKE '%.SH:%' OR unit_key LIKE '%.SZ:%')
+                GROUP BY unit_key
+                HAVING count(*) FILTER (WHERE kline_time%10000=1500)=1 AND count(*)>1
+                  AND count(*)=count(DISTINCT kline_time) AND count(DISTINCT _request_id)=1
+                  AND bool_and(COALESCE(
+                    kline_time BETWEEN 100000000000 AND 999999999999
+                    AND kline_time//10000 BETWEEN _start AND _end
+                    AND kline_time%100<60
+                    AND (kline_time%10000=1500 OR kline_time%10000 BETWEEN 930 AND 1129
+                         OR kline_time%10000 BETWEEN 1300 AND 1459)
+                    AND volume_trade>0 AND volume_trade%100=0 AND value_trade>0
+                    AND open_price>0 AND high_price>0 AND low_price>0 AND close_price>0
+                    AND high_price>=low_price AND open_price BETWEEN low_price AND high_price
+                    AND close_price BETWEEN low_price AND high_price, false))
+            )
+            SELECT k.unit_key,k._request_id,k.kline_time,
+                k.open_price,k.high_price,k.low_price,k.close_price,k.volume_trade,k.value_trade,t.minute_rows
+            FROM _minute_kline k JOIN totals t USING(unit_key)
+            WHERE k.kline_time%10000=1500
+              AND k.open_price=t.open_price AND k.high_price=t.high_price
+              AND k.low_price=t.low_price AND k.close_price=t.close_price
+              AND k.volume_trade=t.volume_trade AND k.value_trade=t.value_trade
+            ORDER BY k.unit_key
+        """, [eligible]).fetchall()
+        checks = []
+        fields = ("open_price", "high_price", "low_price", "close_price", "volume_trade", "value_trade")
+        for unit, request_id, stamp, *values, minute_rows in matches:
+            code, day = unit.rsplit(":", 1)
+            source_values = dict(zip(fields, values))
+            # 排除整行而非置 NULL；保存六项原始整数、匹配行数及实际响应证据，不改 Raw。
+            checks.append(disposition_check(
+                delivery, rule="stock_1min.exclude_daily_summary", unit=unit,
+                policy="stock_1min.exclude_daily_summary", action="EXCLUDE_DAILY_SUMMARY",
+                source_rule="source.time_slot", records=[{
+                    "key": {"ts_code": code, "trade_date": day, "bar_time": "15:00:00"},
+                    "fields": list(fields), "before": source_values, "after": None,
+                    "source_values": {"kline_time": stamp, **source_values},
+                    "matched_aggregate": {"minute_rows": minute_rows, **source_values},
+                    "request_id": request_id,
+                }]))
+        # 只有成功记录了证据的精确命中行才从转换关系移除；未命中行仍由槽位检查报错。
+        con.execute("""
+            DELETE FROM _minute_kline WHERE kline_time%10000=1500
+              AND unit_key IN (SELECT unnest(?::VARCHAR[]))
+        """, [[row[0] for row in matches]])
+        return checks
 
     def _source_checks(self, con, scope, daily_map, ready, delivery):
         """在网格构造前拒绝无法归属、非法槽位及跨源冲突的交付。

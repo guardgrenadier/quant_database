@@ -83,6 +83,30 @@ class RetryClient(MinuteClient):
         return super().fetch(requests, artifacts)
 
 
+class EvidenceMinuteClient(MinuteClient):
+    """合成响应也经过正式证据落盘，供处置档案验证实际 Attempt 与哈希。"""
+
+    def fetch(self, requests, artifacts):
+        responses, _ = super().fetch(requests, artifacts)
+        attempts = []
+        for response in responses:
+            attempt = RequestAttempt(response.request.request_id, 1, "test.galaxy", {}, (),
+                                     datetime.now(timezone.utc), 0, 200, response.provider_code, (),
+                                     len(response.rows), None, response.error)
+            attempts.append(artifacts.record_attempt(attempt, {"rows": response.rows}))
+        return responses, tuple(attempts)
+
+
+def daily_summary(rows):
+    """合成与同股票日原始分钟六字段精确匹配的 15:00 汇总行。"""
+    ordered = sorted(rows, key=lambda r: r["kline_time"])
+    return {**ordered[0], "kline_time": ordered[0]["kline_time"] // 10000 * 10000 + 1500,
+            "high_price": max(r["high_price"] for r in rows),
+            "low_price": min(r["low_price"] for r in rows), "close_price": ordered[-1]["close_price"],
+            "volume_trade": sum(r["volume_trade"] for r in rows),
+            "value_trade": sum(r["value_trade"] for r in rows)}
+
+
 class Stock1MinTest(unittest.TestCase):
     def setUp(self):
         self.temp = TemporaryDirectory()
@@ -612,23 +636,11 @@ class Stock1MinTest(unittest.TestCase):
             row = kline(request.codes[0], "2020-03-12", 950, volume=1, amount=0)
             return GalaxyResponse(request, "COMPLETE", response.rows + (row,), None, 0)
 
-        class EvidenceClient(MinuteClient):
-            def fetch(self, requests, artifacts):
-                responses, _ = super().fetch(requests, artifacts)
-                attempts = []
-                for response in responses:
-                    request = response.request
-                    attempt = RequestAttempt(request.request_id, 1, "test.galaxy", {}, (),
-                                             datetime.now(timezone.utc), 0, 200, response.provider_code, (),
-                                             len(response.rows), None, response.error)
-                    attempts.append(artifacts.record_attempt(attempt, {"rows": response.rows}))
-                return responses, tuple(attempts)
-
         mapping = dict(self.con.execute("SELECT n_code,o_code FROM canonical.bse_mapping").fetchall())
         params = {"start_date": "20200312", "end_date": "20200312", "parallel": 2,
                   "ts_codes": ["000001.SZ"]}
         result = runner.run(self.con, self.dataset,
-                            GalaxyStock1MinAdapter(EvidenceClient(add_zero_amount), mapping), params,
+                            GalaxyStock1MinAdapter(EvidenceMinuteClient(add_zero_amount), mapping), params,
                             RunOptions(self.root / "landing", True))
         self.assertEqual(result.status, "SUCCESS", result)
         self.assertEqual(result.publications[0].row_count, 241)
@@ -674,7 +686,7 @@ class Stock1MinTest(unittest.TestCase):
             return self.con.execute(sql, *args)
         proxy.execute.side_effect = execute
         failed = runner.run(proxy, self.dataset,
-                            GalaxyStock1MinAdapter(EvidenceClient(add_zero_amount), mapping), params,
+                            GalaxyStock1MinAdapter(EvidenceMinuteClient(add_zero_amount), mapping), params,
                             RunOptions(self.root / "landing", True))
         self.assertEqual(failed.status, "FAILED", failed)
         after = [self.con.execute(sql).fetchall() for sql in (
@@ -682,6 +694,145 @@ class Stock1MinTest(unittest.TestCase):
             "SELECT * FROM meta.coverage WHERE dataset='stock_1min'",
             "SELECT * FROM meta.publication WHERE dataset='stock_1min'")]
         self.assertEqual(after, before)
+
+    def test_daily_summary_exclusion_preserves_raw_totals_and_publication_audit(self):
+        """沪深、多日、乱序响应先排除原始汇总，再做 925/930 拆分并逐 Unit 留档。"""
+        self.con.execute("""
+            INSERT INTO canonical.stock_basic(ts_code,symbol,name,exchange,list_status,list_date)
+            VALUES ('600388.SH','600388','沪市','SSE','L','2000-01-01')
+        """)
+        for day in DAYS:
+            self.con.execute("""
+                INSERT INTO canonical.stock_daily SELECT '600388.SH',trade_date,open,high,low,close,
+                    pre_close,change,pct_chg,vol,amount FROM canonical.stock_daily WHERE trade_date=?
+            """, [day])
+
+        def add_summaries(request, response):
+            if request.kind != "kline":
+                return response
+            rows = [{**r, "open_price": 9500000, "high_price": 12000000, "low_price": 9500000,
+                     "close_price": 11000000} if r["kline_time"]%10000 == 931 else r for r in response.rows]
+            for day in sorted({r["kline_time"] // 10000 for r in rows}):
+                rows.append(daily_summary([r for r in rows if r["kline_time"] // 10000 == day]))
+            return GalaxyResponse(request, "COMPLETE", tuple(reversed(rows)), None, 0)
+
+        params = {"start_date": "20200312", "end_date": "20200313", "parallel": 2,
+                  "ts_codes": ["000001.SZ", "600388.SH"]}
+        result = runner.run(self.con, self.dataset, GalaxyStock1MinAdapter(EvidenceMinuteClient(add_summaries)),
+                            params, RunOptions(self.root / "landing", True))
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual([p.row_count for p in result.publications], [241] * 4)
+        root = Path(result.artifact_dir)
+        self.assertEqual(self.con.execute("SELECT count(*) FROM read_parquet(?) WHERE kline_time%10000=1500",
+                                          [str(root / "landing.parquet")]).fetchone()[0], 4)
+        self.assertEqual(self.con.execute("SELECT count(*) FROM read_parquet(?) WHERE bar_time='15:00'",
+                                          [str(root / "candidate.parquet")]).fetchone()[0], 0)
+        # 原始 930 含竞价，先匹配汇总才扣减；发布总量额不因 1500 重复，930 净量仍为 800。
+        totals = self.con.execute("""
+            SELECT ts_code,trade_date,count(*),sum(volume),sum(amount)
+            FROM canonical.stock_1min GROUP BY ts_code,trade_date ORDER BY ts_code,trade_date
+        """).fetchall()
+        self.assertEqual([r[2:] for r in totals], [(241, 1100, 11050.0)] * 4)
+        self.assertEqual(self.con.execute("SELECT DISTINCT volume FROM canonical.stock_1min WHERE bar_time='09:30'")
+                         .fetchall(), [(800,)])
+        stored = self.con.execute("SELECT unit_key,dispositions FROM meta.publication WHERE run_id=?",
+                                  [result.run_id]).fetchall()
+        for unit, payload in stored:
+            disposition, = json.loads(payload)
+            self.assertEqual(disposition["policy"], "stock_1min.exclude_daily_summary")
+            self.assertEqual(disposition["policy_version"], "v1")
+            self.assertEqual(disposition["action"], "EXCLUDE_DAILY_SUMMARY")
+            self.assertEqual(disposition["source_rule"], "source.time_slot")
+            record, = disposition["records"]
+            code, day = unit.split(":")
+            self.assertEqual(record["key"], {"ts_code": code, "trade_date": day, "bar_time": "15:00:00"})
+            self.assertIsNone(record["after"])
+            self.assertEqual(record["before"]["volume_trade"], 110000)
+            self.assertEqual(record["before"]["value_trade"], 1105000000)
+            self.assertEqual(record["matched_aggregate"], {"minute_rows": 2, **record["before"]})
+            path = self.con.execute("SELECT evidence_path FROM meta.request_attempt WHERE run_id=? AND request_id=?",
+                                    [result.run_id, record["request_id"]]).fetchone()[0]
+            self.assertEqual(record["attempt"], 1)
+            self.assertEqual(record["evidence_sha256"], hashlib.sha256(Path(path).read_bytes()).hexdigest())
+
+    def test_non_summary_1500_remains_error_and_protects_old_publication(self):
+        """六字段任一不匹配或仅为极小尾盘成交，都必须保留槽位 ERROR 和旧成功版本。"""
+        params = {"start_date": "20200312", "end_date": "20200312", "parallel": 2,
+                  "ts_codes": ["000001.SZ"]}
+        self.assertEqual(self.ingest(params=params).status, "SUCCESS")
+        before = [self.con.execute(sql).fetchall() for sql in (
+            "SELECT * FROM canonical.stock_1min ORDER BY bar_time",
+            "SELECT * FROM meta.coverage WHERE dataset='stock_1min'",
+            "SELECT * FROM meta.publication WHERE dataset='stock_1min'")]
+        for field in ("open_price", "high_price", "low_price", "close_price", "volume_trade", "value_trade", "tiny_trade"):
+            def mismatch(request, response):
+                if request.kind != "kline":
+                    return response
+                summary = daily_summary(response.rows)
+                if field == "tiny_trade":
+                    summary.update(volume_trade=100, value_trade=1000000)
+                else:
+                    summary[field] += 1
+                return GalaxyResponse(request, "COMPLETE", (*response.rows, summary), None, 0)
+            with self.subTest(field=field):
+                result = self.ingest(EvidenceMinuteClient(mismatch), params)
+                self.assertEqual(result.status, "FAILED", result)
+                rules = {r[0] for r in self.con.execute(
+                    "SELECT rule FROM meta.validation_check WHERE run_id=?", [result.run_id]).fetchall()}
+                self.assertIn("source.time_slot", rules)
+                self.assertNotIn("stock_1min.exclude_daily_summary", rules)
+                self.assertEqual(result.publications, ())
+                after = [self.con.execute(sql).fetchall() for sql in (
+                    "SELECT * FROM canonical.stock_1min ORDER BY bar_time",
+                    "SELECT * FROM meta.coverage WHERE dataset='stock_1min'",
+                    "SELECT * FROM meta.publication WHERE dataset='stock_1min'")]
+                self.assertEqual(after, before)
+
+    def test_summary_signature_requires_complete_unique_valid_source(self):
+        """数值能聚合也不足以排除：重复、坏值、其他越界或不完整交付均不适用。"""
+        params = {"start_date": "20200312", "end_date": "20200312", "parallel": 2,
+                  "ts_codes": ["000001.SZ"]}
+        for case in ("duplicate_minute", "duplicate_summary", "bad_ohlc", "bad_scale", "null_amount",
+                     "null_high", "zero_amount", "negative_amount", "other_slot", "outside_day",
+                     "incomplete_kline", "failed_snapshot"):
+            def invalid(request, response):
+                if request.kind != "kline":
+                    return (GalaxyResponse(request, "FAILED", (), "snapshot failure", -1)
+                            if case == "failed_snapshot" else response)
+                rows = [dict(r) for r in response.rows]
+                if case == "duplicate_minute":
+                    rows.append(dict(rows[0]))
+                elif case == "bad_ohlc":
+                    rows[0]["low_price"] = -1
+                elif case == "bad_scale":
+                    rows[0]["volume_trade"] += 1
+                elif case in ("null_amount", "zero_amount"):
+                    rows[0]["value_trade"] = 0
+                elif case == "negative_amount":
+                    rows[0]["value_trade"] = -1
+                elif case == "other_slot":
+                    rows[0]["kline_time"] = rows[0]["kline_time"] // 10000 * 10000 + 1600
+                elif case == "outside_day":
+                    rows = [{**r, "kline_time": r["kline_time"] + 10000} for r in rows]
+                summary = daily_summary(rows)
+                # SQL 的 sum/max 会忽略 NULL；即便剩余非空值仍匹配，也必须拒绝处置。
+                if case == "null_amount":
+                    rows[0]["value_trade"] = None
+                elif case == "null_high":
+                    rows[0]["high_price"] = None
+                rows.append(summary)
+                if case == "duplicate_summary":
+                    rows.append(dict(summary))
+                state = "INCOMPLETE" if case == "incomplete_kline" else "COMPLETE"
+                return GalaxyResponse(request, state, tuple(rows), "truncated" if state != "COMPLETE" else None, 0)
+            with self.subTest(case=case):
+                result = self.ingest(EvidenceMinuteClient(invalid), params)
+                self.assertEqual(result.status, "FAILED", result)
+                rules = {r[0] for r in self.con.execute(
+                    "SELECT rule FROM meta.validation_check WHERE run_id=?", [result.run_id]).fetchall()}
+                self.assertIn("source.time_slot", rules)
+                self.assertNotIn("stock_1min.exclude_daily_summary", rules)
+                self.assertEqual(result.publications, ())
 
     def test_zero_amount_policy_keeps_other_scale_errors_blocked(self):
         """930、负额、缩放及坏 OHLC 不属于普通零成交额处置政策。"""
@@ -753,9 +904,9 @@ class Stock1MinTest(unittest.TestCase):
             """, [day])
         def with_bse_close(request, response):
             if request.kind == "kline" and request.codes[0].endswith(".BJ"):
-                day = str(request.start_date)
+                # 即便 BJ 的 1500 恰好匹配全天六字段，也仍是合法源槽位，不能套用沪深排除。
                 return GalaxyResponse(request, "COMPLETE",
-                    (*response.rows, kline(request.codes[0], day, 1500, volume=100, amount=1000)), None, 0)
+                    (*response.rows, daily_summary(response.rows)), None, 0)
             return response
         result = self.ingest(MinuteClient(with_bse_close),
                              params={"start_date": "20250930", "end_date": "20251009", "parallel": 2})
@@ -765,6 +916,10 @@ class Stock1MinTest(unittest.TestCase):
             SELECT ts_code,count(*) FROM canonical.stock_1min GROUP BY ts_code ORDER BY ts_code
         """).fetchall(), [("920000.BJ", 486)])
         self.assertEqual({r.codes[0] for r in self.client.requests if r.kind == "kline"}, {"832000.BJ", "920000.BJ"})
+        self.assertEqual(self.con.execute("SELECT sum(volume) FROM canonical.stock_1min WHERE bar_time='15:00'")
+                         .fetchone()[0], 2200)
+        self.assertEqual(self.con.execute("SELECT DISTINCT dispositions::VARCHAR FROM meta.publication WHERE run_id=?",
+                                          [result.run_id]).fetchall(), [('[]',)])
 
     def test_legacy_code_eras_route_old_requests_and_map_to_current(self):
         adapter = GalaxyStock1MinAdapter(MinuteClient())
