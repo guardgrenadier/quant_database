@@ -39,7 +39,8 @@ def load_panel(con, start, end):
             LEFT JOIN susp s ON s.ts_code=d.ts_code AND s.trade_date=d.trade_date
             LEFT JOIN canonical.stock_st st ON st.ts_code=d.ts_code AND st.trade_date=d.trade_date
             WHERE d.trade_date BETWEEN ?::DATE AND ?::DATE AND d.trade_date>=b.list_date
-                AND d.trade_date<=coalesce(b.delist_date,DATE 'infinity')
+                -- 退市生效日已不在市；不以当前 list_status 回溯裁掉退市前行情。
+                AND d.trade_date<coalesce(b.delist_date,DATE 'infinity')
         ) SELECT *, normal_trade AND NOT is_st AND old_enough AND circ_mv>0 market_eligible
         FROM facts ORDER BY ts_code,trade_date
     """, [start, end, start, end]).pl()

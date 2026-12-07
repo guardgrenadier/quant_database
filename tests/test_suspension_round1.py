@@ -1,9 +1,14 @@
 """研究比较的关键边界：空数据、复牌和重复行不能被误判为正常交易。"""
 
 import importlib.util
+from contextlib import redirect_stdout
+import io
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 spec = importlib.util.spec_from_file_location(
@@ -13,6 +18,20 @@ spec.loader.exec_module(probe)
 
 
 class DailyClassificationTest(unittest.TestCase):
+    def test_delist_day_is_not_counted_as_in_lifetime_coverage_gap(self):
+        days=['2026-12-03','2026-12-04']
+        inputs={
+            'plan.json': {'anchors':[{'code':'688121.SH','date':days[-1],'days':days,'group':'fixture'}]},
+            'local_snapshot.json': {'suspend':[]},
+            'local_membership.json': {'records':[{'ts_code':'688121.SH','list_date':'2021-09-06',
+                                                 'delist_date':days[-1]}]},
+        }
+        with TemporaryDirectory() as folder, patch.object(probe,'read',side_effect=lambda p: inputs.get(p.name,{'records':[]})):
+            with redirect_stdout(io.StringIO()):
+                probe.analyze(Path(folder))
+            result=json.loads((Path(folder)/'comparison_days.json').read_text())
+        self.assertEqual([r['applicability'] for r in result],['IN_LIFETIME','AFTER_DELISTING'])
+
     def test_unknown_and_resume_are_not_full_day(self):
         self.assertEqual(probe.daily_ts_state([]), "NO_REPORT")
         self.assertEqual(probe.daily_ts_state([{"suspend_type": "R", "suspend_timing": None}]), "R_ONLY")

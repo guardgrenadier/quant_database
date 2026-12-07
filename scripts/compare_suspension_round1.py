@@ -336,9 +336,9 @@ def analyze(out):
                    "ts_daily_error": ts_d.get("error"), "ts_records": s, "galaxy_records": gr,
                    "evidence_prefix": f"{i:03}", "group": w["group"], "reference": "UNRESOLVED"}
             basic = membership.get(w["code"])
-            # 请求窗口可能跨上市首日；上市前缺状态不计为供应商覆盖缺口。
+            # 请求窗口可能跨证券存续边界；上市前及退市生效日起的缺状态不计为供应商覆盖缺口。
             row["applicability"] = ("BEFORE_LISTING" if basic and basic["list_date"] and day < basic["list_date"]
-                                    else "AFTER_DELISTING" if basic and basic["delist_date"] and day > basic["delist_date"]
+                                    else "AFTER_DELISTING" if basic and basic["delist_date"] and day >= basic["delist_date"]
                                     else "IN_LIFETIME" if basic else "MEMBERSHIP_UNKNOWN")
             # 正成交是非全天停牌证据；无行不能反向证明停牌。
             if row["ts_daily_vol"] is not None and row["ts_daily_vol"] > 0:

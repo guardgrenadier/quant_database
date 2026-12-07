@@ -26,8 +26,10 @@
    - `all_open_cal`：取已发布 `canonical.trade_calendar` 中 `exchange = 'SSE' AND is_open = TRUE` 且 `cal_date <= (SELECT max(trade_date) FROM canonical.stock_daily)` 的全部历史开市日，按升序赋连续开市日序号 `cal_idx = 1, 2, ...`（专门用于计算精确 `listed_trade_days`；前置 2010–2012 日历不会展开为状态网格）。
    - `grid_cal`：从 `all_open_cal` 中截取 `cal_date >= (SELECT min(trade_date) FROM canonical.stock_daily)`（方案探查时为 `2013-01-04` 起；实现不得硬编码该日期）的开市日，作为状态表的实际日期轴（防止将未来尚未发生的开市日或早于日线起点的日历展开为空白状态行）。
 2. **证券在市网格（`grid`）：** 取 `canonical.stock_basic` 中 `exchange IN ('SSE', 'SZSE', 'BSE') AND list_date IS NOT NULL` 的证券，与 `grid_cal` 连接（与 [stock_1min 契约](../datasets/stock_1min.md) 的证券日范围保持一致）：
-   - 沪深证券（`SSE`、`SZSE`）：`trade_date >= list_date AND trade_date <= coalesce(delist_date, DATE 'infinity')`；
-   - 北交所证券（`BSE`）：`trade_date >= greatest(list_date, DATE '2021-11-15') AND trade_date <= coalesce(delist_date, DATE 'infinity')`。
+   - 沪深证券（`SSE`、`SZSE`）：`trade_date >= list_date AND trade_date < coalesce(delist_date, DATE 'infinity')`；
+   - 北交所证券（`BSE`）：`trade_date >= greatest(list_date, DATE '2021-11-15') AND trade_date < coalesce(delist_date, DATE 'infinity')`。
+
+   2026-12-07 确认退市上界为开区间，依据见[股票基础信息的核实记录](../datasets/stock_basic.md#退市日期与在市边界2026-12-07-核实并确认)。退市生效日不生成状态行，NULL 表示无已知上界；已公告未来退市不提前移除。修改代码不会自动改变旧的物化表，需通过标准 `dbt build` 重建并验收。
 
 ### 北交所代码归一化
 

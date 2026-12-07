@@ -226,6 +226,34 @@ class Stock1MinTest(unittest.TestCase):
                                      "ts_codes": ["000003.SZ"]})
         self.assertEqual(result.status, "FAILED")
         self.assertIn("outside resolved membership", result.error)
+
+    def test_delist_effective_day_is_excluded_before_requests(self):
+        """上市日仍纳入，退市日只留排除审计；最新状态为 L 也不能越过已知退市边界。"""
+        self.con.execute("UPDATE canonical.stock_basic SET list_date='2020-03-12',delist_date='2020-03-13' WHERE ts_code='000001.SZ'")
+        result = self.ingest(params={"start_date": "20200312", "end_date": "20200313", "parallel": 2,
+                                     "ts_codes": ["000001.SZ"]})
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual([p.unit_key for p in result.publications], ["000001.SZ:2020-03-12"])
+        self.assertTrue(all(r.start_date == r.end_date == 20200312 for r in self.client.requests))
+        excluded = self.con.execute("SELECT scope_decision,status,reason FROM meta.run_unit WHERE run_id=? AND unit_key='000001.SZ:2020-03-13'",
+                                    [result.run_id]).fetchone()
+        self.assertEqual(excluded, ("OUT_OF_SCOPE", "OUT_OF_SCOPE", "delisted: delist_date is exclusive"))
+        self.assertEqual(self.con.execute("SELECT count(*) FROM canonical.stock_daily WHERE ts_code='000001.SZ'")
+                         .fetchone()[0], 2)
+
+    def test_delist_day_only_subset_does_not_fetch_or_erase_old_failure(self):
+        """单独重审退市日应成功排除，不调用供应商、不制造 Publication，也不改写旧 Coverage。"""
+        self.con.execute("UPDATE canonical.stock_basic SET list_status='D',delist_date='2020-03-13' WHERE ts_code='000001.SZ'")
+        self.con.execute("INSERT INTO meta.coverage VALUES ('stock_1min','000001.SZ:2020-03-13','FAILED',NULL,current_timestamp,'old failure')")
+        before = self.con.execute("SELECT * FROM meta.coverage WHERE dataset='stock_1min'").fetchall()
+        result = self.ingest(params={"start_date": "20200313", "end_date": "20200313", "parallel": 2,
+                                     "ts_codes": ["000001.SZ"]})
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual(result.publications, ())
+        self.assertEqual(self.client.requests, [])
+        self.assertEqual(self.con.execute("SELECT status FROM meta.run_unit WHERE run_id=?", [result.run_id])
+                         .fetchall(), [("OUT_OF_SCOPE",)])
+        self.assertEqual(self.con.execute("SELECT * FROM meta.coverage WHERE dataset='stock_1min'").fetchall(), before)
         self.assertEqual(self.client.requests, [])
 
     def test_zero_continuous_930_becomes_no_trade(self):

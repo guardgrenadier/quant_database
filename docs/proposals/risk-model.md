@@ -59,7 +59,7 @@
 
 ### 3.1 覆盖池 `U_cov(t)` 与估计池 `U_est(t)`
 
-证券基础范围对齐 [stock_trading_status 契约](../contracts/serving/stock_trading_status.md) 的沪深在市集合（`exchange IN ('SSE', 'SZSE') AND list_date IS NOT NULL AND trade_date >= list_date AND trade_date <= coalesce(delist_date, DATE 'infinity')`），按完全相同的状态表达式直读已发布 `canonical.*`（不直读物化表 `serving.stock_trading_status`，杜绝手工 `ingest` 后漏跑 `dbt build` 引发的状态错绑）：
+证券基础范围对齐 [stock_trading_status 契约](../contracts/serving/stock_trading_status.md) 的沪深在市集合（`exchange IN ('SSE', 'SZSE') AND list_date IS NOT NULL AND trade_date >= list_date AND trade_date < coalesce(delist_date, DATE 'infinity')`；退市上界于 2026-12-07 核实调整为生效日排除），按完全相同的状态表达式直读已发布 `canonical.*`（不直读物化表 `serving.stock_trading_status`，杜绝手工 `ingest` 后漏跑 `dbt build` 引发的状态错绑）：
 
 1. **覆盖池 `U_cov(t)`**：当日在沪深在市范围内有实际日线成交（`stock_daily` 有行且 `vol > 0`）、`pre_close > 0`、`sw_l1_code IS NOT NULL`，且匹配 `daily_basic` 记录满足 `total_mv > 0 AND circ_mv > 0`。未入选的沪深在市成交行按互斥优先级计入诊断列：先统计 `sw_l1_code IS NULL` 为 `excluded_no_industry`，其余因缺 `daily_basic` 行或 `pre_close / total_mv / circ_mv` 缺失／非正排除的行计入 `excluded_invalid_mv_or_price`。
 2. **估计池 `U_est(t)`（`in_est_universe = TRUE`，`U_est(t) ⊂ U_cov(t)`）**：在 `U_cov(t)` 基础上同时满足四项收盘已知条件：
@@ -144,7 +144,7 @@ $$\text{Cov}(f_t) = \frac{\text{SSE}_w}{n_t - 40} \, T (R_{\text{qr}, t}^\top R_
 2. **256-bit 滑窗复合指纹算法（覆盖完整 275 开市日依赖）：**
    - **快照端点事件前缀异或：**
      - `canonical.index_member_all`（关联沪深证券）：计算 `sha256(ts_code || ':' || l1_code)` 拆为 4 个 `UBIGINT`，于 `in_date` 进入、于 `out_date + 1`（非空时）退出；
-     - `canonical.stock_basic`（`exchange IN ('SSE', 'SZSE') AND list_date IS NOT NULL`）：计算 `sha256(ts_code || ':' || exchange || ':' || list_date)` 拆为 4 个 `UBIGINT`，于 `list_date` 进入、于 `delist_date + 1`（非空时）退出；
+     - `canonical.stock_basic`（`exchange IN ('SSE', 'SZSE') AND list_date IS NOT NULL`）：计算 `sha256(ts_code || ':' || exchange || ':' || list_date)` 拆为 4 个 `UBIGINT`，于 `list_date` 进入、于 `delist_date`（非空时）退出；退市边界按 2026-12-07 确认的半开区间修订，行业 `out_date+1` 退出规则不变；
      - 按日期聚合 `BIT_XOR` 后做全历史前缀 `BIT_XOR`。
    - **单日输入哈希与 275 开市日滑窗异或：**
      - 对自 `min(stock_daily.trade_date)` 起的全局开市日 `d`（要求前置及当日日历连续 `PUBLISHED`，且当日 `stock_daily`、`daily_basic`、`stock_st`、`suspend_daily` 四表均 `PUBLISHED`），拼接 `layout_version`、`d`、自前置日历起点累计开市日序号 `cal_idx`、全局日线开市日序号 `rn`、当日日历及四张日频表的 `publication_id`、以及当日快照前缀异或值，计算 `SHA-256` 拆为 4 个 `UBIGINT`；

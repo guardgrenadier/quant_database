@@ -345,7 +345,7 @@ class DbtServingTest(unittest.TestCase):
                 select b.ts_code,c.cal_date,10,11,9,10,10,0,0,100,100
                 from canonical.stock_basic b cross join canonical.trade_calendar c
                 where c.is_open and c.cal_date between DATE '2021-11-01' and DATE '2022-02-28'
-                  and c.cal_date>=b.list_date and c.cal_date<=coalesce(b.delist_date,DATE 'infinity');
+                  and c.cal_date>=b.list_date and c.cal_date<coalesce(b.delist_date,DATE 'infinity');
                 -- 保留早期北交所挂牌日线作为网格外事实；全天停牌和未知无成交日删除日线行。
                 delete from canonical.stock_daily where
                     (ts_code='000001.SZ' and trade_date in ('2021-11-02','2021-11-03','2021-11-09','2021-11-10'))
@@ -363,7 +363,7 @@ class DbtServingTest(unittest.TestCase):
                     c.cal_date,10,11,9,NULL,b.exchange
                 from canonical.stock_basic b cross join canonical.trade_calendar c
                 where c.is_open and c.cal_date between DATE '2021-11-01' and DATE '2022-02-28'
-                  and c.cal_date>=b.list_date and c.cal_date<=coalesce(b.delist_date,DATE 'infinity');
+                  and c.cal_date>=b.list_date and c.cal_date<coalesce(b.delist_date,DATE 'infinity');
                 delete from canonical.stk_limit where ts_code='000001.SZ' and trade_date='2021-11-11';
                 update canonical.stk_limit set pre_close=NULL,up_limit=NULL,down_limit=NULL
                 where ts_code='000001.SZ' and trade_date='2021-11-24';
@@ -429,7 +429,9 @@ class DbtServingTest(unittest.TestCase):
             self.assertEqual([(r[0],r[1]) for r in con.execute('describe serving.stock_trading_status').fetchall()], expected)
             self.assertEqual(con.execute("select table_type from information_schema.tables where table_schema='serving' and table_name='stock_trading_status'").fetchone()[0], 'BASE TABLE')
             self.assertEqual(con.execute("select count(*) from serving.stock_trading_status where ts_code='000006.SZ'").fetchone()[0], 0)
-            self.assertEqual(con.execute("select count(*) from serving.stock_trading_status where ts_code='000005.SZ'").fetchone()[0], 3)
+            # 11-03 是退市生效日；只保留 11-01/11-02，不靠模型和 grain 测试相同写法互相证明。
+            self.assertEqual(con.execute("select trade_date::varchar from serving.stock_trading_status where ts_code='000005.SZ' order by trade_date")
+                             .fetchall(), [('2021-11-01',),('2021-11-02',)])
             self.assertEqual(con.execute("select min(trade_date)::varchar from serving.stock_trading_status where exchange='BSE'").fetchone()[0], '2021-11-15')
             self.assertEqual(con.execute("select count(*) from serving.stock_daily_panel where ts_code='920001.BJ' and trade_date<DATE '2021-11-15'").fetchone()[0], 10)
             self.assertEqual(con.execute("select listed_trade_days,is_st from serving.stock_trading_status where ts_code='920001.BJ' and trade_date='2021-11-15'").fetchone(), (54, True))

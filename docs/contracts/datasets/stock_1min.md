@@ -6,7 +6,9 @@
 
 输入为显式有效 ASCII `YYYYMMDD` 起止闭区间，拒绝上海未来日期；银河可选择 Scope 内的证券子集，本地 Parquet 是单日文件且不接受证券子集。允许当日不代表数据终态。Publication Unit 为一只股票一个交易日，标识 `ts_code:YYYY-MM-DD`；逻辑记录键 `(ts_code, trade_date, bar_time)`，重复阻断所属 Unit。
 
-固定同库已发布的 `trade_calendar`、`stock_basic`、`bse_mapping`、所需开市日的 `suspend_daily` 和 `stock_daily` 版本；缺所需 Coverage 在 Scope 前阻断，读取与固定在同一快照，准备读取上游和提交前复核。日历明确休市及股票不在上市／退市日期闭区间的范围排除；当前股票快照不构成完整历史 PIT。北交所 Scope 和 Canonical 全历史使用映射后的 `n_code`，银河历史请求可内部路由旧 `o_code`，不创造永久 ID。
+固定同库已发布的 `trade_calendar`、`stock_basic`、`bse_mapping`、所需开市日的 `suspend_daily` 和 `stock_daily` 版本；缺所需 Coverage 在 Scope 前阻断，读取与固定在同一快照，准备读取上游和提交前复核。日历明确休市及股票不在 `[list_date, delist_date)` 的范围排除：上市日包含，退市生效日排除，NULL 无已知上界，语义见[股票基础信息](stock_basic.md#退市日期与在市边界2026-12-07-核实并确认)。当前股票快照不构成完整历史 PIT。北交所 Scope 和 Canonical 全历史使用映射后的 `n_code`，银河历史请求可内部路由旧 `o_code`，不创造永久 ID。
+
+退市生效日属于已发布开市日且落在请求区间时，明确登记 `OUT_OF_SCOPE` 和退市原因，不请求银河、不构造停牌或零成交网格，也不产生 Publication。可通过代码子集单独重审该边界日；其他未解析到 membership 的代码仍按原参数规则报错。Scope 仍先检查完整日期依赖，不因本次排除绕过上游门禁；原 FAILED Coverage 与历史 Run 保留，实际完整性应按新 Scope 对照成功 Coverage，不能把旧范围内失败永远计为当前缺口。
 
 开市、在市且状态可确定的股票日进入 `Scope.units`。`S + timing=NULL` 默认全天停牌是本 Dataset 的规则；R 单独不解除，只有同日 R 且日线 `vol>0` 才解除并进入正常请求。没有 R 的正成交冲突为 UNKNOWN／ERROR；无日线的 S＋R 保持全天停牌。全天停牌仍在发布 Scope，由固定事实本地交付完整网格，仅从银河 `request_units` 排除；不能先排除再旁路补行。UNKNOWN 不发布，也不能改成 NO_TRADE 消除缺口。
 

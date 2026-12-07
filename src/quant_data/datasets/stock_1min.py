@@ -1,6 +1,6 @@
 """沪深北股票完整一分钟研究网格及发布契约。"""
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -85,10 +85,15 @@ class Stock1MinDataset:
         """, [end, start]).fetchall()
         # 业务边界：stock_basic 的当前新代码就是 Canonical 全历史代码，不按日期拆分。
         memberships = {}
+        delisted_days = []
         for code, exchange, listed, delisted in basics:
-            first, last = max(listed, start), min(delisted or date.max, end)
+            # delist_date 是首个不在市日；查询保留等于 start 的边界记录，仅用于明确排除审计。
+            first = max(listed, start)
+            last = min(delisted - timedelta(days=1) if delisted is not None else date.max, end)
             if last >= first:
                 memberships[code] = (first, last)
+            if delisted is not None and delisted.isoformat() in calendar.units:
+                delisted_days.append(ScopeReason(f"{code}:{delisted.isoformat()}", "delisted: delist_date is exclusive"))
         days = [date.fromisoformat(x) for x in calendar.units]
         suspended = {(r[0], r[1]) for r in con.execute("""
             SELECT ts_code,trade_date FROM canonical.suspend_daily
@@ -122,7 +127,7 @@ class Stock1MinDataset:
                     requests.append(unit)
         # 休市和日历未知只针对对应 membership 日期展开，不影响其他开市 Unit。
         era_members = tuple(memberships.items())
-        excluded = tuple(ScopeReason(f"{code}:{r.unit_key}", r.reason)
+        excluded = tuple(delisted_days) + tuple(ScopeReason(f"{code}:{r.unit_key}", r.reason)
                          for code, (first, last) in era_members for r in calendar.out_of_scope
                          if first <= date.fromisoformat(r.unit_key) <= last)
         calendar_unknown = tuple(ScopeReason(f"{code}:{r.unit_key}", r.reason)
@@ -132,9 +137,9 @@ class Stock1MinDataset:
                          request_units=tuple(sorted(requests)))
         if "ts_codes" not in params:
             return resolved
-        # 业务补数：先按固定上游解析完整 Scope，再筛选显式代码；未知和未在市代码不得被静默丢弃。
+        # 业务补数：退市生效日可显式选取并留 OUT_OF_SCOPE；其他未解析代码继续报错。
         selected = set(params["ts_codes"])
-        outside = sorted(selected - set(memberships))
+        outside = sorted(selected - set(memberships) - {r.unit_key.rsplit(":", 1)[0] for r in delisted_days})
         if outside:
             raise ValueError(f"Stock codes outside resolved membership: {outside}")
         return Scope(

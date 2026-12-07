@@ -27,7 +27,8 @@ with bounds as (
     join all_open_cal as c
         on c.trade_date >= case when b.exchange = 'BSE'
                                then greatest(b.list_date, date '2021-11-15') else b.list_date end
-        and c.trade_date <= coalesce(b.delist_date, date 'infinity')
+        -- 退市日期为摘牌生效日，上市日包含、退市日排除。
+        and c.trade_date < coalesce(b.delist_date, date 'infinity')
     cross join bounds as d
     where c.trade_date >= d.first_day
 ), suspension as (

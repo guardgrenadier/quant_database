@@ -212,6 +212,32 @@ class RiskInputsTest(unittest.TestCase):
         finally:
             self.con.execute('ROLLBACK')
 
+    def test_delist_effective_day_panel_and_fingerprint_keep_industry_end_inclusive(self):
+        """证券在退市日退出；行业 out_date 仍含当日，两个退出事件不能一起平移。"""
+        baseline=source_days(self.con)
+        code='000000.SZ'; boundary=self.days[-2]
+        self.con.execute('BEGIN')
+        try:
+            # 保留边界及之后的日线夹具，证明风险加载器主动排除而非依赖源刚好无行。
+            self.con.execute("UPDATE canonical.stock_basic SET delist_date=? WHERE ts_code=?",[boundary,code])
+            panel=load_panel(self.con,self.days[-3],self.days[-1]).filter(pl.col('ts_code')==code)
+            self.assertEqual(panel['trade_date'].to_list(),[self.days[-3]])
+            current=source_days(self.con)
+            self.assertEqual([d for d in current if current[d]['source_fingerprint']!=baseline[d]['source_fingerprint']],
+                             [d.isoformat() for d in self.days[-2:]])
+            self.assertEqual(self.con.execute('SELECT count(*) FROM canonical.stock_daily WHERE ts_code=? AND trade_date>=?',
+                                             [code,boundary]).fetchone()[0],2)
+            # 独立检验行业区间：退出应从 out_date 后一天生效，边界日仍有行业归属。
+            self.con.execute('UPDATE canonical.stock_basic SET delist_date=NULL WHERE ts_code=?',[code])
+            self.con.execute("UPDATE canonical.index_member_all SET out_date=?,is_new='N' WHERE ts_code=?",[boundary,code])
+            current=source_days(self.con)
+            self.assertEqual([d for d in current if current[d]['source_fingerprint']!=baseline[d]['source_fingerprint']],
+                             [self.days[-1].isoformat()])
+            panel=load_panel(self.con,boundary,self.days[-1]).filter(pl.col('ts_code')==code)
+            self.assertEqual(panel['sw_l1_code'].to_list(),[INDUSTRIES[0],None])
+        finally:
+            self.con.execute('ROLLBACK')
+
     def test_gates_preheat_and_missing_coverage_do_not_initialize(self):
         root=Path(self.temp.name)/'never-initialized'
         self.con.execute('BEGIN')

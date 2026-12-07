@@ -34,7 +34,8 @@ WITH rel_cov AS MATERIALIZED (
     SELECT count(DISTINCT dataset)=2 AS ready FROM rel_cov
     WHERE dataset IN ('stock_basic','index_member_all') AND unit_key='SNAPSHOT'
 ), intervals AS (
-    SELECT i.in_date AS start_day, i.out_date AS end_day,
+    -- 行业 out_date 仍含当日，证券 delist_date 已是首个不在市日，统一表达退出生效日。
+    SELECT i.in_date AS start_day, i.out_date+1 AS exit_day,
         sha256(i.ts_code || ':' || i.l1_code) AS token
     FROM canonical.index_member_all i JOIN canonical.stock_basic b USING(ts_code)
     WHERE b.exchange IN ('SSE','SZSE')
@@ -43,7 +44,7 @@ WITH rel_cov AS MATERIALIZED (
     FROM canonical.stock_basic WHERE exchange IN ('SSE','SZSE') AND list_date IS NOT NULL
 ), events AS (
     SELECT start_day AS day, token FROM intervals
-    UNION ALL SELECT end_day+1, token FROM intervals WHERE end_day IS NOT NULL
+    UNION ALL SELECT exit_day, token FROM intervals WHERE exit_day IS NOT NULL
 ), points AS (
     SELECT day, ('0x'||substr(token,1,16))::UBIGINT h0,
         ('0x'||substr(token,17,16))::UBIGINT h1,

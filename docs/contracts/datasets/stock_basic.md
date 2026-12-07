@@ -18,7 +18,7 @@ Raw 保留请求状态和交易所标签，字段按名称重排并严格解码�
 | `symbol`、`name` | 非空字符串；代码保留前导零，独立于 `ts_code`，不由其推导。 |
 | `exchange`、`list_status` | 非空，分别限 `SSE/SZSE/BSE` 与 `L/D/P/G/UN`，并核对请求分片。 |
 | `list_date` | 市场本地 DATE；L、D、P 必填，G、UN 可空。 |
-| `delist_date` | 市场本地 DATE；D 必填，其他状态可空；两日期均有时不得早于上市日期。 |
+| `delist_date` | 市场本地 DATE，退市／摘牌生效日，即该市场首个不在市日；D 必填，其他状态可空；两日期均有时不得早于上市日期。 |
 | `area`、`industry`、`market` | 可空字符串；地域、行业和板块是供应商当前属性，不补历史值，market 不设封闭枚举。 |
 | `fullname`、`enname`、`cnspell` | 可空字符串，分别为全称、英文名及拼音缩写。 |
 | `curr_type` | 可空字符串，供应商货币代码。 |
@@ -26,6 +26,21 @@ Raw 保留请求状态和交易所标签，字段按名称重排并严格解码�
 | `act_name`、`act_ent_type` | 可空字符串，实控人名称与性质。 |
 
 错误包括缺关键字段、约束枚举非法、日期非法或条件必填缺失、退市早于上市、重复 `ts_code`、没有 L，以及未完成交付或转换。未来上市／退市日期、`ts_code` 前缀与 `symbol` 不同及可选属性缺失为 WARNING；未来退市日期不因其未来而删除。错误作用于整个单一快照；当前没有与旧快照数量突变的告警或独立完整性证明。
+
+## 退市日期与在市边界（2026-12-07 核实并确认）
+
+本项目股票在市区间统一采用 **`[list_date, delist_date)`**：上市日包含，非空退市日排除；NULL 表示尚无已知退市边界。`delist_date` 不是最后成交日，最后成交可能早于摘牌数日甚至更久。公告决定日、退市整理期开始日、最后交易日和摘牌生效日不得混用；不以当前 `list_status='D'` 排除退市前历史，已公告未来退市日也不提前排除。
+
+[Tushare stock_basic 文档](https://tushare.pro/document/2?doc_id=25)将该字段定义为“退市日期”，没有明确区间包含性。本项目将生产快照字段、已发布日线和下列正式公告交叉核对后，确认股票字段按退市生效日解释；不推广到期权等同名字段。
+
+| 股票 | 快照 delist_date／摘牌日 | 最后有成交日线 | 公告证据 |
+|---|---|---|---|
+| `688121.SH` | 2026-12-04 | 2026-10-28 | [港交所终止上市通告](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/cc_SEHK_CTCSC_187_2026.pdf) |
+| `600696.SH` | 2026-06-29 | 2026-06-22 | [港交所通告区分整理期结束与终止上市](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/cc_SEHK_CTCSC_092_2026.pdf) |
+| `002731.SZ` | 2026-11-13 | 2026-11-12 | [公司第十五个整理期交易日公告](https://static.cninfo.com.cn/finalpage/2026-11-12/1225667009.PDF)、[中信证券摘牌后确权提示](https://www.xn--fiq64bm3ck81h.xn--fiq64b/newsite/tzgg/ywgg/202611/t20261130_1219143.html) |
+| `920305.BJ` | 2026-07-30 | 2026-07-29 | [北交所公司摘牌公告](https://www.bse.cn/disclosure/2026/2026-07-29/8a64d7d9ca1641609307b4f2aa5fecaf.pdf) |
+
+同次只读核查：当前快照 346 个非空退市日中，270 个位于已发布日线日期区间内，75 个早于该区间，1 个为未来日期。已发布日线没有落在对应股票退市日或其后的记录；这是本库当前覆盖范围的证据，不证明未覆盖历史或供应商未来永无异常。当前 270 个退市日分钟 Coverage 全为 FAILED，没有对应的已发布分钟 Unit；旧审计不因新规则而删除或改写。在市网格和风险指纹需按新边界重新计算，原始基础快照日期不作减一天等改写。
 
 ## 发布、修订与使用边界
 
