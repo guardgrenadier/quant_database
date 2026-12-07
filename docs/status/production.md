@@ -2,6 +2,14 @@
 
 本页保留 11 月 27 日部署与业务状态的历史来源；**当前恢复材料为 2026-12-06 指数权重约束迁移前建立并核验的成对副本**，见“最新恢复材料 2026-12-06”。早期备份和恢复叙述仅记录当时事实，实际操作前仍须重新核查。
 
+## 运维变更 2026-12-07：2026-11 Landing 原始证据归档
+
+为缓解 WSL 磁盘占用，手工将 `data/landing/` 中全部 2026-11 月条目流式打包归档至独立目录 `/mnt/d/quant_data_archives/landing/`（与生产备份目录 `/mnt/d/quant_data_backups/` 隔离），归档验证通过后再删除 WSL 源条目：
+
+- 归档范围：5,625 个顶层条目（5,618 个已完结 `PARTIAL`／`FAILED` Run 目录及 7 个 11 月 `daily-backfill-*` 控制目录与标记文件）、158,335 个文件，原始 11.67 GiB；本地保留 `data/landing/` 目录及 2026-12 月的 95 个近期目录（约 764 MiB）。
+- 归档产物与校验：`landing-2026-11.tar.gz`（867,795,556 字节，约 0.81 GiB）、清单 `landing-2026-11.manifest.txt`、校验文件 `landing-2026-11.tar.gz.sha256`（`75eb3160d3241164893f2186f10ddf048549ce9c987a359408edfd6456e9dbe8`）；删除前已全量流式读取压缩包，确认顶层条目数与常规文件数与源清单完全一致。
+- 边界与查询方式：未修改 `warehouse.duckdb` 中的业务表或 `meta.*` 审计记录（`meta.run.artifact_dir` 与 `meta.request_attempt.evidence_path` 仍记录原路径），未触动 12-06 恢复点，本次为单次手工运维、并非自动归档 CLI。日后排查 2026-11 月历史 `run_id` 时，可先检索 `landing-2026-11.manifest.txt`，再按单目录提取：`tar -xzf /mnt/d/quant_data_archives/landing/landing-2026-11.tar.gz -C /tmp <run_id>`。
+
 ## 最新业务变更 2026-12-06：指数历史权重
 
 [2013 年起五指数历史日权重已上线验收](../archive/implementation-notes/index-weight-production-20261206.md)：范围内 16,629 个候选 Unit 全部执行，16,199 个 PUBLISHED、8,383,600 行，仅剩中证1000早期 430 个 `-76` FAILED；逐 Unit 行数对账和 Canonical 质量检查通过。权重和下限经用户确认调整为 99.5，44 个辅助字段缺失／零权重占位 Unit 已按确认政策补发。近期日度权重仍未恢复，详见[非分钟缺口](daily-gaps.md)和[源可用性](index-weight-availability.md)。
