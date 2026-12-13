@@ -3,15 +3,44 @@
 import hashlib
 import json
 import time
+from datetime import timedelta
 
 import polars as pl
 import pyarrow as pa
 
 from quant_data.core.models import Check, Delivery, UnitDelivery
-from quant_data.datasets.index_member_all import IndexMemberAllDataset
+from quant_data.datasets.index_member_all import IndexMemberAllDataset, same_day_switches
+from quant_data.sources.disposition import disposition_check
 
 PAGE_SIZE = 1000
 REQUEST_INTERVAL = 1.3
+
+
+def _apply_switches(delivery, clean, switches):
+    """逐对保留调整依据，两个来源页各自关联实际成功请求与证据摘要。"""
+    records, end_dates = [], []
+    for old, new in switches:
+        # 切换日属于新行业，旧段截止到前一个自然日。审计与 Candidate 共用同一计算结果。
+        adjusted = clean[new, "in_date"] - timedelta(days=1)
+        end_dates.append(adjusted)
+        # 新段仅作纳入日证据；若它随后也发生切换，结束日调整另记在对应的旧段上。
+        for index, field in ((old, "out_date"), (new, "in_date")):
+            row = clean.row(index, named=True)
+            before = row[field]
+            after = adjusted if field == "out_date" else before
+            records.append({
+                "key": {"l3_code": row["l3_code"], "ts_code": row["ts_code"], "in_date": row["in_date"].isoformat()},
+                "l1_code": row["l1_code"], "l2_code": row["l2_code"], "is_new": row["is_new"],
+                "fields": [field], "before": {field: before.isoformat()}, "after": {field: after.isoformat()},
+                "request_id": f"index-member-all-{row['_requested_is_new']}-{row['_offset']}",
+            })
+    check = disposition_check(
+        delivery, rule="index_member_all.same_day_switch", unit=IndexMemberAllDataset.unit,
+        policy="index_member_all.same_day_switch", action="SHORTEN_PREVIOUS_INTERVAL",
+        source_rule="index_member_all.interval_overlap", records=records)
+    # 两段都已成功取证后才按原行号修改旧段，Raw、业务键和其他记录保持不变。
+    ends = clean["out_date"].scatter([old for old, _ in switches], end_dates)
+    return clean.with_columns(ends), check
 
 
 class TushareIndexMemberAllAdapter:
@@ -110,4 +139,10 @@ class TushareIndexMemberAllAdapter:
         # 非法日期不以解析后的 NULL 冒充合法空值；整快照无法部分发布。
         if checks:
             return None, tuple(checks)
-        return clean.select(self.fields), ()
+        # 缺页、字段或类型异常时不做处置，交付及源诊断仍由统一验收裁决。
+        if delivery.units and delivery.units[0].state == "COMPLETE" and not any(c.level == "ERROR" for c in delivery.checks):
+            switches = same_day_switches(clean)
+            if switches:
+                clean, check = _apply_switches(delivery, clean, switches)
+                checks.append(check)
+        return clean.select(self.fields), tuple(checks)

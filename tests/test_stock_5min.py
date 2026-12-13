@@ -225,6 +225,17 @@ class Stock5MinTest(unittest.TestCase):
         self.assertEqual(priority["rv_1m"], 0)
         self.assertEqual(self.con.execute("SELECT count(*) FROM serving.stock_5min").fetchone()[0], 96)
 
+    def test_industry_refresh_failure_does_not_block_sync_or_verify(self):
+        self.daily()
+        self.seed()
+        # 行业本批失败且没有可借用的行业 Coverage；分钟与日线齐备即可独立维护。
+        self.con.execute("""INSERT INTO meta.run(run_id,dataset,params,status,artifact_dir)
+                            VALUES ('industry','index_member_all','{}','FAILED','test')""")
+        before = self.snapshot()
+        self.assertEqual(self.sync()["updated_days"], ["2020-03-12"])
+        self.assertEqual(five.verify(self.con)["synchronization"], "UP_TO_DATE")
+        self.assertEqual(self.snapshot(), before)
+
     def test_incremental_versions_published_filter_and_source_immutability(self):
         self.daily()
         self.seed()

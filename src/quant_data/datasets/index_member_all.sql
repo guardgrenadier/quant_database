@@ -1,6 +1,6 @@
 CREATE SCHEMA IF NOT EXISTS canonical;
 
--- 当前供应商报告的完整归属历史；out_date 是包含当天的结束日，不保存历次抓取镜像。
+-- 完整归属历史；out_date 是标准化后包含当天的结束日，同日切换调整随 Publication 留痕。
 CREATE TABLE IF NOT EXISTS canonical.index_member_all (
     l1_code VARCHAR NOT NULL CHECK (length(trim(l1_code))>0),
     l1_name VARCHAR,

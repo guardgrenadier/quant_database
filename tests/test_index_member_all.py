@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date, datetime, timezone
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -216,7 +217,7 @@ class IndexMemberAllTest(unittest.TestCase):
                                              "AND in_date<=?::DATE AND (out_date IS NULL OR ?::DATE<=out_date)",
                                              [day, day]).fetchall(), [(expected,)])
         overlap = rows()
-        overlap[3]["out_date"] = "20200102"
+        overlap[3]["out_date"] = "20200103"
         result = self.failed_preserving(records=overlap)
         self.assertIn("index_member_all.interval_overlap", [c[0] for c in self.checks(result)])
         # 合法单日区间和未报告断档不补齐；异常早日期、缺名称保留并告警。
@@ -228,6 +229,76 @@ class IndexMemberAllTest(unittest.TestCase):
                          {"index_member_all.early_date", "index_member_all.name_missing"})
         self.assertEqual(self.con.execute("SELECT in_date,out_date,name FROM canonical.index_member_all "
                                          "WHERE l3_code='850112.SI'").fetchone(), (date(1984,5,9), date(1984,5,9), None))
+
+    def test_same_day_switch_traces_both_pages_and_survives_migration(self):
+        records = rows()
+        # 切换日为周一，旧段必须止于周日，不能按前一交易日截断。
+        records[3]["out_date"] = records[0]["in_date"] = "20200106"
+        result = self.ingest(records, keep=True)
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual([c[:2] for c in self.checks(result, "WARNING")],
+                         [("index_member_all.same_day_switch", "prepare")])
+        folder = Path(result.artifact_dir)
+        raw = pl.read_parquet(folder / "landing.parquet")
+        self.assertEqual(raw.filter(pl.col("l3_code") == "850112.SI")["out_date"].item(), "20200106")
+        # 发布档案保留两条源记录及实际使用的证据，即使成功后清理临时文件也可解释。
+        disposition, = json.loads(self.current()[2][-1][-1])
+        self.assertEqual((disposition["action"], disposition["policy_version"], disposition["source_rule"]),
+                         ("SHORTEN_PREVIOUS_INTERVAL", "v1", "index_member_all.interval_overlap"))
+        old, new = disposition["records"]
+        self.assertEqual(old["before"], {"out_date": "2020-01-06"})
+        self.assertEqual(old["after"], {"out_date": "2020-01-05"})
+        self.assertEqual(new["before"], new["after"])
+        self.assertEqual(new["key"]["in_date"], "2020-01-06")
+        for record, status in ((old, "N"), (new, "Y")):
+            request = f"index-member-all-{status}-0"
+            self.assertEqual((record["request_id"], record["attempt"]), (request, 1))
+            evidence = folder / "requests" / f"{request}-attempt-01.json"
+            self.assertEqual(record["evidence_sha256"], hashlib.sha256(evidence.read_bytes()).hexdigest())
+        # 原 Y 日后转 N 且再次同日切换，两处处置都从原始日期计算，不重复扣减。
+        records[0].update(is_new="N", out_date="20200301")
+        records.append(row(l3_code="850113.SI", in_date="20200301"))
+        result = self.ingest(records)
+        self.assertEqual(result.status, "SUCCESS", result)
+        self.assertEqual(self.con.execute("""
+            SELECT l3_code,in_date,out_date FROM canonical.index_member_all
+            WHERE ts_code='000001.SZ' ORDER BY in_date
+        """).fetchall(), [("850112.SI", date(2010,1,4), date(2020,1,5)),
+                           ("850111.SI", date(2020,1,6), date(2020,2,29)),
+                           ("850113.SI", date(2020,3,1), None)])
+        self.assertEqual(len(json.loads(self.current()[2][-1][-1])[0]["records"]), 4)
+
+    def test_same_day_switch_rejects_ambiguous_or_incomplete_evidence(self):
+        self.ingest()
+        for changes in ({"l1_code": "other"}, {"l2_code": "other"}, {"l3_code": "850112.SI"},
+                        {"in_date": "20100104"}, {"is_new": "N", "out_date": "20200102"}):
+            records = rows()
+            records[3]["out_date"] = "20200102"
+            records[0].update(changes)
+            with self.subTest(changes=changes):
+                result = self.failed_preserving(records=records)
+                self.assertIn("index_member_all.interval_overlap", [c[0] for c in self.checks(result)])
+                self.assertEqual(self.checks(result, "WARNING"), [])
+        # 更早的嵌套覆盖、同日并列纳入、重复键和后页丢失均不得触发处置。
+        records = rows()
+        records[3]["out_date"] = "20200102"
+        for extra in (row(l3_code="850113.SI", is_new="N", in_date="20090101", out_date="20200103"),
+                      row(l3_code="850113.SI"), row()):
+            result = self.failed_preserving(records=records + [extra])
+            self.assertEqual(self.checks(result, "WARNING"), [])
+
+        def truncated(params, data):
+            if params["is_new"] == "N" and params["offset"] == 2:
+                data.pop("has_more")
+        result = self.failed_preserving(records=records, transform=truncated)
+        self.assertEqual(self.checks(result, "WARNING"), [])
+
+        # 已获批的切换不掩盖另一只股票的多日冲突，失败时不产生新版本或成功处置档案。
+        records.append(row("000002.SZ", l3_code="850113.SI", is_new="N",
+                           in_date="20190101", out_date="20200103"))
+        result = self.failed_preserving(records=records)
+        self.assertEqual([c[0] for c in self.checks(result, "WARNING")], ["index_member_all.same_day_switch"])
+        self.assertEqual([c[0] for c in self.checks(result)], ["index_member_all.interval_overlap"])
 
     def test_classification_migration_correction_and_deletion_replace_together(self):
         first = self.ingest()

@@ -1,11 +1,46 @@
 """申万行业归属完整快照：最新与历史共同验收，out_date 包含当天。"""
 
+from datetime import date
 from pathlib import Path
 
 import polars as pl
 
 from quant_data.core.models import Check, Scope
 from quant_data.db import relation
+
+
+def same_day_switches(frame: pl.DataFrame) -> list[tuple[int, int]]:
+    """从完整、已解析的快照定位允许调整的旧、新行号，保留源顺序供取证。"""
+    # 处置前提：两组非空、身份完整、记录键唯一且状态与日期可信，否则留给原验收规则阻断。
+    start, end = pl.col("in_date"), pl.col("out_date")
+    current = pl.col("is_new") == "Y"
+    historical = pl.col("is_new") == "N"
+    valid = (
+        pl.all_horizontal(pl.col(f).is_not_null() for f in ("ts_code", "l1_code", "l2_code", "l3_code", "in_date"))
+        & ((current & end.is_null()) | (historical & (end >= start)))
+        & pl.struct(IndexMemberAllDataset.record_key).is_unique()
+    )
+    if not frame.select(valid.fill_null(False).all() & current.any() & historical.any()).item():
+        return []
+
+    # 按股票在未经修正的闭区间上找相邻切换。严格递增保证旧段缩短后仍非空，新段不嵌套。
+    ordered = frame.with_row_index("_old").sort("ts_code", "in_date")
+    next_start, next_end = start.shift(-1), end.shift(-1)
+    previous_end = end.fill_null(date.max).cum_max().shift(1)
+    same_day = (
+        (start < next_start) & (end == next_start) & (next_end.is_null() | (next_end > next_start))
+        # 一级、二级行业都不变，三级行业不同。历史 N→N 与 N→Y 使用同一口径。
+        & (pl.col("l1_code") == pl.col("l1_code").shift(-1))
+        & (pl.col("l2_code") == pl.col("l2_code").shift(-1))
+        & (pl.col("l3_code") != pl.col("l3_code").shift(-1))
+        # 更早的任意区间及紧随新段的记录均不能覆盖切换日，避免三重命中或并列起点。
+        & (previous_end < next_start).fill_null(True)
+        & (start.shift(-2) > next_start).fill_null(True)
+    )
+    return ordered.with_columns(
+        same_day.over("ts_code").alias("_match"),
+        pl.col("_old").shift(-1).over("ts_code").alias("_new"),
+    ).filter("_match").select("_old", "_new").rows()
 
 
 class IndexMemberAllDataset:

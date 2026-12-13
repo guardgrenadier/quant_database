@@ -40,7 +40,7 @@ TWAP/RV 只使用首槽合并前 `>=09:30` 且非停牌的连续槽。无资格�
 
 文件位于 `<root>/files/trade_date=YYYY-MM-DD/data.parquet`，默认 root 为 `data/stock_5min`，每个文件按 `(ts_code,bar_time)` 排序。物理 16 列，`trade_date` 来自目录；`reference_price` 由 `coalesce(close,non_traded_ref)` 派生，`vwap` 由量额派生，训练直接读文件时须作相同转换。FLOAT32 是冻结输出精度，Parquet 编码对已经转换的值无损，不承诺与 DOUBLE 计算值逐位一致。
 
-每次上游分钟或日线重新发布后须运行 `sync`；View 查询不会即时重算。`status/verify` 比较当前上游版本与已落盘版本，部分日期同步不代表全库最新。文件日期与已登记日期连接后进入 View；无文件时 View 被移除。命令不写采集 Meta，不随 `dbt build` 自动构建，具体参数见 [CLI](../../reference/cli.md#minute-5min)。
+每次上游分钟或日线重新发布后须运行 `sync`。行业快照刷新和 dbt 构建均不作为五分钟同步与验收的前提，独立分支顺序见[日常增量手册](../../operations/daily-incremental.md#开市日主链)。View 查询不会即时重算。`status/verify` 比较当前上游版本与已落盘版本，部分日期同步不代表全库最新。文件日期与已登记日期连接后进入 View；无文件时 View 被移除。命令不写采集 Meta，不随 `dbt build` 自动构建，具体参数见 [CLI](../../reference/cli.md#minute-5min)。
 
 同库写入遵循串行维护窗口；训练可不连接 DuckDB 而只读文件。单日替换保证不暴露半截文件，但不提供全库多日快照或目录扫描期间的文件保留承诺；需要固定训练样本时应在同步完成后读取。文件与状态提交间的中断由下次 `sync` 从上游重算，不直接登记遗留文件。只读 `verify --with-hashes` 可额外发现同 Schema/同行数的内容差异。
 

@@ -35,7 +35,7 @@ dbt 的既有全局 Hook 仍检查其他 Serving 所需依赖；选择风险测�
 
 ## 上线后的日常顺序
 
-上游 ingestion 完成后，串行执行 `dbt build`、已有分钟与五分钟维护，再用 `risk status` 只读检查全库差异。普通尾部更新及影响范围已明确的修订，再执行省略日期参数的 `risk sync` 和 `risk verify`，发现历史修订并只重算脏日期。大范围历史过期先走下述影响分析，不把所有指纹失配日直接等同于数值变化日。每周或疑似文件损坏时运行 `risk verify --with-hashes`。读取研究输入应在同步和验收完成之后。
+本批行业快照刷新失败时暂停风险更新，旧成功 Coverage 不代表本批成功。独立的[五分钟维护](daily-incremental.md#开市日主链)仍按自身依赖执行。上游 ingestion 成功后，串行执行 `dbt build`、已有分钟与五分钟维护，再用 `risk status` 只读检查全库差异。普通尾部更新及影响范围已明确的修订，再执行省略日期参数的 `risk sync` 和 `risk verify`，发现历史修订并只重算脏日期。大范围历史过期先走下述影响分析，不把所有指纹失配日直接等同于数值变化日。每周或疑似文件损坏时运行 `risk verify --with-hashes`。读取研究输入应在同步和验收完成之后。
 
 dbt 的 `risk_model_sync_staleness` 在尚未初始化风险状态表时返回空集。初始化后，内部缺日、历史指纹变化和已登记日失去上游窗口立即告警；尾部默认容忍两个开市日，以适应先 dbt、后 risk sync 的顺序。首次验收或严格核查传 `risk_sync_tail_grace_days: 0`。
 

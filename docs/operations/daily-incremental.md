@@ -14,14 +14,17 @@
 
 原手册使用上海时间开市日 **18:30 后**执行；T 为候选业务日，P1 为已发布日历上的上一开市日，不按自然日减一。18:30 是运维安排，不是供应商终态 SLA。先刷新覆盖目标闭区间的日历；T 若休市，记录 CLOSED_DAY，不把空响应当休市，也不生成日频／分钟 Coverage。
 
-1. 串行刷新完整快照 `stock_basic`、`bse_mapping`、`index_basic`、`index_member_all`。前两项失败阻断分钟；`index_basic` 失败阻断指数日线和权重；行业快照失败阻断本批行业 Serving 验收。独立分支可继续并如实记结局。
+1. 串行刷新完整快照 `stock_basic`、`bse_mapping`、`index_basic`、`index_member_all`。前两项失败阻断分钟；`index_basic` 失败阻断指数日线和权重；行业快照失败阻断本批行业 Serving 验收和风险模型更新，仍须继续满足条件的日频、分钟和五分钟维护。各分支分别记录结局。
 2. 依次运行 `suspend_daily`、`stock_daily`、`stock_st`、`daily_basic`、`adj_factor`、`stk_limit`、`index_daily`，稳态请求 P1 至 T 的自然日闭区间。日历须覆盖区间中休市日。停复牌或日线某日失败时，该日分钟不运行；PARTIAL 定位失败 Unit，勿无条件重抓已成功范围。
 3. 银河分钟单日单 Run、默认并行 2，先 T 再 P1，两个日期均须在热区。T 失败先处理再决定 P1；P1 失败保留已提交 T，但整批降级。配额、熔断或会话异常停止，不增加并发或无限重启。冷日期走冷修复，跨 cutoff 人工拆分。
-4. 主链依赖成功后串行运行 dbt build、`minute-storage status`、`minute-5min sync` 和 `minute-5min verify`；build 同时重建交易状态 Table 并验证两个 View，独立 sync 按当前已发布分钟／日线版本刷新[五分钟 Parquet 与 View](../contracts/serving/stock_5min.md)。日常 sync 省略日期参数以发现历史修订，只重算缺失、过期或文件异常的日期；首次全量构建尚未完成时不能把样本日期就绪当作全库就绪。记录每个 Run ID、目标／成功／失败 Unit、Publication 行数、ERROR／WARNING、行业／复权因子未匹配、复权连续性及市场级同步微调检查结果（口径见[日线研究面板契约](../contracts/serving/stock_daily_panel.md)）、交易状态停牌／限价冲突（见[交易状态契约](../contracts/serving/stock_trading_status.md)）、cutoff、五分钟更新／删除／跳过天数及 `UP_TO_DATE` 状态、dbt 与清理状态；行业或因子 NULL 保留告警，测试失败可能留下新 View／Table。旧成功 Coverage 不能冒充本批刷新成功。历史上游修订后重跑 build 全量刷新交易状态，再 sync 五分钟派生；门禁失败先补齐相应上游，数据测试失败按诊断修复后重建，不假设自动回滚。
+4. **按依赖分别判断，仍串行操作同一库。** 正常顺序为 dbt、分钟存储与五分钟、风险模型。若仅行业快照失败，跳过本批行业验收与风险更新，直接执行下述分钟存储与五分钟步骤。不要因行业 Run 非零退出就结束独立分支，也不要用旧行业 Coverage 将整批标为 `DAILY_CORE_READY`。
+   - 行业等本批依赖齐备后运行 `dbt build`，全量重建交易状态 Table 并验证两个 View。旧行业 Coverage 可能通过 dbt 共享门禁，普通 View 也可能已可查询新日线和旧行业的组合，均不能证明本批行业刷新成功。门禁失败先补齐对应上游，测试失败可能留下新 View／Table，按诊断修复后重建。
+   - 本批所需日线与分钟已成功发布时，运行 `minute-storage status`，存储与维护门禁正常后依次执行 `minute-5min sync`、`minute-5min verify`。该分支不要求行业刷新或 dbt 构建成功。日常 sync 省略日期参数，按当前已发布分钟／日线版本发现历史修订，只重算缺失、过期或文件异常的日期。仅重发行业快照无需重算[五分钟](../contracts/serving/stock_5min.md)。
+   - 记录各 Run ID、目标／成功／失败 Unit、Publication 行数、ERROR／WARNING 和清理状态。分别记录 dbt 结局、[行业与复权因子检查](../contracts/serving/stock_daily_panel.md)、[交易状态停牌／限价冲突](../contracts/serving/stock_trading_status.md)、cutoff、五分钟更新／删除／跳过天数及全库 `UP_TO_DATE` 状态。未执行项写明原因，行业或因子 NULL 保留告警。
 
 上线首周的五个连续开市日，原手册建议另对 P3（按日历向前数第三个开市日）做单日分钟重取，事前保存轻量摘要，事后比较并记录差异与版本。Publication 不保存旧行；未观察到修订也不能宣称 T+3 永远终态。此观察不是永久 P3 策略或已实现调度。T/P1 不能保证更早历史同步。
 
-风险模型已于 2026-12-05 完成[生产全量验收](../archive/implementation-notes/risk-model-production-20261205.md)。上述主链末尾先用 `risk status` 只读检查全库差异，再串行执行 `risk sync` 与 `risk verify`。普通尾部更新及影响范围已明确的修订，日常 sync 省略日期参数以发现历史修订；**若发现大范围历史指纹过期，尤其由完整快照刷新或契约／算法变更触发，先按[风险影响分析与指纹迁移](risk-model.md#历史指纹过期的影响分析与迁移)核实实际影响，不直接启动全历史回填。** 受影响日期限定范围重算，只有证明四表输出不变且文件完整的其他日期，才可按经确认的清单做一次性指纹迁移；无法证明不变的日期保留过期状态或重算。每周加 `verify --with-hashes`。dbt 仅巡检源指纹，不执行矩阵计算；历史缺口和修订立即 WARN，尾部默认宽限两开市日。风险修复及首次逐年构建见[运维手册](risk-model.md)，未新增自动调度。
+风险模型已于 2026-12-05 完成[生产全量验收](../archive/implementation-notes/risk-model-production-20261205.md)。本批行业快照和其余风险输入成功后，在主链末尾先用 `risk status` 只读检查全库差异，再串行执行 `risk sync` 与 `risk verify`。普通尾部更新及影响范围已明确的修订，日常 sync 省略日期参数以发现历史修订；**若发现大范围历史指纹过期，尤其由完整快照刷新或契约／算法变更触发，先按[风险影响分析与指纹迁移](risk-model.md#历史指纹过期的影响分析与迁移)核实实际影响，不直接启动全历史回填。** 受影响日期限定范围重算，只有证明四表输出不变且文件完整的其他日期，才可按经确认的清单做一次性指纹迁移；无法证明不变的日期保留过期状态或重算。每周加 `verify --with-hashes`。dbt 仅巡检源指纹，不执行矩阵计算；历史缺口和修订立即 WARN，尾部默认宽限两开市日。风险修复及首次逐年构建见[运维手册](risk-model.md)，未新增自动调度。
 
 ## 权重延迟轨与周期维护
 
